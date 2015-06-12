@@ -1,4 +1,3 @@
-  * [Introduction](Introduction.md)
   * VMStools ICES course (11-15th November 2013)
     * [P1: Getting the VMS and logbook data into R](vmstools/wiki/Practicals1.md)
     * [P2: Cleaning and processing the VMS and logbook data, and accounting for potential problems](Practicals2.md)
