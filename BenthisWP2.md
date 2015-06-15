@@ -150,8 +150,7 @@ remrecsTacsat["land",] &lt;- c(nrow(tacsat),100+round((nrow(tacsat) -<br>
 an(remrecsTacsat["total",1]))/an(remrecsTacsat["total",1])*100,2))<br>
 </code></pre>
 If you would plot those points on land, it would look something like this:<br>
-<img src='http://vmstools.googlecode.com/svn/wiki/figures/pointsOnLand.png' /></li></ul>
-
+![Points on land](./figures/pointsOnLand.png)
 
 <ul><li>Save the remrecsTacsat file<br>
 <pre><code><br>
@@ -273,7 +272,7 @@ tacsatp$LE_MET    &lt;- eflalo$LE_MET[ match(tacsatp$FT_REF,eflalo$FT_REF)]<br>
 save(tacsatp,   file=paste(outPath,"tacsatMerged.RData",   sep=""))<br>
 </code></pre>
 In some cases, no match could be found. The result will look something like this:<br>
-<img src='http://vmstools.googlecode.com/svn/wiki/figures/missingMatch.png' />
+![Missing match](./figures/missingMatch.png)
 
 <ul><li>read in look-up table (industry data from interviews / experimental studies)<br>
 To calculate bottom impact in a later stage, we need the width of the gear. It is not<br>
@@ -352,8 +351,7 @@ In general, you can identify for most bottom trawling gear 3 peaks. One peak<br>
 would be situated right at the zero-knots boundary, one peak somewhere between<br>
 4-8 knots and a third one between 8 and 12 knots. For example, see the speed profile<br>
 below (top: instantaneous speeds, below: calculated speeds):<br>
-<img src='http://vmstools.googlecode.com/svn/wiki/figures/speedProfiles.png' />
-
+![Speed profiles](./figures/speedProfiles.png)
 
 The following step identifies the fishing activities from the steaming phases<br>
 by analysing the vessel-specific speed profile and knowing the type of gear used from the logbooks.<br>
@@ -532,7 +530,7 @@ This is how an interpolation could look like, including the sampled points from 
 The blue points are the original VMS pings while the black solid line represents<br>
 the connection of all interpolated points (100). The 8 intermediate red points are<br>
 sampled from this set of 100 (representing equal distance between points).<br>
-<img src='http://vmstools.googlecode.com/svn/wiki/figures/interpolation.png' />
+![Interpolation](./figures/interpolation.png)
 
 Additionally, we can calculate the swept area as we know its distance travelled<br>
 and the width of the gear.<br>
@@ -674,7 +672,7 @@ points(tacsatp[, c("SI_LONG","SI_LATI")], col=tacsatp$SUBSTRATE, pch=".")<br>
 savePlot(filename=file.path(outPath, "VMSpingsAttachedToSedimentMap.jpeg"), type="jpeg")<br>
 </code></pre>
 The result might look something like this:<br>
-<img src='http://vmstools.googlecode.com/svn/wiki/figures/habitatMapNorthSea.png' />
+![Habitat map of the North Sea](./figures/habitatMapNorthSea.png)
 
 Here we've used shapefiles of habitat type and linked VMS points, but the habitat<br>
 maps might be available in raster types only (already gridded files such as a TIF)<br>
