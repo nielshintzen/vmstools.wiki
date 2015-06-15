@@ -82,7 +82,7 @@ points(harbours$lon,harbours$lat,pch=16,col="blue",cex=0.4)<br>
 map.axes()<br>
 </code></pre>
 It should look something like this:<br>
-<img src='http://vmstools.googlecode.com/svn/wiki/figures/harbours.png' />
+<img src='http://github.com/nielshintzen/vmstools/wiki/figures/harbours.png' />
 
 
 <h3>Cleaning the tacsat dataset</h3>
@@ -988,5 +988,4 @@ a_stack &lt;-mosaic(dd, nn, na.rm=TRUE, fun = sum, keepres=TRUE)<br>
 
 <pre><code><br>
 </code></pre>
-
 
