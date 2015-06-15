@@ -82,7 +82,7 @@ points(harbours$lon,harbours$lat,pch=16,col="blue",cex=0.4)<br>
 map.axes()<br>
 </code></pre>
 It should look something like this:<br>
-![Harbours in dataset](https://github.com/nielshintzen/vmstools/wiki/figures/harbours.png)
+![Harbours in dataset](figures/harbours.png)
 
 
 <h3>Cleaning the tacsat dataset</h3>
