@@ -10,8 +10,8 @@ The practicals you will work on will consist of some guidance text, some code th
 ## Getting VMStools installed ##
 Before doing anything, make sure you have installed a good editor where you can 'store' your code. Examples are Tinn-R or R-studio. However, programs such as notepad work as well (but do not have function and bracket color recognition). It is also important that you have a good R version running. Make sure that it is [R2](https://code.google.com/p/vmstools/source/detail?r=2).14.x or higher (How can I check...)
 ```
-
-R.Version()$version.string```
+R.Version()$version.string
+```
 If this says anything below [R2](https://code.google.com/p/vmstools/source/detail?r=2).14.x, please upgrade. If this says [R3](https://code.google.com/p/vmstools/source/detail?r=3).0.x, you will run into problems too. Please use up to [R2](https://code.google.com/p/vmstools/source/detail?r=2).15.3 for this course. VMStools is still in development and R is as well. Over the past months considerable changes have taken place which do no not allow backward compatibility of VMStools with older R versions. VMStools will become available for [R3](https://code.google.com/p/vmstools/source/detail?r=3).0.x soon.
 
 Now start a version of your favorite editor and start R. VMStools is an add-on package to R, and depends on several other packages. Hence, before we can run VMStools, we need to install these other packages too. This is how you do that:
