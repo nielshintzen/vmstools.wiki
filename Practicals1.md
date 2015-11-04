@@ -129,13 +129,15 @@ This dataset contains a staggering amount of columns, 189! and only 4539 rows (o
 
 ```
 
-head(eflalo)```
+head(eflalo)
+```
 
 And therefore you might want to switch to
 
 ```
 
-head(eflalo[,1:20])```
+head(eflalo[,1:20])
+```
 
 Again, there is a lot of information available. It starts with vessel 238, which apparently is a beamtrawler (VE\_FLT = TBB), has a vessel length of 24 meters and a 221kW engine. From column 32 onwards, the weight (kgs) of fish caught and their associated cash value is given (LE\_KG\_spec and LE\_EURO\_spec).
 
