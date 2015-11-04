@@ -8,11 +8,11 @@ The practicals you will work on will consist of some guidance text, some code th
 ### It is recommended to carefully read through the text that goes with each of the practicals ###
 
 ## Getting VMStools installed ##
-Before doing anything, make sure you have installed a good editor where you can 'store' your code. Examples are Tinn-R or R-studio. However, programs such as notepad work as well (but do not have function and bracket color recognition). It is also important that you have a good R version running. Make sure that it is [R2](https://code.google.com/p/vmstools/source/detail?r=2).14.x or higher (How can I check...)
+Before doing anything, make sure you have installed a good editor where you can 'store' your code. Examples are Tinn-R or R-studio. However, programs such as notepad work as well (but do not have function and bracket color recognition). It is also important that you have a good R version running. Make sure that it is R3.0.x or higher (How can I check...)
 ```
 R.Version()$version.string
 ```
-If this says anything below [R2](https://code.google.com/p/vmstools/source/detail?r=2).14.x, please upgrade. If this says [R3](https://code.google.com/p/vmstools/source/detail?r=3).0.x, you will run into problems too. Please use up to [R2](https://code.google.com/p/vmstools/source/detail?r=2).15.3 for this course. VMStools is still in development and R is as well. Over the past months considerable changes have taken place which do no not allow backward compatibility of VMStools with older R versions. VMStools will become available for [R3](https://code.google.com/p/vmstools/source/detail?r=3).0.x soon.
+If this says anything below R3.0.x, please upgrade. Please use R3.2.2 for this course. VMStools is still in development and R is as well. Over the past months considerable changes have taken place which may not allow backward compatibility of VMStools with older R versions.
 
 Now start a version of your favorite editor and start R. VMStools is an add-on package to R, and depends on several other packages. Hence, before we can run VMStools, we need to install these other packages too. This is how you do that:
 
@@ -28,12 +28,12 @@ for(i in vmstoolsPackages) try(install.packages(pkgs=i,repos=getOption("repos"))
 
 A pop-up box will appear allowing you to select a country, and place, to download the packages from; choose one nearby (e.g. Denmark).
 
-Now it is time to install the VMStools package, you have to download it first however from this website: [VMStools google repository](http://code.google.com/p/vmstools/downloads/list). Take either the vmstools\_0.66.zip version if you work under Windows or Mac and the vmstools\_0.66.tar.gz version if you work under Linux. Download the file to your local disk. Next you must install the VMStools package itself. Do this manually by clicking in R the 'Packages' tab and select the option 'Install packages from local zip files' and navigate to where the file was downloaded.  Alternatively it can be done, as follows, from the R command line:
+Now it is time to install the VMStools package, you have to download it first however from this website: [VMStools github repository](https://github.com/nielshintzen/vmstools/releases). Take either the vmstools\_0.73.zip version if you work under Windows or Mac and the vmstools\_0.73.tar.gz version if you work under Linux. Download the file to your local disk. Next you must install the VMStools package itself. Do this manually by clicking in R the 'Packages' tab and select the option 'Install packages from local zip files' and navigate to where the file was downloaded.  Alternatively it can be done, as follows, from the R command line:
 
 ```
 
 path2VMStoolsDownload <- "C:/downloads/" #this folder is an example folder
-install.packages(paste(path2VMStoolsDownload,"vmstools_0.66.zip",sep=""))
+install.packages(paste(path2VMStoolsDownload,"vmstools_0.73.zip",sep=""))
 ```
 
 If all that went well, you have now successfully installed VMStools. Note that you only need to do this this once, and then all the packages will be available to you every time you start R.
@@ -69,15 +69,14 @@ $ SI_HE  : num  25 25 25 25 25 25 111 292 43 294 ...
 #- We can get a summary too
 summarizeTacsat(tacsat)
 ```
-Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 variables (columns). Each column name is given on a new row in the example above. The names might be a bit strange, but follow the agreed format as you can download from [Exchange\_EFLALO2\_v2-1.doc](http://code.google.com/p/vmstools/downloads/list).
+Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 variables (columns). Each column name is given on a new row in the example above. The names might be a bit strange, but follow the agreed format as you can download from [Exchange\_EFLALO2\_v2-1.doc](http://github.com/nielshintzen/vmstools/releases/download/).
 
 ### Exercise 1 ###
   1. Go through the columns of the dataset and try to understand what they mean.
   1. What are the different classes the tacsat data contains, and what do they mean?
   1. Which other common classes have you come across in R?
 
-Have a quick look at the first 5 lines of the tacsat (VMS) data using the R function ```
-head```.
+Have a quick look at the first 5 lines of the tacsat (VMS) data using the R function ```head```.
 ```
 
 head(tacsat)
@@ -89,13 +88,13 @@ head(tacsat)
 662889 Atlantis     10 51.44315 3.586862 04/05/1800 19:18:00     0    25
 662890 Atlantis     10 51.44351 3.586948 04/05/1800 21:12:00     0    25
 662891 Atlantis     10 51.44811 3.593958 04/05/1800 23:08:00     0    25
+
 ```
 The vessel country is Atlantis, and the first vessel listed has 'name' 10. It's speed is zero and heading 25 degrees. It must be an old vessel as it was in this position in the 1800's!! Obviously, VMS wasn't invented by that time and this dataset is for example purposes only. However, it is real VMS data from a Dutch fishery, but we cannot give you more details because of confidentiality issues.
 
 Let's do the same thing for the eflalo (logbook) data.
 
 ```
-
 str(eflalo)
 str(eflalo[,1:20])
 
@@ -128,21 +127,18 @@ summarizeEflalo(eflalo)
 This dataset contains a staggering amount of columns, 189! and only 4539 rows (observations). The data are structured in such a way that each species caught get's its own column. Hence, it might be more difficult to get the right information on your screen by just typing
 
 ```
-
 head(eflalo)
 ```
 
 And therefore you might want to switch to
 
 ```
-
 head(eflalo[,1:20])
 ```
 
 Again, there is a lot of information available. It starts with vessel 238, which apparently is a beamtrawler (VE\_FLT = TBB), has a vessel length of 24 meters and a 221kW engine. From column 32 onwards, the weight (kgs) of fish caught and their associated cash value is given (LE\_KG\_spec and LE\_EURO\_spec).
 
 ```
-
 head(eflalo[,32:52])
 ```
 
@@ -155,7 +151,6 @@ If you brought your own data, we can now try to get this into R, if not, we will
 
 #### Your own data ####
 ```
-
 path2OwnData <- "C:/" #Fill out your own path here
 dataName <- "tacsat2011.csv" #The tacsat file name, needs to be in csv format!
 tacsat <- readTacsat(paste(path2OwnData,dataName,sep=""))
@@ -163,17 +158,17 @@ tacsat <- readTacsat(paste(path2OwnData,dataName,sep=""))
 
 #### Example data ####
 ```
-
-dir.create("C:/tmpTacsat")
-write.table(tacsat, file = "C:/tmpTacsat/tacsat.csv", quote = TRUE, sep = ",",
+getwd()
+dir.create("./tmpTacsat")
+write.table(tacsat, file = "./tmpTacsat/tacsat.csv", quote = TRUE, sep = ",",
 eol = "\n", na = "NA", dec = ".", row.names = F,col.names = TRUE)
 
 #Read in tacsat file
-tacsat <- readTacsat("C:/tmpTacsat/tacsat.csv")
+tacsat <- readTacsat("./tmpTacsat/tacsat.csv")
 str(tacsat) #How does that look?
 
 #Or we can use the build-in read.csv function from R
-tacsat <- read.csv("C:/tmpTacsat/tacsat.csv")
+tacsat <- read.csv("./tmpTacsat/tacsat.csv")
 str(tacsat) #How does that look?
 
 tacsat <- formatTacsat(tacsat)
@@ -184,7 +179,6 @@ str(tacsat) #How about now?
 Obviously the same thing works for eflalo. However, in most instances, the format of the data (i.e. the classes of each of the columns) is not correct. This will cause problems along the way, and therefore they must be put into the correct format using the VMStoosl R functions as follows:
 
 ```
-
 tacsat <- formatTacsat(tacsat)
 eflalo <- formatEflalo(eflalo)
 ```
@@ -213,13 +207,13 @@ nrow(tacsat1800) + nrow(tacsat1801) #96882
 nrow(tacsat) #97051!!! So apparently, some date + time's are not converted properly, up to you to fix this!
 
 #Write files to disk
-write.table(tacsat1800, file = "C:/tmpTacsat/tacsat1800.csv", quote = TRUE, sep = ",",eol = "\n", na = "NA", dec = ".", row.names = F,col.names = TRUE)
+write.table(tacsat1800, file = "./tmpTacsat/tacsat1800.csv", quote = TRUE, sep = ",",eol = "\n", na = "NA", dec = ".", row.names = F,col.names = TRUE)
 
-write.table(tacsat1801, file = "C:/tmpTacsat/tacsat1801.csv", quote = TRUE, sep = ",",eol = "\n", na = "NA", dec = ".", row.names = F,col.names = TRUE)
+write.table(tacsat1801, file = "./tmpTacsat/tacsat1801.csv", quote = TRUE, sep = ",",eol = "\n", na = "NA", dec = ".", row.names = F,col.names = TRUE)
 
 #Read it in again
 years <- 1800:1801
-path  <- "C:/tmpTacsat/"
+path  <- "./tmpTacsat/"
 totalTacsat <- numeric()
 for(iYears in years){
 tacsatYr <- readTacsat(paste(path,"tacsat",iYears,".csv",sep=""))
