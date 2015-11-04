@@ -1,7 +1,7 @@
   * VMStools ICES course (9-13th November 2015)
     * [P1: Getting the VMS and logbook data into R](Practicals1)
     * [P2: Cleaning and processing the VMS and logbook data, and accounting for potential problems](Practicals2)
-    * [P2i: Metier identification](Practicals2i)
+ #   * [P2i: Metier identification](Practicals2i)
     * [P3: Linking VMS and logbook data and exploring the benefits](Practicals3)
     * [P4: How to link VMS, logbook data to spatial grids](Practicals4)
     * [P5: Interpolation methods for VMS tracks](Practicals5)
