@@ -19,7 +19,6 @@ Now start a version of your favorite editor and start R. VMStools is an add-on p
 **Note that all code inside a grey box starting with '>' refers to output of R. If it has no '>' in front, it refers to code of R that can directly be copied into R (but preference is given to go through the code line by line, to look at intermediate results etc).**
 
 ```
-
 vmstoolsPackages <-
 c("cluster","data.table","doBy","maps","mapdata","maptools","PBSmapping","sp")
 
@@ -31,7 +30,6 @@ A pop-up box will appear allowing you to select a country, and place, to downloa
 Now it is time to install the VMStools package, you have to download it first however from this website: [VMStools github repository](https://github.com/nielshintzen/vmstools/releases). Take either the vmstools\_0.73.zip version if you work under Windows or Mac and the vmstools\_0.73.tar.gz version if you work under Linux. Download the file to your local disk. Next you must install the VMStools package itself. Do this manually by clicking in R the 'Packages' tab and select the option 'Install packages from local zip files' and navigate to where the file was downloaded.  Alternatively it can be done, as follows, from the R command line:
 
 ```
-
 path2VMStoolsDownload <- "C:/downloads/" #this folder is an example folder
 install.packages(paste(path2VMStoolsDownload,"vmstools_0.73.zip",sep=""))
 ```
@@ -42,7 +40,6 @@ If all that went well, you have now successfully installed VMStools. Note that y
 Once more, open your editor and R version (if it is still running, that is fine as well). To load the VMStools package, you need to type the following at the 'R command lin'e or in the 'R interpreter':
 
 ```
-
 library(vmstools)
 ```
 
@@ -50,7 +47,6 @@ All functions available in VMStools are loaded now and available to you. Note th
 Getting your own data into R might be difficult right from the start, hence, we've included some example VMS and logbook data within the package itself.  These have been checked and cleaned allowing you to experiment with the package right away. You do, however, need to load these datasets first with the simple command below.
 
 ```
-
 data(tacsat); data(eflalo)
 
 #Let's have a look at what they look like
@@ -78,7 +74,6 @@ Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 
 
 Have a quick look at the first 5 lines of the tacsat (VMS) data using the R function ```head```.
 ```
-
 head(tacsat)
 
 >         VE_COU VE_REF  SI_LATI  SI_LONG    SI_DATE  SI_TIME SI_SP SI_HE
