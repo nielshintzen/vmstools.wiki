@@ -8,7 +8,7 @@ The practicals you will work on will consist of some guidance text, some code th
 ### It is recommended to carefully read through the text that goes with each of the practicals ###
 
 ## Getting VMStools installed ##
-Before doing anything, make sure you have installed a good editor where you can 'store' your code. Examples are Tinn-R or R-studio. However, programs such as notepad work as well (but do not have function and bracket color recognition). It is also important that you have a good R version running. Make sure that it is [R2](https://code.google.com/p/vmstools/source/detail?r=2).14.x or higher (But not [R3](https://code.google.com/p/vmstools/source/detail?r=3).0.x yet)! (How can I check...)
+Before doing anything, make sure you have installed a good editor where you can 'store' your code. Examples are Tinn-R or R-studio. However, programs such as notepad work as well (but do not have function and bracket color recognition). It is also important that you have a good R version running. Make sure that it is [R2](https://code.google.com/p/vmstools/source/detail?r=2).14.x or higher (How can I check...)
 ```
 
 R.Version()$version.string```
