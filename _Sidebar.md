@@ -1,4 +1,4 @@
-  * VMStools ICES course (11-15th November 2013)
+  * VMStools ICES course (9-13th November 2015)
     * [P1: Getting the VMS and logbook data into R](Practicals1)
     * [P2: Cleaning and processing the VMS and logbook data, and accounting for potential problems](Practicals2)
     * [P2i: Metier identification](Practicals2i)
