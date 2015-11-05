@@ -188,8 +188,8 @@ From both these examples you can tell already that it isn't easy to determine ac
 ### Fine scale effort patterns ###
 With the gear type available in tacsat, we can now compare the effort available in the VMS data, and compare that with the effort data in the logbooks. Therefore let's first calculate the effort according to the VMS data.
 
-** stopped here**
-```
+
+```{echo=FALSE}  
 #Start fresh
 data(tacsat); data(eflalo)
 tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
@@ -197,20 +197,19 @@ tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
 
 #Sort the data and calculate the effort
 tacsatp <- sortTacsat(tacsatp) #Make sure it is ordered correctly
-tacsatp <- effort(tacsatp, level = "trip", unit = "hours",fill.na=T)
-eflalop <- effort(eflalo,level="trip",unit="hours",fill.na=T)
-eflalop$LE_EFF_LOG <- an(eflalop$LE_EFF_LOG)
+tacsatp <- effort(tacsatp, by = "byRow", unit = "hours",fill.na=T)
+eflalop <- effort(eflalo,by="byRow",unit="hours",fill.na=T)
 
 #Let's quickly introduce a plotting routine, you'll hear more about that later on in the course
 require(RColorBrewer)
 
 #First the tacsat effort
-plotTools(subset(tacsatp,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),level="gridcell",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,gridcell=c(0.1,0.05),color=NULL,control.tacsat=list(clm="LE_EFF_VMS"))
+plotTools(subset(tacsatp,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),level="gridcell",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,gridcell=c(0.1,0.05),color=NULL,control.tacsat=list(clm="EFFORT"))
 
 #Now the eflalo effort
 x11()
-plotTools(subset(eflalop,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),level="ICESrectangle",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,color=NULL,control.eflalo=list(clm="LE_EFF_LOG"))
-```
+plotTools(subset(eflalop,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),level="ICESrectangle",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,color=NULL,control.eflalo=list(clm="EFFORT"))
+```{echo=FALSE}  
 
 Quite a difference, not! Having VMS and logbook data available allows you to dispatch catches, values or effort at a much finer scale. Whether this is as good as, and as believable as normal logbook data is up to you to decide; the tools are available however.
 
@@ -218,7 +217,7 @@ Quite a difference, not! Having VMS and logbook data available allows you to dis
 Similar to the analyses above, we can make a picture of, for example, plaice landings on the spatial scale of VMS. Note here, however, that we are about to dispatch landings at a much finer spatial scale than at which the original data are stored (ie. the logbooks). We might hope that this is a sensible interpretation of the two data sources available, exploiting each to permit the finest possible spatial resolution. It is up to you, however, to decide if this is a wise analysis to perform!
 Make sure that the column 'LE\_CDAT' in the eflalo dataset contains real dates. Also, make sure you have at least 2 columns starting with either LE\_KG_or LE\_EURO_.
 
-```
+```{echo=FALSE}  
 
 #This code will dispatch KG and EURO on the ping scale to VMS.  We need, however, to add activity to tacsatp (weve done this before, but let's take a quick and dirty approach here)
 idx <- which(tacsatp$SI_SP >=2 & tacsatp$SI_SP <= 8)
@@ -244,7 +243,7 @@ eflalo$FT_DDATIM <- as.POSIXct(paste(eflalo$FT_DDAT,eflalo$FT_DTIME),format="%d/
 
 x11()
 plotTools(subset(eflalo,LE_GEAR == "TBB" & year(FT_DDATIM) == 1801),level="ICESrectangle",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,color=NULL,control.eflalo=list(clm="LE_KG_PLE"))
-```
+```{echo=FALSE}  
 
 In this practical you've come across a lot of example code where each of the functions also has many options. Once you get into these analyses yourselves back home, it won't hurt to read the manuals that go with these functions.
 
