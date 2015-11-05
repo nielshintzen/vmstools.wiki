@@ -10,10 +10,9 @@ If you still have an R version running with the results of the cleaning step, us
 
 ## Linking VMS and logbook data ##
 ```
-
 #If you save the tacsatClean and eflaloClean let's load them first
-load("D:/output/tacsatClean.RData")
-load("D:/output/eflaloClean.RData")
+load("./output/tacsatClean.RData")
+load("./output/eflaloClean.RData")
 
 #We assume you still have got a good cleaned set of eflalo and tacsat available, if not, reload the data (data(tacsat);data(eflalo)), and continue without prior cleaning for example purposes
 tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
@@ -33,7 +32,6 @@ print(length(which(tacsatp$FT_REF == 0))) #number of records not able to link
 What we can observe is that another column has been added to the 'tacsatp' object; namely the 'FT\_REF' column. What happened 'under the hood' is that the VMS and logbook data have been linked, based on vessel name and year, and the time stamp, such that each VMS record or ping falls within the time frame of the departure and arrival of a logbook trip for that same vessel. Now we know which VMS records can be associated with which eflalo records. This now allows us to do some new types of analyses. Note that if no linking was possible, FT\_REF equals "0" and this happens in many instances, e.g. when vessels are in harbour.
 
 ```
-
 #Copy the gear type from eflalo to tacsat using match.
 tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
 
@@ -54,24 +52,25 @@ subset(eflalo,FT_REF == "326494")
 
 ### Exercise 1 ###
   1. Check if, in the example above, the merging went well. How do you check?
-  1. What types of gears are available in the VMS dataset, how many of each?
+  2. What types of gears are available in the VMS dataset, how many of each?
 
 ## Exploring the benefits ##
 Similar to the presentation, we will quickly look into four types of benefits
   1. Distinguish fishery types
-  1. Define activity
-  1. Fine scale effort patterns
-  1. Distribution of catches / values
+  2. Define activity
+  3. Fine scale effort patterns
+  4. Distribution of catches / values
 
 ### Distinguish fishery types ###
 Most often, fishery type is determined by the gear used (mesh size etc.) when fishing. As we have already assigned gear type from eflalo to tacsat, splitting the tacsat data up into bits per gear type is not too difficult.
-```
 
+```
 #Splitting the tacsatp dataset into smaller chunks, a TBB and an OTB part
 TBB <- subset(tacsatp,LE_GEAR == "TBB")
 OTB <- subset(tacsatp,LE_GEAR == "OTB")
 
 #Let's see what speed profiles are associated with these fishery types
+X11()
 par(mfrow=c(2,1))
 hist(TBB$SI_SP,breaks=100,xlim=c(0,20),xlab="Knots",main="TBB")
 hist(OTB$SI_SP,breaks=100,xlim=c(0,20),xlab="Knots",main="OTB")
@@ -82,20 +81,24 @@ Do not close this picture immediately, it comes in handy in the next example.
 ### Define activity ###
 In many cases, activity can be defined based on speed. We've just made a picture of the speed profiles. Can you distinguish different behaviors by looking at these plots already? In general, there are 3 types of behavior to be distinguished (but with more information on the fishery, you could potentially indicate even more behaviours).
   1. Floating / being in harbour, associated with very low to zero speeds.
-  1. Fishing, maybe towing a trawl, associated with intermediate speeds.
-  1. Steaming, associated with high speeds usually going home.
+  2. Fishing, maybe towing a trawl, associated with intermediate speeds.
+  3. Steaming, associated with high speeds usually going home.
 
 If we now look back at the figure we just made, in the OTB panel, we can observe 2 'peaks'; one with a mean of around 3 knots ranging between 2 and 6-7 knots and one with a mean around 10 knots ranging between 7 and 13 knots. Everything below 1 knot can be assigned to 'floating' / being in harbour. All in all, this is a simple approach, but might still be very time consuming.
 
 Therefore, based on these ideas, different functionalities have been developed in VMStools.
-  1. segmentedTacsatSpeed, segmented regression on speed profile and automatic detection of fishing versus no-fishing
+```{echo=FALSE}  
+1. segmentedTacsatSpeed, segmented regression on speed profile and automatic detection of fishing versus no-fishing
+```
   1. activityTacsat, normal density curve fitting based on speed profile but informed by user decisions
+  2. fixed speed rules
 
 We present short examples of both methods.
 
+```{echo=FALSE}
+
 #### Segmented Tacsat Speed ####
 Note that you can only run this example with 1 year of data!
-```
 
 #I want to keep track of the number of rows, so I add a unique number to each row
 tacsatp$idx       <- 1:nrow(tacsatp)
@@ -122,17 +125,16 @@ hist(subset(tacsatp,SI_STATE=="f" )$SI_SPCA,breaks=100,main="Speeds associated w
 This functionality works on more than 1 year and can be used to define activity of all similar gears or on a vessel level. In its most sophisticated form, it requires input from the user to determine peaks of fishing and non-fishing which will eventually result in better results.
 
 ```
-
 #In order to get this working, I cannot have NA's as gear type, so we can assign them as 'NO_GEAR' by:
 tacsatp$LE_GEAR[which(is.na(tacsatp$LE_GEAR)==T)] <- "NO_GEAR"
 
 #Analyse a selection of the data, a window will pop-up!
 require(tcltk) #- install.packages("tcltk",repos=getOption("repos"))
+X11()
 storeScheme   <- activityTacsatAnalyse(subset(tacsatp,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),units="year",analyse.by="LE_GEAR")
 ```
 Ok, have a look at the storeScheme first. The design is not so complicated, and especially if you have to analyse many vessels, it would pay off to create the 'storeScheme' yourself using e.g. 'expand.grid' functionality in R.
 ```
-
 #If this gives an error, you need to install the package first, go to R -> packages -> install packages
 require(mixtools) #- install.packages("mixtools",repos=getOption("repos"))
 
@@ -157,13 +159,37 @@ lines(y=spds[,3],x=(an(dimnames(spds)[[1]])+0.2),col=3,type="h")
 legend("topright",legend=c("No fishing","Fishing","Steaming"),col=1:3,box.lty=0,lwd=2,lty=1)
 ```
 
+#### Fixed Speed ####
+You may want to use fixed speed if you don't have enough information/data points to estimate the different peaks statistically. It can also be useful if you have additional expert information (for example that a certain type of gear cannot perform at a higher or lower speed).
+```
+# like for the previous example you select some gears
+tacsatSubset <- subset(tacsatp,LE_GEAR == "TBB" & year(SI_DATIM) == 1801 & !is.na(SI_SP))
+
+# create the SI_STATE variable
+tacsatSubset$SI_STATE <- NA
+
+# correct the state based on your knowledge 
+# here we assume that for TBB
+# speed < 3 kn --> floating
+# 3kn <= speed < 6 kn --> fishing
+# 6kn >= speed --> steaming
+tacsatSubset[tacsatSubset$SI_SP<3,]$SI_STATE <- "h"
+tacsatSubset[tacsatSubset$SI_SP>=3&tacsatSubset$SI_SP<6,]$SI_STATE <- "f"
+tacsatSubset[tacsatSubset$SI_SP>=6,]$SI_STATE <- "s"
+
+#Lets look at the results, top = no-fishing, bottom = fishing
+require(ggplot2)  #- install.packages("ggplot2",repos=getOption("repos"))
+X11()
+p <- ggplot(tacsatSubset,aes(x=SI_SP,fill=SI_STATE))
+p + geom_bar()
+```
 From both these examples you can tell already that it isn't easy to determine activity, and it will most certainly take you a considerable amount of time to do this properly. However, it is very important as the results of this analysis are most often used as input to follow-up analyses!
 
 ### Fine scale effort patterns ###
 With the gear type available in tacsat, we can now compare the effort available in the VMS data, and compare that with the effort data in the logbooks. Therefore let's first calculate the effort according to the VMS data.
 
+** stopped here**
 ```
-
 #Start fresh
 data(tacsat); data(eflalo)
 tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
