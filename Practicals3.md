@@ -209,7 +209,7 @@ plotTools(subset(tacsatp,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),level="gridc
 #Now the eflalo effort
 x11()
 plotTools(subset(eflalop,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),level="ICESrectangle",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,color=NULL,control.eflalo=list(clm="EFFORT"))
-```{echo=FALSE}  
+```
 
 Quite a difference, not! Having VMS and logbook data available allows you to dispatch catches, values or effort at a much finer scale. Whether this is as good as, and as believable as normal logbook data is up to you to decide; the tools are available however.
 
@@ -243,7 +243,7 @@ eflalo$FT_DDATIM <- as.POSIXct(paste(eflalo$FT_DDAT,eflalo$FT_DTIME),format="%d/
 
 x11()
 plotTools(subset(eflalo,LE_GEAR == "TBB" & year(FT_DDATIM) == 1801),level="ICESrectangle",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,color=NULL,control.eflalo=list(clm="LE_KG_PLE"))
-```{echo=FALSE}  
+```  
 
 In this practical you've come across a lot of example code where each of the functions also has many options. Once you get into these analyses yourselves back home, it won't hurt to read the manuals that go with these functions.
 
