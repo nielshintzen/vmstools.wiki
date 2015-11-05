@@ -189,7 +189,7 @@ From both these examples you can tell already that it isn't easy to determine ac
 With the gear type available in tacsat, we can now compare the effort available in the VMS data, and compare that with the effort data in the logbooks. Therefore let's first calculate the effort according to the VMS data.
 
 
-```{echo=FALSE}  
+```
 #Start fresh
 data(tacsat); data(eflalo)
 tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
@@ -217,7 +217,7 @@ Quite a difference, not! Having VMS and logbook data available allows you to dis
 Similar to the analyses above, we can make a picture of, for example, plaice landings on the spatial scale of VMS. Note here, however, that we are about to dispatch landings at a much finer spatial scale than at which the original data are stored (ie. the logbooks). We might hope that this is a sensible interpretation of the two data sources available, exploiting each to permit the finest possible spatial resolution. It is up to you, however, to decide if this is a wise analysis to perform!
 Make sure that the column 'LE\_CDAT' in the eflalo dataset contains real dates. Also, make sure you have at least 2 columns starting with either LE\_KG_or LE\_EURO_.
 
-```{echo=FALSE}  
+``` 
 
 #This code will dispatch KG and EURO on the ping scale to VMS.  We need, however, to add activity to tacsatp (weve done this before, but let's take a quick and dirty approach here)
 idx <- which(tacsatp$SI_SP >=2 & tacsatp$SI_SP <= 8)
