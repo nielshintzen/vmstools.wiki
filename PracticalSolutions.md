@@ -277,15 +277,13 @@ So apparently, the anwer is 18, not a lot (given that the full grid contained ne
 
 ### Exercise 1 ###
 
-The only part where we can supply a solution is on importing a shapefile.
-As an example you can use the code below, but you need to adapt it to your own settings.
+The only part where we can supply a solution is on the difference between the automated shapefile and the by-hand shapefile: The difference is that the automated shapefile
+contains far more gridcells than the by-hand one. This is caused by the way the grids are converted. In the by-hand way, we only select gridcells with actual values in it, 
+while the automated one converts all gridcells in the grid.
 
 ```
 
-library(PBSmapping)
-path        <- "D:/output/"
-myShapeFile <- readShapePoly(paste(path,"myShapeFile.shp",sep=""))
-plot(myShapeFile)
+
 ```
 
 ## Practical 8 ##

@@ -51,14 +51,13 @@ data(eflalo)
 eflalop           <- eflalo
 eflalop$FT_DDATIM <- as.POSIXct(paste(eflalo$FT_DDAT,  eflalo$FT_DTIME,   sep=" "), tz="GMT", format="%d/%m/%Y  %H:%M") #turn date and time into one date-time stamp
 eflalop$FT_LDATIM <- as.POSIXct(paste(eflalo$FT_LDAT,  eflalo$FT_LTIME,   sep=" "), tz="GMT", format="%d/%m/%Y  %H:%M") #turn date and time into one date-time stamp
-eflalo 		  <- eflalo[!(is.na(eflalo$FT_DDATIM) |is.na(eflalo$FT_LDATIM)),]
 idx               <- which(eflalop$FT_LDATIM >= eflalop$FT_DDATIM)
 eflalo            <- eflalo[idx,]
 
 # 2. Merging eflalo to tacsat (see practical 3 for more info)
 tacsatp		  <- mergeEflalo2Tacsat(eflalo,tacsat)
 tacsatp$LE_GEAR   <- eflalo$LE_GEAR[ match(tacsatp$FT_REF,eflalo$FT_REF)]
-acsatp$LE_MSZ     <- eflalo$LE_MSZ[  match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$LE_MSZ     <- eflalo$LE_MSZ[  match(tacsatp$FT_REF,eflalo$FT_REF)]
 tacsatp$VE_LEN    <- eflalo$VE_LEN[  match(tacsatp$FT_REF,eflalo$FT_REF)]
 tacsatp$VE_KW     <- eflalo$VE_KW[   match(tacsatp$FT_REF,eflalo$FT_REF)]
 tacsatp$LE_RECT   <- eflalo$LE_RECT[ match(tacsatp$FT_REF,eflalo$FT_REF)]
@@ -73,7 +72,7 @@ tacsatp		  <- subset(tacsatp,LE_GEAR == "TBB")
 eflalo		  <- subset(eflalo,LE_GEAR == "TBB")
 
 storeScheme               <- expand.grid(years = 1800:1801, months = 0,weeks = 0,
-                                         analyse.by = unique(tacsat[,"LE_GEAR"]))
+                                         analyse.by = unique(tacsatp[,"LE_GEAR"]))
 storeScheme$peaks         <- NA
 storeScheme$means         <- NA
 storeScheme$fixPeaks      <- FALSE
@@ -87,22 +86,25 @@ tacsatp$SI_STATE[which(tacsatp$SI_STATE == "f")] <- 1
 
 # 4. Assign euros and kilos from eflalo to tacsat (see practical 4 for more info)
 idx			  <- kgeur(colnames(eflalo)) #We get the columns that contain either LE_KG or LE_EURO values
-eflalo$LE_KGS		  <- rowSums(eflalo[,grep("LE_KG_",colnames(eflalo)],na.rm=T)
-eflalo$LE_EUROS		  <- rowSums(eflalo[,grep("LE_EURO_",colnames(eflalo)],na.rm=T) 
+eflalo$LE_KGS		  <- rowSums(eflalo[,grep("LE_KG_",colnames(eflalo))],na.rm=T)
+eflalo$LE_EUROS		  <- rowSums(eflalo[,grep("LE_EURO_",colnames(eflalo))],na.rm=T) 
 #To reduce the dataset a bit, we drop all individual LE_KG_ and LE_EURO_ columns and only work with the totals
 eflalo			  <- eflalo[,-idx]
 
 # 5. Assign length classes
 #We use the 'cut' function here which assigns the absolute length value to each of the length categories
 eflalo$LENGTHCAT     <- cut(eflalo$VE_LEN,breaks=c(0,12,15,200))
+eflalo$LENGTHCAT     <- ac(eflalo$LENGTHCAT)
 #We overwrite the length category with a value that is easier to read
 eflalo$LENGTHCAT[which(eflalo$LENGTHCAT == "(0,12]")]   <- "<12"
 eflalo$LENGTHCAT[which(eflalo$LENGTHCAT == "(12,15]")]  <- "12-15"
 eflalo$LENGTHCAT[which(eflalo$LENGTHCAT == "(15,200]")] <- ">15"
 
 #We split eflalo into two sets: one with only those eflalo records that have VMS associated per trip and one with all remaining trips (without VMS, e.g. small vessels)
-eflaloM			  <- subset(eflalo, FT_REF %in% unique(tacsatp$FT_REF)) 
-eflaloN			  <- subset(eflalo,!FT_REF %in% unique(tacsatp$FT_REF)) 
+eflalo$FT_DDATIM 	<- as.POSIXct(paste(eflalo$FT_DDAT,  eflalo$FT_DTIME,   sep=" "), tz="GMT", format="%d/%m/%Y  %H:%M") #turn date and time into one date-time stamp
+eflalo$FT_LDATIM 	<- as.POSIXct(paste(eflalo$FT_LDAT,  eflalo$FT_LTIME,   sep=" "), tz="GMT", format="%d/%m/%Y  %H:%M") #turn date and time into one date-time stamp
+eflaloM			<- subset(eflalo, FT_REF %in% unique(tacsatp$FT_REF)) 
+eflaloNM		<- subset(eflalo,!FT_REF %in% unique(tacsatp$FT_REF)) 
 # Split the euro's and kg's over the pings
 tacsatEflalo  		  <- splitAmongPings(tacsat=tacsatp,eflalo=eflaloM,variable="all",level="day",conserve=T)
 
@@ -117,32 +119,51 @@ tacsatEflalo$Month    <- month(tacsatEflalo$SI_DATIM)
 tacsatEflalo$Area     <- ICESarea(tacsatEflalo,ICESareas)
 tacsatEflalo$kwHour   <- tacsatEflalo$VE_KW * tacsatEflalo$INTV/60
 
+eflaloNM$Year           <- year(eflaloNM$FT_LDATIM)
+eflaloNM$Quarter        <- quarter(eflaloNM$FT_LDATIM)
+eflaloNM$Month          <- month(eflaloNM$FT_LDATIM)
+eflaloNM$Area           <- "ICESarea" #shortcut to limit converting time between ICES rectangles and ICES areas
+eflaloNM$LE_MET		<- eflaloNM$LE_MET_level6
+eflaloNM$INTV           <- difftime(eflaloNM$FT_LDATIM,eflaloNM$FT_DDATIM,units="hours")
+eflaloNM$dummy          <- 1
+res                     <- aggregate(eflaloNM$dummy,by=list(eflaloNM$FT_REF),FUN=sum,na.rm=T)
+colnames(res)           <- c("FT_REF","nrRecords")
+eflaloNM                <- merge(eflaloNM,res,by="FT_REF")
+eflaloNM$INTV           <- eflaloNM$INTV / eflaloNM$nrRecords
+eflaloNM$kwHour         <- eflaloNM$VE_KW * eflaloNM$INTV
+
+
 # 7. Aggregate data at the correct detail level
 RecordType <- "CE" #We have to identify the data type  
 
 #We first process the first year, and then append the other years
+tacsatEflaloTotal	<- tacsatEflalo
+eflaloNMTotal		<- eflaloNM
+for(year in c(1800,1801)){
+tacsatEflalo		<- subset(tacsatEflaloTotal,year(tacsatEflaloTotal$SI_DATIM)==year)
+eflaloNM		<- subset(eflaloNMTotal,year(eflaloNMTotal$FT_LDATIM)==year)
 if(year == 1800){
-  table1                <- cbind(RT=RecordType,tacsatEflalo[,c("VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET","INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")])
+  table1                <- cbind(RT=RecordType,tacsatEflalo[,c("VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET","INTV","kwHour","LE_KGS","LE_EUROS")])
 } else {
     table1              <- rbind(table1,
-                                 cbind(RT=RecordType,tacsatEflalo[,c("VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET","INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")]))
+                                 cbind(RT=RecordType,tacsatEflalo[,c("VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET","INTV","kwHour","LE_KGS","LE_EUROS")]))
   }
-table1Save              <- aggregate(table1[,c("INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")],
+table1Save              <- aggregate(table1[,c("INTV","kwHour","LE_KGS","LE_EUROS")],
                                      by=as.list(table1[,c("RT","VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET")]),
                                      FUN=sum,na.rm=T)
 colnames(table1Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","C-square","Europeanlvl6","FishingHour","TotWeight","TotValue")
 
 if(year == 1800){
-  table2                <- cbind(RT=RecordType,eflaloNM[,c("VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT","INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")])
+  table2                <- cbind(RT=RecordType,eflaloNM[,c("VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT","INTV","kwHour","LE_KGS","LE_EUROS")])
 } else {
     table2              <- rbind(table2,
-                                 cbind(RT=RecordType,tacsatNM[,c("VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT","INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")]))
+                                 cbind(RT=RecordType,eflaloNM[,c("VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT","INTV","kwHour","LE_KGS","LE_EUROS")]))
   }
-table2Save              <- aggregate(table2[,c("INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")],
+table2Save              <- aggregate(table2[,c("INTV","kwHour","LE_KGS","LE_EUROS")],
                                      by=as.list(table2[,c("RT","VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT")]),
                                      FUN=sum,na.rm=T)
 colnames(table2Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","ICESrect","Europeanlvl6","LengthCat","FishingHour","TotWeight","TotValue")
-
+}
 ```
 
 ## Output to more formal GIS: ##
@@ -202,7 +223,7 @@ Now the only thing left is convert this file to a shapefile. Thanks to Roger Biv
 code away! As you can see, it's no longer only a VMStools course, but we are happy to show the best R tools around that work very well together with VMStools.
 
 ```
-setwd("C:/") #Set a working directory where you can locate your files
+setwd("D:/") #Set a working directory where you can locate your files
 fileName <- "VMStoolsExampleShapefile"
 #Remove old shapefiles with the same name
 file.remove(paste(fileName,".shp",sep=""));
@@ -245,9 +266,9 @@ writeOGR(grdPolsDFKML,'VMStools.kml','example', driver = "KML")
 
 ### Exercises ###
   1. Go and install QGIS (http://www.qgis.org/) which is free and useful GIS system.
-  1. Find an .asc file in c:\\output output by vmsGridCreate and load into QGIS as a raster layer.
+  1. Load one of the shapefiles (either the automated one or the by hand one) into the QGIS system (or alike software)
   1. In QGIS apply a color scale to the monochrome grid that you should be able to see.
-  1. In QGIS convert this 'raster' file to a 'vector' file format (e.g. shapefile), save it to disk and then import into R and plot.
+  1. Can you tell the difference between the automated and the by hand one? They are different! What is causing this?
 
 Note that the idea here is just to show that vmstools need not be used in isolation from more formal GIS, and that many spatial file formats can be handled in R. Furthermore you don't have to pay for good GIS systems either! Udig is another good option by the way http://udig.refractions.net/.
 
