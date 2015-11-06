@@ -1,323 +1,246 @@
 # Practical 7: Output to Fishframe and GIS #
 
-## Output to FishFrame ##
+Outputting data to fishframe is an important deliverable for member states that need to adhere to the ICES datacall. Every year, around January, ICES sends out a request to 
+supply VMS and logbook data. This data goes into a database, fishframe, and requires a certain format. The workflow below links many steps from P1 to P4 to get to an appropriate product 
+for the ICES datacall. 
 
-  * Here we describe a method due to Bastardie et at. (2010) for simultaneously coupling VMS and logbook data and then distributing the landings or their cash values among VMS positions estimated to be actively fishing.
+The steps we will go through are: (please note that this is a suggested workflow, as the ICES call may vary from year to year, this is not a perfect template at all!) 
+1. Cleaning the tacsat and eflalo data
+2. Merging eflalo to tacsat to get some info on gears used assigned to tacsat
+3. Define activity
+4. Assign euro's and kilo's from eflalo to tacsat
+5. Assign some lenght categories
+6. Assign some temporal and spatial references
+7. Aggregate data at the correct detail level in fishframe format
 
-  * The first step is to work out the proximity of each VMS data point to each fishing port.  Linking each VMS trip to each logbook trip is done by searching for the nearest trip among all logbook trips based on the temporal mid-point of trips.  Note: that the method described here differs from that due to Hintzen and described in Practical 3.
-
-  * After linking VMS and logbook data, gear types can be assigned to each VMS position enabling fishing activity, or otherwise, to be identified using the segmented regression approach described earlier.
-
-  * The next step is to evaluate the consistency between each of the two separate data sources (VMS vs logbook). This process is described in detail by Bastardie et al. (2010).
-
-  * Finally the landings (in both weight and cash value) declared in the logbooks are allocated to each VMS position.
-
-  * The data can then be reshaped and aggregated into any other format and the example used here is FishFrame. It is worth noting that R-scripts like the one described below for our 'Atlantis' data can of course be run on VMS and logbook data for any different country to produce aggregated datasets in common formats that can be combined and exchanged without violating data protection laws.
-
-  * The scripting method ensures that each dataset is processed in an identical way and is repeatable.
-
-
-## Getting started ##
-As usual we have to add the inbuilt data sets to R's search path, install the vmstools library, and 'clean' the data prior to any analysis.
-
-Loading the vmstools library:
-
+Now onto processing the data
 ```
+# 1. Cleaning the tacsat data
+# We've done this before, so we go a bit quick over the next steps (see practical 2 for more info on cleaning)
 
-library(vmstools)
-```
-
-Hereafter, as we've seen before, we need to load the logbook, VMS and harbour data to have access to these data sources.
-
-```
-
-#Load the data
-data(eflalo)
 data(tacsat)
+
+#Remove points that are not possible, not unique, on land, in harbour or have an interval rate < 5 minutes
+idx 	<- which(abs(tacsat$SI_LATI) > 90 | abs(tacsat$SI_LONG) > 180) 
+idx 	<- unique(c(idx,which(tacsat$SI_HE < 0 | tacsat$SI_HE >  360))) 
+tacsat$SI_DATIM <- as.POSIXct(paste(tacsat$SI_DATE,tacsat$SI_TIME,sep=" "), 
+                              tz="GMT", format="%d/%m/%Y  %H:%M") #create one date-time stamp
+
+uniqueTacsat    <- paste(tacsat$VE_REF,tacsat$SI_LATI,tacsat$SI_LONG,tacsat$SI_DATIM) 
+tacsat          <- tacsat[!duplicated(uniqueTacsat),] #get rid of the duplicates
+data(europa) #a dataset already build into the package with the coastlines embedded
+pols    	<- lonLat2SpatialPolygons(lst=lapply(as.list(sort(unique(europa$SID))),
+                			function(x){data.frame( SI_LONG=subset(europa,SID==x)$X,
+                                       				SI_LATI=subset(europa,SID==x)$Y)}))
+idx     	<- pointOnLand(tacsat,pols);
+
+pol     	<- tacsat[which(idx==1),] #points on land
+tacsat  	<- tacsat[which(idx==0),] #tacsat not on land
+
 data(euharbours)
-```
+idx 	<- pointInHarbour(tacsat$SI_LONG,tacsat$SI_LATI,harbours,saveHarbourList=F)
+pih 	<- tacsat[which(idx==1),]
+tacsat 	<- tacsat[which(idx==0),]
+tacsat 	<- sortTacsat(tacsat) #sort the data by vessel and time
+tacsatp	<- intervalTacsat(tacsat,level="vessel",fill.na=T)
+intThres<- 5
+tacsat  <- tacsatp[which(tacsatp$INTV > intThres),]
 
-As usual, and especially necessary for your own data, format the data:
+# 1. Cleaning the eflalo data
+data(eflalo)
+eflalop           <- eflalo
+eflalop$FT_DDATIM <- as.POSIXct(paste(eflalo$FT_DDAT,  eflalo$FT_DTIME,   sep=" "), tz="GMT", format="%d/%m/%Y  %H:%M") #turn date and time into one date-time stamp
+eflalop$FT_LDATIM <- as.POSIXct(paste(eflalo$FT_LDAT,  eflalo$FT_LTIME,   sep=" "), tz="GMT", format="%d/%m/%Y  %H:%M") #turn date and time into one date-time stamp
+eflalo 		  <- eflalo[!(is.na(eflalo$FT_DDATIM) |is.na(eflalo$FT_LDATIM)),]
+idx               <- which(eflalop$FT_LDATIM >= eflalop$FT_DDATIM)
+eflalo            <- eflalo[idx,]
 
-```
+# 2. Merging eflalo to tacsat (see practical 3 for more info)
+tacsatp		  <- mergeEflalo2Tacsat(eflalo,tacsat)
+tacsatp$LE_GEAR   <- eflalo$LE_GEAR[ match(tacsatp$FT_REF,eflalo$FT_REF)]
+acsatp$LE_MSZ     <- eflalo$LE_MSZ[  match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$VE_LEN    <- eflalo$VE_LEN[  match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$VE_KW     <- eflalo$VE_KW[   match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$LE_RECT   <- eflalo$LE_RECT[ match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$LE_MET    <- eflalo$LE_MET[  match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$LE_WIDTH  <- eflalo$LE_WIDTH[match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$VE_FLT    <- eflalo$VE_FLT[  match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$LE_CDAT   <- eflalo$LE_CDAT[ match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp           <- subset(tacsatp,FT_REF != 0)
 
-#Format and sort the data
-eflalo <- formatEflalo(eflalo)
-tacsat <- formatTacsat(tacsat)
-tacsat <- sortTacsat(tacsat)
-```
+# 3. Define activity (here for simplicity reasons, we only select beamtrawling, see practical 3 for more info)
+tacsatp		  <- subset(tacsatp,LE_GEAR == "TBB")
+eflalo		  <- subset(eflalo,LE_GEAR == "TBB")
 
-The code that turns the data into FishFrame data has a slightly different setup than the other functions you've seen so far.  The manner via which logbook and VMS data are linked is different and it requires a pre-definition of points in harbour. Here we test whether VMS positions are in harbour or not:
+storeScheme               <- expand.grid(years = 1800:1801, months = 0,weeks = 0,
+                                         analyse.by = unique(tacsat[,"LE_GEAR"]))
+storeScheme$peaks         <- NA
+storeScheme$means         <- NA
+storeScheme$fixPeaks      <- FALSE
+storeScheme$sigma0        <- 0.911
+storeScheme$means[which(storeScheme$analyse.by == "TBB")]  <- c("-11.5 -6 0 6 11.5")
+acTa                      <- activityTacsat(tacsatp,units="year",analyse.by="LE_GEAR",
+                                              storeScheme=storeScheme,plot=FALSE,level="all")
+tacsatp$SI_STATE          <- acTa
+tacsatp$SI_STATE[which(tacsatp$SI_STATE != "f")] <- 0
+tacsatp$SI_STATE[which(tacsatp$SI_STATE == "f")] <- 1
 
-```
+# 4. Assign euros and kilos from eflalo to tacsat (see practical 4 for more info)
+idx			  <- kgeur(colnames(eflalo)) #We get the columns that contain either LE_KG or LE_EURO values
+eflalo$LE_KGS		  <- rowSums(eflalo[,grep("LE_KG_",colnames(eflalo)],na.rm=T)
+eflalo$LE_EUROS		  <- rowSums(eflalo[,grep("LE_EURO_",colnames(eflalo)],na.rm=T) 
+#To reduce the dataset a bit, we drop all individual LE_KG_ and LE_EURO_ columns and only work with the totals
+eflalo			  <- eflalo[,-idx]
 
-#Find out in which harbour they are located
-tacsat$SI_HARB <- NA
-harbours$Description <- harbours$harbour
-tacsat$SI_HARB <- pointInHarbour(lon=anf(tacsat$SI_LONG),
-lat=anf(tacsat$SI_LATI),
-harbours=harbours,
-rowSize=30, returnNames=TRUE,saveHarbourList=F)
+# 5. Assign length classes
+#We use the 'cut' function here which assigns the absolute length value to each of the length categories
+eflalo$LENGTHCAT     <- cut(eflalo$VE_LEN,breaks=c(0,12,15,200))
+#We overwrite the length category with a value that is easier to read
+eflalo$LENGTHCAT[which(eflalo$LENGTHCAT == "(0,12]")]   <- "<12"
+eflalo$LENGTHCAT[which(eflalo$LENGTHCAT == "(12,15]")]  <- "12-15"
+eflalo$LENGTHCAT[which(eflalo$LENGTHCAT == "(15,200]")] <- ">15"
 
-#Create a separate object with just the harbour information:
-inHarb <- tacsat$SI_HARB
-inHarb <- replace(inHarb, !is.na(inHarb), 1)
-inHarb <- replace(inHarb, is.na(inHarb), 0)
-inHarb <- as.numeric(inHarb)
-head(inHarb) #What did just happen?
-```
+#We split eflalo into two sets: one with only those eflalo records that have VMS associated per trip and one with all remaining trips (without VMS, e.g. small vessels)
+eflaloM			  <- subset(eflalo, FT_REF %in% unique(tacsatp$FT_REF)) 
+eflaloN			  <- subset(eflalo,!FT_REF %in% unique(tacsatp$FT_REF)) 
+# Split the euro's and kg's over the pings
+tacsatEflalo  		  <- splitAmongPings(tacsat=tacsatp,eflalo=eflaloM,variable="all",level="day",conserve=T)
 
-Once we've defined which points are in harbour, the functionality requires some sort of trip identifier:
+# 6. Assign some temporal and spatial references
+data(ICESareas)
+ICESselect    	      <- sort(names(ICESareas))[13:65] #select some ICES areas that are relevant
+tacsatEflalo          <- subset(tacsatEflalo,ICESarea(tacsatEflalo,ICESareas) %in% ICESselect)
+tacsatEflalo$Csquare  <- CSquare(tacsatEflalo$SI_LONG,tacsatEflalo$SI_LATI,degrees=0.05)
+tacsatEflalo$Year     <- year(tacsatEflalo$SI_DATIM)
+tacsatEflalo$Quarter  <- quarter(tacsatEflalo$SI_DATIM)
+tacsatEflalo$Month    <- month(tacsatEflalo$SI_DATIM)
+tacsatEflalo$Area     <- ICESarea(tacsatEflalo,ICESareas)
+tacsatEflalo$kwHour   <- tacsatEflalo$VE_KW * tacsatEflalo$INTV/60
 
-```
+# 7. Aggregate data at the correct detail level
+RecordType <- "CE" #We have to identify the data type  
 
-tacsat$SI_FT <- 1 # init
-idx <- which(inHarb==0)
-tacsat[idx,"SI_FT"] <- cumsum(inHarb) [idx] # add a SI_FT index
-```
+#We first process the first year, and then append the other years
+if(year == 1800){
+  table1                <- cbind(RT=RecordType,tacsatEflalo[,c("VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET","INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")])
+} else {
+    table1              <- rbind(table1,
+                                 cbind(RT=RecordType,tacsatEflalo[,c("VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET","INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")]))
+  }
+table1Save              <- aggregate(table1[,c("INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")],
+                                     by=as.list(table1[,c("RT","VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET")]),
+                                     FUN=sum,na.rm=T)
+colnames(table1Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","C-square","Europeanlvl6","FishingHour","TotWeight","TotValue")
 
-Linking logbooks and VMS is defined here based on mid-points of trips and therefore requires points outside of a harbour but also the departure and arrival dates.
-
-```
-
-#A way to get a trip identifier to the tacsat dataset, some clever coding, but perhaps a bit more difficult to understand. Have a look at what the 'diff' function really does
-startTrip <- c(diff(tacsat[,"SI_FT"]), 0)
-endTrip   <- c(0, diff(tacsat[,"SI_FT"]))
-tacsat[which(startTrip>0),"SI_FT"]  <-  tacsat[which(startTrip>0)+1,"SI_FT"]
-tacsat[which(endTrip<0),"SI_FT"]    <-  tacsat[which(endTrip<0)-1,"SI_FT"]
-tacsat <- tacsat[which(inHarb==0 |  startTrip>0 |  endTrip<0),]
-```
-
-Now assign activity state (e.g. fishing v steaming) to each ping. Note that this is optional. If detectFishing = TRUE in mergeEflalo2Pings then the function/code will do this part automatically. You might want, for example, to apply your own rules to identify fishing. You can do it here by setting detectFishing = FALSE.
-
-```
-
-#Add activity to the dataset
-tacsat$SI_STATE <- 2 # init (1 = fishing; 2 = steaming)
-tacsat$SI_STATE [(tacsat$SI_SP>4 & tacsat$SI_SP<8)] <-1
-```
-
-Sometimes you get naming mistakes in eflalo and below is some example code that might be useful to deal with these:
-
-```
-
-#    if(!match('LE_MET_level6',colnames(eflalo))>0){
-#      eflalo$LE_MET_level6 <- eflalo$LE_MET
-#    }
-```
-
-In this example we run the code for a given set (50 random ones) of vessels in the year 1800. Since detectFishing = TRUE (see below) then the code is also detecting fishing activity using the built-in function segmentTacsatSpeed(). [that this will overwrite the existing SI\_STATE](Note.md). First we set up some variables we need,ie. a year variable, and a vector for the unique boat names and also the total number of boats that we intend to output data for.
-
-```
-
-#get a year column in the data
-tacsat$year <- as.numeric(format(tacsat$SI_DATIM, format = "%Y"))
-
-#Making a selection of boats
-how.many.boats.in.tacsat <- length(unique(tacsat$VE_REF     [tacsat$year==1800]))  #Take data for 1800
-no.of.boats              <- 50 # lets's do 50 boats
-which.boats <- unique(tacsat$VE_REF)[seq(1,how.many.boats.in.tacsat,length=no.of.boats)]
-```
-
-This code writes data to the c:\\ drive so it's a good idea to clean it out first to avoid confusion:
-
-```
-
-unlink("c:\\output\\*") #delete everything in c:\\output to avoid confusion.
-```
-
-Now run the main program that does all the work. You will note pictures popping up etc. These can all be found in c:\\output and describe the matching of the VMS to logbook data and how fishing was identified for each vessel.
-
-```
-
-mergeEflalo2Pings (eflalo=eflalo, tacsat=tacsat, vessels=which.boats,
-general=list(output.path=file.path("C:","output"),
-visual.check=TRUE, detectFishing=FALSE, speed="segment",
-what.speed="calculated"))
-
-```
-
-Another option might be to run the code for ALL the vessels you have available. The code to do this is described below should you want to try...
-
-```
-
-#>mergeEflalo2Pings (eflalo=eflalo, tacsat=tacsat,
-#                     general=list(output.path=file.path("C:","output"),
-#                     visual.check=TRUE, detectFishing=TRUE, speed="segment",
-#                     what.speed="calculated"))
-```
-
-Tidy up the results in your R directory:
+if(year == 1800){
+  table2                <- cbind(RT=RecordType,eflaloNM[,c("VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT","INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")])
+} else {
+    table2              <- rbind(table2,
+                                 cbind(RT=RecordType,tacsatNM[,c("VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT","INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")]))
+  }
+table2Save              <- aggregate(table2[,c("INTV","kwHour","LE_KG_TOT","LE_EURO_TOT")],
+                                     by=as.list(table2[,c("RT","VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT")]),
+                                     FUN=sum,na.rm=T)
+colnames(table2Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","ICESrect","Europeanlvl6","LengthCat","FishingHour","TotWeight","TotValue")
 
 ```
-
-gc(reset=TRUE)
-```
-
-
-Similarly you might want to load the merged output table for one vessel, say vessel "10" for the year 1800 and check whether all the landings in eflalo (logbook) have actually been allocated to VMS positions, which we do below:
-
-```
-
-#Load some of the results we got above
-load(file.path("C:","output","merged_10_1800.RData"))
-merged.10 <- merged
-
-#Sum over the plaice landings
-sum(tapply(anf(merged$LE_KG_PLE), merged$flag, sum, na.rm=TRUE))
-sum(eflalo[eflalo$VE_REF=="10","LE_KG_PLE"], na.rm=TRUE) #These numbers should be the same.
-```
-
-Alternatively we can bind up all 50 vessels keeping the file sizes manageable by selecting just a few species:
-
-```
-
-bindAllMergedTables (vessels=which.boats, a.year = "1800",
-species.to.keep=c("PLE","COD","SOL","DAB","TUR"),
-folder = file.path("C:","output"),
-all.in.one.table=TRUE)
-```
-
-We then load up the merged output table for all 50 vessels:
-
-```
-
-load(file.path("C:","output","all_merged__1800.RData"))
-```
-
-Switch graphics off
-
-```
-
-graphics.off()
-```
-
-Time to map the data!
-
-```
-
-# Select columns of interest for convenience.
-
-df1<- all.merged[, c("SI_LATI","SI_LONG","LE_KG_COD","LE_KG_PLE","LE_KG_SOL","LE_KG_DAB","LE_KG_TUR")]
-
-#Need to turn my longitude and latitude into factors here, this is tricky, and we do it for a very specific reason (another function that needs it, so don't try this at home (unless you want to copy what we do here :-))
-
-df1$SI_LONG <- anf(df1$SI_LONG)
-df1$SI_LATI <- anf(df1$SI_LATI)
-df1 <-   df1[ !is.na(df1$SI_LATI),];
-df1 <-   df1[ !is.na(df1$SI_LONG),]
-
-#Chose species to look at
-what.species.to.map <- "LE_KG_PLE"
-
-df2<-df1[-which(is.na(df1[,what.species.to.map])),] # df2 are the data for plaice only
-
-# Note: we use vmsGridCreate here which is being phased out and replaced by createGrid. plotMap = TRUE
-# will send the data to the R-graphics windows.
-
-vmsGridCreate(df2,nameLon="SI_LONG",nameLat="SI_LATI", we = 3, ea = 6, so = 50, no = 54,
-nameVarToSum = what.species.to.map,cellsizeX =0.05,plotMap=TRUE,
-cellsizeY =0.05,  legendtitle = paste(substr(what.species.to.map,7,9)," landings (kg)")
-, plotPoints =TRUE, breaks0=c(1,4,8,16,32,64,100000))
-
-```
-
-Now convert to FishFrame format which might take some time running. By default this function will keep all the species in the output table
-
-```
-
-# First bind up all the tables in c:\\output
-tmp <- bindAllMergedTables (vessels=which.boats,
-a.year=1800,
-species.to.keep=character(),
-folder = file.path("C:","output"),
-all.in.one.table=FALSE)
-#Now create FishFrame data. Have a look at the Downloads section to get an explanation of fishframe format and have a look at the file 'ff'.
-
-ff  <- pings2Fishframe (general=list(output.path=file.path("C:","output"),
-a.year=1800, a.country="NLD",degree=0.05) )
-```
-
-Note that the file of interest (FishFrame format) will be in c:\\output and is called for this run of the script, NLD1800\_VD.csv. Open it in Wordpad or similar and have a look at it
 
 ## Output to more formal GIS: ##
 
-Add in the arguments for a grid below:
+A a number of occassions, it can be useful to output VMS or logbook maps not in jpeg or png format but rather in the more GIS friendly shapefile format.
+Writing a shapefile is not too difficult, especially if you use the the routines described under Practical 9 for creating pictures. 
+
+A couple of R libraries are crucial for these exercises. These are the 'sp' package, the 'rgdal' and 'rgeos' packages. One of the key persons behind this package is Roger Bivand and he most certainly has made our lives easy!
+
+Here, we'll load some vms data, calculate how much each ping represents in time (its interval rate) and make a picture of that. Then we output the same picture but then as a shapefile.
+
+```
+data(tacsat)
+tacsat <- intervalTacsat(tacsat,level="vessel",fill.na=TRUE)
+tacsat$INTV[tacsat$INTV>230] <- 115 #if some values are missing, the interval rate can become really large, so reduce the interval rate to the average interval value
+```
+A bit more info on creating a grid with the createGrid functions: you can select different types of grid. Either a 
+gridTopology, SpatialGrid, SpatialPixels, SpatialGridDataFrame etc. We most often use SpatialGrid 
+(and its associate SpatialGridDataFrame). Read the first 2 chapters of the 'spatial' book and you'll know 
+everthing you need on these spatial classes!
+Then there also is the 'exactBorder' option. This one ensures that the lower-left corner of your grid is fixed to 
+the minimum x and y value you set, or wether the minimum x and y value are use as midpoitn of the first gridcell 
+being defined. 
+
+```
+# Create a grid at which we want to display the results 
+xrange	<- c(-4,8)  #define your study area in terms of xrange and yrange
+yrange	<- c(52,58)
+resx	<- 0.1 #set the step size of grid cells in the longitudinal direction
+resy	<- 0.05  #set the step size of grid cells in the latitudinal direction
+grd 	<- createGrid(xrange,yrange,resx,resy,type="SpatialGridDataFrame",exactBorder=TRUE)
+
+#Overlay the tacsat positions with the grid, to see to what gridcell each ping belongs
+coords	<- SpatialPoints(data.frame(SI_LONG=tacsat$SI_LONG,SI_LATI=tacsat$SI_LATI))
+idx	<- over(coords,as(grd,"SpatialGrid")) #idx simply indicates to which gridcell each of the VMS pings belongs. As you can see, we need to convert the grd to SpatialGrid first.
+tacsat$grID <- idx #grID is the gridcell ID
+
+#Now store the effort (INTV) into the grids dataframe
+grd@data[names(table(idx)),1] <- aggregate(tacsat$INTV,by=list(tacsat$grID),FUN=sum,na.rm=T)$x
+```
+
+There are now two options to convert the grid into a format that can be written to shapefile. By hand or the automatic option. We show both here, as the 'by hand' option may be useful at other occasions.
+
+```
+#1) by hand: First take the midpoints of the gridcell, and create polygons by yourself using the lonLat2SpatialPolygons fuction
+coordGrd                      <- coordinates(grd)[an(names(table(idx))),]
+grdPols                       <- lonLat2SpatialPolygons(lst=lapply(as.list(1:nrow(coordGrd)),
+                                                                   function(x){data.frame(SI_LONG=c(coordGrd[x,"s1"]-resx/2,rep(coordGrd[x,"s1"]+resx/2,2),coordGrd[x,"s1"]-resx/2),
+                                                                                          SI_LATI=c(rep(coordGrd[x,"s2"]-resy/2,2),rep(coordGrd[x,"s2"]+resy/2,2)))}))
+grdPolsDFHand		      <- as(grdPols,"SpatialPolygonsDataFrame")	
+
+#2) automatic:
+grdPolsDFAuto		      <- as(grd,"SpatialPolygonsDataFrame") #hmm, that's easy and simple...
+```
+
+Now the only thing left is convert this file to a shapefile. Thanks to Roger Bivand, we're only a couple of lines of 
+code away! As you can see, it's no longer only a VMStools course, but we are happy to show the best R tools around that work very well together with VMStools.
+
+```
+setwd("C:/") #Set a working directory where you can locate your files
+fileName <- "VMStoolsExampleShapefile"
+#Remove old shapefiles with the same name
+file.remove(paste(fileName,".shp",sep=""));
+file.remove(paste(fileName,".shx",sep=""));
+file.remove(paste(fileName,".dbf",sep=""));
+file.remove(paste(fileName,".prj",sep=""));
+
+#If you want to store some data for each of the grid cells, you can store it into the data.frame. Remember that 
+#each row corresponds to a specific gridcell. What we often do is store the colour of the gridcells into the shapefile so 
+#whenever you've created a picture, and someone else want to use the exact same settings, in GIS software, they 
+#can pick the data column as colour settings. 
+require(RColorBrewer) #install the nice colour ramps from ColorBrewer if you don't have it yet
+colyellowred	       <- brewer.pal(6,"YlOrRd")
+cutbreakval	       <- c(-1,0,500,1250,2500,5000,10000,3000000)
+#Make a choice if you want to take the one done by hand or the automatic conversion
+#By hand
+cols		       <- c("white",colyellowred)[cut(grd@data[an(names(table(idx))),1],breaks=cutbreakval)] 
+grdPolsDFHand@data     <- data.frame(value=grd@data[an(names(table(idx))),1],color=cols)
+proj4string(grdPolsDFHand) <- CRS("+proj=utm +zone=31 ellps=WGS84") #set the correct projection settings. Often WGS84 is used, an select the correct zone your country has most interest in (North Sea = zone 31)
+writeOGR(grdPolsDFHand, dsn = '.', layer = fileName, driver = "ESRI Shapefile")
+
+
+#Automatic
+cols		       <- c("white",colyellowred)[cut(grd@data[,1],breaks=cutbreakval)] 
+grdPolsDFAuto@data     <- data.frame(value=grd@data[,1],color=cols)
+proj4string(grdPolsDFAuto) <- CRS("+proj=utm +zone=31 ellps=WGS84") #set the correct projection settings. Often WGS84 is used, an select the correct zone your country has most interest in (North Sea = zone 31)
+writeOGR(grdPolsDFAuto, dsn = '.', layer = fileName, driver = "ESRI Shapefile")
 
 ```
 
-# Set up desired grid size and range
-
-grid.size <- 0.06
-we <- -3
-ea <- 10
-so <- 49
-no <- 59
-
-#Directory to put output file in and the name of the file
-setwd('c://output')
-outfile <- 'fishlandings.asc'
-
-#Run the function vmsGridGreate, again, which has an option to output an ASCII grid that is in ArcView format but can also be read by other GIS programs. Set plotMap = F now.
-
-output.mat<-vmsGridCreate(df2, we=we,ea=ea,so=so,no=no,nameLon = "SI_LONG", nameLat = "SI_LATI",plotMap=F,
-nameVarToSum="LE_KG_PLE",cellsizeX = grid.size, cellsizeY = grid.size,
-legendx="bottomright",numCats=9,plotPoints=F,legendncol=2,legendtitle="kgs",outGridFile=outfile)
+Ok, that was relatively straight forward. We can also display our data in google earth. For that, we need to write 
+the spatialPolygons data to 
 ```
-
-A free and actually very good GIS system is Google Earth which you can also use easily with our vmstools library (note that GE avoids the problems of 'projections' because it is all actually done on the surface of a sphere). If Google Earth is not already installed on your machine, do so now!
-
+grdPolsDFKML	      <- as(grdPols,"SpatialPolygonsDataFrame")	
+cols		       <- c("#FFFFFF",colyellowred)[cut(grd@data[an(names(table(idx))),1],breaks=cutbreakval)] 
+grdPolsDFKML@data     <- data.frame(value=grd@data[an(names(table(idx))),1],color=cols)
+writeOGR(grdPolsDFKML,'VMStools.kml','example', driver = "KML")
 ```
-
-library(nlme);library(spatstat) # Install them if you have not already.
-# Create an output filename
-fn<-'landings'
-what.quantity = 'kgs' # What quantity are we plotting ?
-
-# Re-organise the output from vmsGridCreate:
-dd <- output.mat@grid;
-d1 <- dd@cells.dim[1];
-d2 <- dd@cells.dim[2];
-fishing <- output.mat@data$fishing;
-mat <- matrix((fishing),byrow=TRUE,ncol=d1,nrow=d2);
-mat <- t(mat[d2:1,]);
-log.it <- T; # do you want to log transform your data before plotting them ?
-bbox <- output.mat@bbox; # Extract the bounding box
-xxx <- seq(bbox[1,1],bbox[1,2],length=d1); # Create a vector of longitudes for the 'image' function.
-yyy <- seq(bbox[2,1],bbox[2,2],length=d2); # Create a vector of latitudes for the 'image' function.
-rr <- range(mat[mat!='-Inf'],na.rm=T);     # Get the range of the data.
-labs<-seq(rr[1],rr[2],length=9);
-image(xxx,yyy,mat,zlim=c(rr[1],rr[2]),xlab="",ylab="",col=rainbow(9)); # Plot to R to check things are ok.
-
-# Format the data for plotting in Google Earth.
-gd <- list(x=xxx,y=yyy,z=mat);
-gd.1 <- as.SpatialGridDataFrame.im(as.im(gd));
-# create right format for GE_SpatialGrid
-proj4string(gd.1) <- CRS("+proj=longlat +datum=WGS84");
-vms.kml <- GE_SpatialGrid(gd.1);
-#tf <- tempfile(tmpdir=getwd())
-
-imagefile <- 'kml.png'
-# create name for png file.
-kmlfile   <-  paste(fn,'.kml',sep="")
-
-# Create a png file to load into Google Earth.
-png(file=imagefile, width=vms.kml$width, height=vms.kml$height, bg="transparent",res=576);
-par(mar=c(0,0,0,0), xaxs="i", yaxs="i",cex=.25);
-image(as.image.SpatialGridDataFrame(gd.1[1]), col=heat.colors(9),xlim=vms.kml$xlim, ylim=vms.kml$ylim);
-kmlOverlay(vms.kml, kmlfile=kmlfile, imagefile=imagefile, name=what.quantity);
-# legend(x='bottomright', legend=as.character(round(labs)), pch = 22,
-# border =heat.colors(length(labs)), pt.bg=heat.colors(length(labs)),
-# title=what.quantity, ncol=2,bg="white",pt.cex=1 ) # This is not working properly. Perhaps 'color.legend' might work better?
-dev.off()
-
-# There is also a function that does this called 'Grid2KML' which is in the old part of the repository (https://vmstools.googlecode.com/svn/trunk/vmstools/R/old/Grid2KML.r). It needs updating but you can try it if you like.
-
-Grid2KML(output.mat=output.mat,what.quantity = 'kgs',kmlfile=paste(fn,'.kml',sep=''),imagefile=paste(fn,'.png',sep=''))
-
-```
-
-Now if you go to the directory, c:\\output, and doubleclick on the kml file there Google Earth will open automatically upon which your data will be superimposed!
 
 
 ### Exercises ###
