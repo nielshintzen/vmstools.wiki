@@ -9,7 +9,6 @@ Here we will provide some tools to help you out with such jobs.
 What if you are required to report VMS data analyses on the ICES rectangle? Will you go through some complicated procedure to find the closest ICES rectangle to your data, or just use the embedded functionality in VMStools? Let's see how that would work.
 
 ```
-
 #Start afresh!
 library(vmstools)
 rm(list=ls()) #This removes all objects from R
@@ -37,12 +36,11 @@ head(tacsatCompare)
 
 ### Exercise 1 ###
   1. When executing the function 'ICESrectangle2LonLat' a warning was given. What does this warning mean?
-  1. Can you find out the locations of the points not converted back to longitude,latitude? Does this make sense?
+  2. Can you find out the locations of the points not converted back to longitude,latitude? Does this make sense?
 
 We can of course do similar things with the logbook data
 
 ```
-
 pos <- ICESrectangle2LonLat(eflalo$LE_RECT,midpoint=T)
 eflalop <- cbind(eflalo,pos)
 
@@ -55,7 +53,6 @@ eflalop$LE_AREA <- ICESarea(eflalop,ICESareas)
 Obviously, we can do the same for the VMS data, so try it yourself! One other type of conversion available is the spatial <b>C-square</b> notation. This notation was developed in Australia, and has many handy features, ie. it can be used for the entire globe.  It is now implemented as the default FishFrame spatial scale. The C-square notation is flexible since, although it is a standard 'naming convention', it can also take many different resolutions. Let's convert some VMS data into C-square notation.
 
 ```
-
 #For this example, take the first six positions only
 somePos <- head(tacsat[,c("SI_LONG","SI_LATI")])
 CSquare(somePos$SI_LONG,somePos$SI_LATI,degrees=10)
@@ -74,7 +71,6 @@ The length of the CSquare notation becomes longer and longer the higher the reso
 So far, we've only converted VMS and logbook data into different spatial notations. A next step would be to analyse the data based on the converted spatial scale.
 
 ```
-
 #Let's calculate the catches of plaice in the total eflalo dataset at the ICES rectangle level
 aggregate(eflalop$LE_KG_PLE,by=list(eflalop$LE_RECT),FUN=sum,na.rm=T)
 
@@ -105,6 +101,7 @@ aggregate(tacsatEflalo$LE_KG_PLE,by=list(tacsatEflalo$LE_SPAT),FUN=sum,na.rm=T)
 
 #In a picture, it looks like this
 x11()
+# check this overlay problem!
 plotTools(tacsatEflalo,level="gridcell",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,gridcell=c(0.1,0.1),color=NULL,control.tacsat=list(clm="LE_KG_PLE"))
 ```
 
@@ -112,7 +109,7 @@ Observe the difference! This is a much more detailed picture of plaice catch dis
 
 ### Exercise 2 ###
   1. Aggregate COD catches on a CSquare notation of 0.5 degrees
-  1. If you are handy with R, can you make your own plot? (else, use plotTools to do it for you)
+  2. If you are handy with R, can you make your own plot? (else, use plotTools to do it for you)
 
 ## Define your own grid ##
 Although the spatial grids just discussed might be suitable in a large number of occasions, there are still some instances where you need to define your own grid. Within the core developers group of VMStools, we have decided not to use any km or nm based grids but only longitude and lattitude based grids. As all calculations are based on the assumption that the earth is spherical, we wouldn't be able to use these tools anymore if we would move to km or nm notation. We would be happy to embed successful code to perform these analyses in the package.
@@ -122,7 +119,6 @@ VMStools relies on a secondary package for spatial data storage and analyses, th
 Let's define our first own grid
 
 ```
-
 #Define your ranges in longitude (x) and latitude (y)
 x <- seq(-5,5,length.out=10)
 y <- seq(50,55,length.out=10)
@@ -141,31 +137,27 @@ coordinates(Grid) #I prefer this way, works more often with other 'sp' objects t
 plot(Grid); map.axes()
 ```
 
-Now you've defined your own grid, but obviously you want to link, e.g. your VMS data points, to this grid. In other words, you want to know in which grid cell each of your VMS positions would fall. Why is this handy? Primarily because you can now calculate certain indicators based on a user-defined grid (e.g. kg of cod in a certain area) and it allows you to combine different data sources within the same grid! But more on that later... First, let's see in which grid cell all theVMS positions fall.
+Now you've defined your own grid, but obviously you want to link, e.g. your VMS data points, to this grid. In other words, you want to know in which grid cell each of your VMS positions would fall. Why is this handy? Primarily because you can now calculate certain indicators based on a user-defined grid (e.g. kg of cod in a certain area) and it allows you to combine different data sources within the same grid! But more on that later... First, let's see in which grid cell all the VMS positions fall.
 
 ```
-
 #Get some tacsat positions, and link them to the Grid
-somePos <- head(tacsat[,c("SI_LONG","SI_LATI")])
-points(SpatialPoints(coordinates(somePos)),col="red",pch=19)
-overlay(Grid,SpatialPoints(coordinates(somePos)))
->[1] 87 87 87 87 87 87
-
+over(SpatialPoints(coordinates(somePos)),Grid)
+>658237 658238 662888 662889 662890 662891 
+   137    137    137    137    137    137
 #This output really means that all 6 positions in 'somePos' are located in grid cell 87 of coordinates(Grid)
-coordinates(Grid)[87,]
+coordinates(Grid)[137,]
 
 #Now for the full tacsat dataset, and summarize the result immediately
-table(overlay(Grid,SpatialPoints(coordinates(tacsat[,c("SI_LONG","SI_LATI")]))))
+table(over(SpatialPoints(coordinates(tacsat[,c("SI_LONG","SI_LATI")])),Grid))
 ```
 
 ### Exercise 3 ###
   1. Which grid cell (in coordinate notation) is associated with the highest number of VMS records?
-  1. Plot it onto the grid as in the example above
+  2. Plot it onto the grid as in the example above
 
-All you actually need to aggregate again over a certain grid is the 'overlay' function, and the definition of your own grid. Once you get the results of the overlay back, you can use this to summarize your results. An example:
+All you actually need to aggregate again over a certain grid is the 'over' function, and the definition of your own grid. Once you get the results of the overlay back, you can use this to summarize your results. An example:
 
 ```
-
 #Turn tacsat in the 'coordinates' class
 coordTacsat <- coordinates(tacsat[,c("SI_LONG","SI_LATI")])
 
@@ -173,7 +165,7 @@ coordTacsat <- coordinates(tacsat[,c("SI_LONG","SI_LATI")])
 SPtacsat <- SpatialPoints(coordTacsat)
 
 #Which grid cells do match with the tacsat points?
-index <- overlay(Grid,SPtacsat) #the overlay function is being replaced by 'over', overlay still works though.
+index <- over(SPtacsat,Grid) #the overlay function is being deprecated, we now use  'over'
 tacsat$INDEX <- index
 
 #Do something whacky for a change, and take the mean heading in a grid cell

@@ -69,8 +69,8 @@ Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 
 
 ### Exercise 1 ###
   1. Go through the columns of the dataset and try to understand what they mean.
-  1. What are the different classes the tacsat data contains, and what do they mean?
-  1. Which other common classes have you come across in R?
+  2. What are the different classes the tacsat data contains, and what do they mean?
+  3. Which other common classes have you come across in R?
 
 Have a quick look at the first 5 lines of the tacsat (VMS) data using the R function ```head```.
 ```
@@ -139,8 +139,8 @@ head(eflalo[,32:52])
 
 ### Exercise 2 ###
   1. Go through the different columns and try to understand what they mean.
-  1. Two other classes are given in the eflalo dataset, what are they and do they make sense?
-  1. How many kilos of plaice (PLE) has been registered in this dataset?
+  2. Two other classes are given in the eflalo dataset, what are they and do they make sense?
+  3. How many kilos of plaice (PLE) has been registered in this dataset?
 
 If you brought your own data, we can now try to get this into R, if not, we will just save the built-in datasets to disk and read them in.
 
@@ -180,14 +180,13 @@ eflalo <- formatEflalo(eflalo)
 
 ### Exercise 3 ###
   1. Read in your own tacsat and eflalo data (or use the example data), check the formats, are they all correct?
-  1. What happens if you run the formatTacsat and formatEflalo functions?
-  1. Do the new formats make more sense?
+  2. What happens if you run the formatTacsat and formatEflalo functions?
+  3. Do the new formats make more sense?
 
 ## Lots of data ##
 VMS and logbook data can be very large in size (e.g. multiple years, lot's of vessels etc) and reading them all in at once might pose problems. It isn't a problem to do the whole job on, for example, a year-by-year basis using a 'loop' and combine the datasets.
 
 ```
-
 #First split the tacsat data into a 1800 and 1801 dataset
 # To get a simple tacsat date timestap, use the sortTacsat function
 tacsat <- sortTacsat(tacsat)
@@ -221,5 +220,5 @@ nrow(totalTacsat) #96882 again!
 
 ### Exercise 4 ###
   1. Split the example dataset into a set with vessel names smaller than 1000 and bigger than thousand and save these to disk.
-  1. Read the separate files in and combine them into one 'totalTacsat' file.
-  1. How many rows of data do you have, and how many columns? Does that match up with the number of rows and columns mentioned earlier in this practical?
+  2. Read the separate files in and combine them into one 'totalTacsat' file.
+  3. How many rows of data do you have, and how many columns? Does that match up with the number of rows and columns mentioned earlier in this practical?

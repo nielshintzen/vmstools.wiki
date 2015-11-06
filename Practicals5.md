@@ -4,22 +4,23 @@
 Sometimes, even scaling up from the 'low' spatial resolution of logbooks (ICES rectangles) to the more detailed VMS resolution is not enough.  In this case you may want to interpolate the fishing tracks between your VMS data points, usually separated by 2 hours, and create a number of 'intermediate' points.  We call these 'interpolated tracks'.
 
 Before you start to consider this type of analysis, you have to be aware of a number of issues.
+
   1. You are now 'making up' data points to a certain extent
-  1. You might associate these interpolated points with catches, so keep an eye on reality
-  1. Most often you only want to interpolate between fishing pings, so your analyses of activity is very important!
-  1. Is your computer up for the test, because you will expand your dataset even more (and this will require even more memory and storage)
+  2. You might associate these interpolated points with catches, so keep an eye on reality
+  3. Most often you only want to interpolate between __fishing__ pings, so your analyses of activity is very important!
+  4. Is your computer up for the test, because you will expand your dataset even more (and this will require even more memory and storage)
 
 That should be enough warnings to convince you how useful these things actually are, and please, do try this at home, but be aware of the assumptions when you present something to, e.g. stakeholders or a government ministry.
 
 ## Interpolate VMS data ##
 In VMStools we only distinguish between two types of interpolation:
+
   1. Linear interpolation
-  1. Cubic Hermite Spline interpolation (according to Hintzen et al. 2010, Fisheries Research)
+  2. Cubic Hermite Spline interpolation (according to Hintzen et al. 2010, Fisheries Research)
 
 Although the technicalities might be a bit too much for now, the practical interpretation is actually quite straightforward.
 
 ```
-
 data(tacsat)
 
 #Sort the data and make a subset
