@@ -219,6 +219,6 @@ nrow(totalTacsat) #96882 again!
 ```
 
 ### Exercise 4 ###
-  1. Split the example dataset into a set with vessel names smaller than 1000 and bigger than thousand and save these to disk.
+  1. Split the example dataset into a set with vessel reference (VE_REF) smaller than 1000 and bigger than thousand and save these to disk.
   2. Read the separate files in and combine them into one 'totalTacsat' file.
   3. How many rows of data do you have, and how many columns? Does that match up with the number of rows and columns mentioned earlier in this practical?
