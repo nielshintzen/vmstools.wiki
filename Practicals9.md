@@ -19,6 +19,7 @@ library(RColorBrewer)
 
 cl          <- 1.1  #cex.lab
 ca          <- 1    #cex.axis
+ct	    <- 1 	
 fonts       <- 2    #font
 xl          <- list(label="Longitude",font=fonts,cex=cl) #x-label
 yl          <- list(label="Latitude",font=fonts,cex=cl)  #y-label
@@ -81,8 +82,8 @@ adding legends to these plots.
 
 ```
 
-cutbreaksval  <- list(ALL = c(-1,0,10,25,50,100,200,400))
-legval        <- list(ALL = c("0","0 <= 10","10 <= 25", "25 <= 50","50 <= 100","100 <= 200","200 <= 400"))
+cutbreaksval  <- list(ALL = c(-1,0,0.05,0.1,0.2,0.5,1,400))
+legval        <- list(ALL = c("0","0 <= 0.05","0.05 <= 0.1", "0.1 <= 0.2","0.2 <= 0.5","0.5 <= 1","> 1"))
 #- Potentially, divide your data by a certain constant and add this constant to the legend title
 valdiv        <- 1000 * 60 #combination of converting from minutes to hours and getting a legend value per 1000 hours
 unitval       <- c('x 1000 hours per year')

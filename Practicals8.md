@@ -140,13 +140,13 @@ EEZ         <- readShapePoly(paste(path,"World_EEZ_v2_20081031.shp",sep=""));
 plot(EEZ)
 
 #Take the EEZ of the Netherlands
-which(EEZ$Country == "Netherlands") #165
+which(EEZ$Country == "Netherlands") #135
 
 #To substract the Dutch EEZ out of the full file, I first need to turn the EEZ into a SpatialPolygons
 EEZ <- as(EEZ,"SpatialPolygons")
 
-#Now select EEZ polygon 165
-EEZNLD <- EEZ[165]
+#Now select EEZ polygon 135
+EEZNLD <- EEZ[135]
 
 plot(EEZNLD)
 
