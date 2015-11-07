@@ -23,7 +23,7 @@ The habitat map is a shapefile and we'll make some plots first to see what it is
 
 #Find the path to your habitat map
 path <- "D:/HabitatMaps/"
-habitat <- readShapePoly(paste(path,"ModelledSeabedHabitats.shp",sep=""))
+habitat <- readShapePoly(paste(path,"ModelledSeabedHabitats_dissolve",sep=""))
 
 #We can simply plot it
 plot(habitat) #But it doesn't make much sense...
@@ -70,8 +70,8 @@ pnt <- c(4.8,54.2)
 #Turn the point into a spatial point
 spo <- SpatialPoints(coordinates(data.frame(SI_LONG=pnt[1],
 SI_LATI=pnt[2])))
-#Use the magic 'overlay' function to see in which polygon it is located
-idx <- overlay(spo,sp); print(idx)
+#Use the magic 'over' function to see in which polygon it is located
+idx <- over(spo,sp); print(idx)
 habitat$substrate[idx]
 
 #Have a look at the map and plot the point, is it really in Mud to sandy mud?
@@ -117,7 +117,7 @@ tacsat  <- filterTacsat(tacsat,c(2,6),hd=NULL,remDup=T)
 #All the preparation is done now, let's overlay these VMS points with the habitat map (I am interested in substrate)
 spo     <- SpatialPoints(coordinates(tacsat[,c("SI_LONG","SI_LATI")]))
 sp      <- SpatialPolygons(habitat@polygons)
-idx     <- overlay(spo,sp) #Get a cup of coffee, this might take a while...!
+idx     <- over(spo,sp) #Get a cup of coffee, this might take a while...!
 tacsat$SUBSTRATE <- habitat$substrate[idx]
 
 table(tacsat$SUBSTRATE)
@@ -155,7 +155,7 @@ data(tacsat)
 
 sptacsat <- SpatialPoints(coordinates(tacsat[,c("SI_LONG","SI_LATI")]))
 
-idx      <- overlay(sptacsat,EEZNLD)
+idx      <- over(sptacsat,EEZNLD)
 
 #Plot the Dutch EEZ once more, and add the points inside the EEZ in blue and outside in red.
 plot(EEZNLD)
@@ -166,7 +166,7 @@ map.axes()
 ```
 
 ### Link VMS with phyto plankton map ###
-Some datasets however, we'd like to link to VMS, change considerably over time. Think for example about seabirds following fishing vessels, the benthic community composition during a year or phytoplankton abundance in the North Sea. This requires us to 'overlay' the VMS and other datasets in both time and space. This is obviously different from the exercise above where we were only overlaying space.
+Some datasets however, we'd like to link to VMS, change considerably over time. Think for example about seabirds following fishing vessels, the benthic community composition during a year or phytoplankton abundance in the North Sea. This requires us to 'over' the VMS and other datasets in both time and space. This is obviously different from the exercise above where we were only overlaying space.
 
 As an example, we will use the phytoplankton distribution data that can be downloaded as [a34phy040616.txt](http://code.google.com/p/vmstools/downloads/list). Again, download it to a place from where you can easily read it in. This dataset only represents 2 weeks of data, and can therefore only be associated with 2 weeks of VMS pings too! Let's get started!
 
