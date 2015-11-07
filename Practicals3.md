@@ -136,6 +136,7 @@ storeScheme   <- activityTacsatAnalyse(subset(tacsatp,LE_GEAR == "OTM" & year(SI
 Ok, have a look at the storeScheme first. The design is not so complicated, and especially if you have to analyse many vessels, it would pay off to create the 'storeScheme' yourself using e.g. 'expand.grid' functionality in R.
 ```
 #If this gives an error, you need to install the package first, go to R -> packages -> install packages
+
 require(mixtools) #- install.packages("mixtools",repos=getOption("repos"))
 
 #After analysing the peaks, its time to let the magic fit normal density distributions to the data
@@ -162,7 +163,7 @@ legend("topright",legend=c("No fishing","Fishing","Steaming"),col=1:3,box.lty=0,
 #### Fixed Speed ####
 You may want to use fixed speed if you don't have enough information/data points to estimate the different peaks statistically. It can also be useful if you have additional expert information (for example that a certain type of gear cannot perform at a higher or lower speed).
 ```
-# like for the previous example you select some gears
+# like for the previous example you select a gear type
 tacsatSubset <- subset(tacsatp,LE_GEAR == "TBB" & year(SI_DATIM) == 1801 & !is.na(SI_SP))
 
 # create the SI_STATE variable
@@ -197,6 +198,7 @@ tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
 
 #Sort the data and calculate the effort
 tacsatp <- sortTacsat(tacsatp) #Make sure it is ordered correctly
+
 tacsatp <- effort(tacsatp, by = "byRow", unit = "hours",fill.na=T)
 eflalop <- effort(eflalo,by="byRow",unit="hours",fill.na=T)
 
