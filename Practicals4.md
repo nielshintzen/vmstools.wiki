@@ -112,11 +112,11 @@ Observe the difference! This is a much more detailed picture of plaice catch dis
   2. If you are handy with R, can you make your own plot? (else, use plotTools to do it for you)
 
 ## Define your own grid ##
-Although the spatial grids just discussed might be suitable in a large number of occasions, there are still some instances where you need to define your own grid. Within the core developers group of VMStools, we have decided not to use any km or nm based grids but only longitude and lattitude based grids. As all calculations are based on the assumption that the earth is spherical, we wouldn't be able to use these tools anymore if we would move to km or nm notation. We would be happy to embed successful code to perform these analyses in the package.
+Although the spatial grids just discussed might be suitable in a large number of occasions, there are still some instances where you need to define your own grid. Within the core developers group of VMStools, we have decided not to use any km or nm based grids but only longitude and latitude based grids. As all calculations are based on the assumption that the earth is spherical, we wouldn't be able to use these tools anymore if we would move to km or nm notation. We would be happy to embed successful code to perform these analyses in the package.
 
 VMStools relies on a secondary package for spatial data storage and analyses, the sp package by Bivand et al. If you plan to do a lot of spatial analyses in R, in combination with VMS (basically the type of analyses you'll see from here and onwards) I can recommend you read the first chapters of his book <i><a href='http://books.google.nl/books?hl=nl&lr=&id=4gg8yx_lcj0C&oi=fnd&pg=PR7&dq=bivand,+sp,+R&ots=yzdH3v5-7G&sig=cGG9UC3rlreQxzlVROJXTKbxmyE#v=onepage&q=bivand%2C%20sp%2C%20R&f=false'>Applied spatial analyses with R (2008)</a></i>, especially chapter 2 on the different classes. It is not an easy read, but it will help you to understand how most of these analyses work together with polygons, shapefiles and data storage.
 
-Let's define our first own grid
+Let's define our first custom grid
 
 ```
 #Define your ranges in longitude (x) and latitude (y)
