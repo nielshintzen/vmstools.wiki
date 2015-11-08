@@ -43,7 +43,6 @@ lines(interpolationcHs[[1]][-1,],col="red")
 Ok, we've managed to interpolate some of our data but interpolations were not possible in every instances, as we only got:
 
 ```
-
 #How many interpolations do I have?
 length(interpolationSL)
 #How many tacsat entries do I have?
@@ -55,7 +54,6 @@ nrow(tacsat)
 The format of the interpolation allows some 'lapply' functions to be executed directly on the object.  In other cases, however, it might be easier to convert the interpolated data back to the default tacsat format.
 
 ```
-
 #Convert the interpolation to tacsat style data
 tacsatInt <- interpolation2Tacsat(interpolationcHs,tacsat,npoints=10)
 
@@ -72,7 +70,6 @@ sum(distanceInterpolation(interpolationcHs))
 The only way to really test if either of these two interpolations is any better is to test it against a much higher resolution dataset.
 
 ```
-
 #Make use of a 6-minute interval dataset, and subset that every 120 minutes
 #Load some high frequency VMS data
 data(VMShf)
@@ -105,8 +102,8 @@ Obviously, we could do a bit of tuning here and there to make the performance of
 
 ### Exercise 1 ###
   1. Plot the third interpolation, why is the curve so different from the straight line?
-  1. What is the difference in distance traveled between the two types of interpolation? (try and use the 'distance' function to do it yourself)
-  1. What would be the associated speed of the vessel under the two different interpolation scenarios?
+  2. What is the difference in distance traveled between the two types of interpolation? (try and use the 'distance' function to do it yourself)
+  3. What would be the associated speed of the vessel under the two different interpolation scenarios?
 
 ## From here onwards ##
 
@@ -117,7 +114,6 @@ Especially when your study area is very small (e.g. only a few kilometers), it i
 
 First of all, select a vessel for which we know the gear width (e.g. a beam trawler that fishes two 12 meter beams).
 ```
-
 data(eflalo); data(tacsat)
 #Select one vessel
 unique(subset(eflalo,LE_GEAR == "TBB"))$VE_REF[1]
@@ -142,7 +138,6 @@ lines(cHs[[iInt]][-1,1],cHs[[iInt]][-1,2])}
 What we now basically would like to do is something close to this:
 
 ```
-
 #Change width of the line to 2 instead of 1
 for(iInt in 1:length(cHs)){
 lines(cHs[[iInt]][-1,1],cHs[[iInt]][-1,2],lwd=2)}
@@ -151,14 +146,12 @@ lines(cHs[[iInt]][-1,1],cHs[[iInt]][-1,2],lwd=2)}
 That did give it more wide gear tracks, but how wide are they really? The total distance from the left hand side of the picture to the right hand side equals approximately:
 
 ```
-
 distance(3.6,51.8,4.5,51.8) #~62km
 ```
 
 Nearly 62 km! So, using a thicker line to plot is not really accurate. Let's do it the 'right' way.
 
 ```
-
 interWidth <- addWidth(cHs,gearWidth=0.024)
 x11(); plot(interWidth); map.axes()
 points(subTacsat$SI_LONG,subTacsat$SI_LATI,col="blue",pch=19)
@@ -167,7 +160,6 @@ points(subTacsat$SI_LONG,subTacsat$SI_LATI,col="blue",pch=19)
 Again, you can question how useful this really is if you look at a picture with dimension 60x70km... It would be better to zoom in a bit more and have another look and compare the results with a 'normal' line drawing of R.
 
 ```
-
 #Let's look at 2km width, how many degrees is that?
 distance(3.6,51.8,3.7,51.8) #0.1 degree longitude = 6.8km, so 1 km is 0.015 degree longitude.
 distance(3.6,51.8,3.615,51.8)
@@ -186,7 +178,6 @@ lines(cHs[[iInt]][-1,1],cHs[[iInt]][-1,2],col="red")} #The interpolated line onl
 What you can see in the picture is the VMS point (the dot), the interpolated line (without gear width, in red) and the interpolated line with gear width in black squares. What happens under the hood is that for each little step taken in the interpolation (each interpolation consists of e.g. 100 small steps i.e. new points), it's bearing is calculated towards the next small step. Having this knowledge, the width of the gear must extend in a perpendicular direction (90 and -90 degrees from the heading of the vessel). Keeping this bearing for a distance equal to the width of the gear gives us the outer points of the black boxes. All black boxes are thereafter combined to give a fishing track. So, the function bearing plays an important role here, you might want to use it for other purposes too.
 
 ```
-
 bearing(3.7,51.8,3.6,51.8) #heading into a 270 degree compass course
 
 #If you are interested where you will end up with a certain bearing and distance to travel, you can use this
@@ -202,13 +193,13 @@ It is recommended to be specific when calculating the area trawled using the 'ad
 Obviously, interpolation isn't without uncertainty either. Hence, tools have been developed to show / calculate this uncertainty and to allow us to do other analyses on the basis of those results. It should be stressed, however, that we are talking about uncertainty in the track of the interpolation, not the VMS position itself.  Remember that the VMS 'pings' aren't without error (although it is probably negligible in the grand scheme of things).
 
 From the interpolation and VMS points themselves, we can already distill a bit of guidance on how to construct 'confidence intervals'.
+
   1. Confidence at the VMS pings equals 1
-  1. The further away from, either of these two points, the lower the certainty.
-  1. The further away from the interpolation, the lower the certainty (as we assume that the interpolation is the best possible track between the two pings)
+  2. The further away from, either of these two points, the lower the certainty.
+  3. The further away from the interpolation, the lower the certainty (as we assume that the interpolation is the best possible track between the two pings)
 
 We like to do these calculations on a grid again, as that allows us to plot the results too.
 ```
-
 data(tacsat)
 
 #Sort the Tacsat data
@@ -237,13 +228,12 @@ plot=TRUE)
 #Scale all values between 0 and 1
 res <- (res[[1]] - min(res[[1]])) / (max(res[[1]]) - min(res[[1]]))
 
-levelplot(matrix(res,ncol=458,nrow=380)[,380:1])
+levelplot(matrix(res,ncol=458,nrow=379)[,379:1])
 ```
 
 That was the code to just calculate one confidence interval. But what if I want the confidence interval of a whole trip. That requires a short loop! Let's see how far we get.
 
 ```
-
 data(tacsat)
 
 #Sort the Tacsat data
@@ -261,7 +251,6 @@ sigline=0.2,st=c(2,6)),headingAdjustment=0)
 Ok, data has been prepared and interpolated, now define the grid
 
 ```
-
 ranges        <- do.call(rbind,lapply(interpolation,function(x){return(apply(x[-1,],2,range))}))
 xrange        <- range(ranges[,1]); yrange <- range(ranges[,2])
 grid          <- createGrid(xrange,yrange,resx=0.01,resy=0.005)
@@ -275,7 +264,6 @@ colnames(sPDF@data) <- "data"
 I've created a data frame where I can store the chance that an area is untrawled, which obviously ranges between 0 and 1. I call this the sPDF (spatial data frame). Hereafter I need to fill the spatial dataframe based on the calculations of the CI. The functions returns the index of the dataframe where data on the CI should be stored (not in every grid cell, but just a selection) and the value of the CI cells.
 
 ```
-
 library(maps); library(mapdata); library(RColorBrewer)
 #Start the loop
 for(iNt in 1:length(interpolation)){
@@ -294,7 +282,6 @@ sPDF@data$data[idx[idxdat]] <- (1-resCI@data$data[idxdat]) * sPDF@data$data[idx[
 As I am only interested in those areas where I do have trawling, I simply only use that part where the chance of no trawling is smaller than 1. Thereafter I associate the value of the data with a color, which makes it easier to plot afterwards.
 
 ```
-
 #Select those areas where trawling intensity is smaller than 1
 idxwithdata <- which(sPDF@data<1)
 
@@ -307,6 +294,7 @@ coords$color<- apply(abs(outer(seq(0,1,length.out=9),coords$data,"-")),2,which.m
 
 #Define the ranges in longitude and lattitude
 xrange <- range(coords[,1]); yrange <- range(coords[,2])
+X11()
 map("worldHires",fill=T,col="darkgreen",xlim=xrange,ylim=c(yrange[1],54.6))
 map.axes()
 color <- rev(brewer.pal(9,"YlOrRd"))
@@ -315,7 +303,6 @@ color <- rev(brewer.pal(9,"YlOrRd"))
 Time to plot, a 'for' loop with a 'polygon' call is not the best way to do it, but it works for now.
 
 ```
-
 for(i in 1:nrow(coords)){
 polygon(x=c(coords[i,1],coords[i,1]+0.01,coords[i,1]+0.01,coords[i,1]),
 y=c(coords[i,2],coords[i,2],
@@ -329,7 +316,6 @@ map("worldHires",fill=T,col="darkgreen",xlim=xrange,ylim=yrange,add=T)
 That gives us a nice picture, let's see where the original VMS datapoints were located!
 
 ```
-
 #compare to VMS points
 x11()
 map("worldHires",fill=T,col="darkgreen",xlim=xrange,ylim=c(yrange[1],54.6))
