@@ -15,6 +15,9 @@ Although the definitions of these indicators have been around for some time alre
 
 Within this practical we will guide you through the simplest ways to calculate the indicators, and a home-made approach which allows for more flexibility.
 
+In addition, socio-economic analysis of area closures can also be conducted using VMS and log-book data. This will be shown in a simple example.
+
+
 ### Some background on the indicators and their calculation ###
 These indicators aggregate the tacsat point data into a gridded data frame using the functions mapGrid and vmsGridCreate, and therefore the resolution of the grid (cell size) must first be defined.
 
@@ -29,7 +32,6 @@ These indicators aggregate the tacsat point data into a gridded data frame using
 Again, we have to start with the tacsat and eflalo data, make sure they are free from the easy-to-spot errors and link them up. As we do this for example purposes only, we skip the cleaning steps and move to linking the tacsat and eflalo datasets immediately.
 
 ```
-
 #Load the data, merge the datasets together and assign gear to tacsatp
 data(tacsat); data(eflalo)
 tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
@@ -57,14 +59,14 @@ tacsatp             <- tacsatp[idxlon[which(idxlon %in% idxlat)],]
 
 #Let's make a quick graph
 plotTools(tacsatp,level="ICESrectangle",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=FALSE,gridcell=c(0.1,0.05),color=NULL,control.tacsat=list(clm="SI_INTV"))
+
 ```
 
 Ok, all the data has been cleaned, the interval rate has been calculated (optional, otherwise VMS pings will be taken as a measure) and roughly the North Sea area has been selected. Now onto calculating the indicators!
 
 ```
-
 #Set a working directory where the files will be written to disk
-setwd("C:/tmpTacsat/")
+setwd("./tmpTacsat/")
 ind5                <- indicators( indicatorNum=5,
 tacsatp,
 minThreshold=0, # percentage of points to be included in the Minimal Convex Polygon
@@ -93,7 +95,6 @@ cbind(ind5,ind5_2)
 That was DCF indicator number 5, and changing the resolution made quite a change. Let's move on to indicator number 6 and 7.
 
 ```
-
 library(adehabitat); library(gpclib)
 #If it doesn't work:
 # install.packages("adehabitat",repos=getOption("repos"))
@@ -129,16 +130,15 @@ However, if you want or need full control, you might be better off calculating t
 ## Calculating indicators tailor-made ##
 For a start, let's take a simple indicator to calculate ourselves. Let's define: the total surface area trawled by year. What we need to do for this exercise is:
   1. clean the tacsat and eflalo data
-  1. merge them together
-  1. perform activity analyses and take fishing activity only
-  1. select bottom trawling gear only
-  1. define the width of the gear
-  1. define the grid
+  2. merge them together
+  3. perform activity analyses and take fishing activity only
+  4. select bottom trawling gear only
+  5. define the width of the gear
+  6. define the grid
 
 We have the choice to interpolate the data or not, but to keep things simple, we will not do that here. Obviously, the function to add a width to a gear, seen before, could be useful. However, we take less of a true spatial approach here (for most spatial analyses, your data structure is fine as vectors rather than as a grid!), whereby the 'addWidth' function would simply take too long to run.
 
 ```
-
 data(tacsat);data(eflalo)
 
 #Now clean the tacsat and eflalo dataset...
@@ -172,7 +172,6 @@ Area trawled = duration of trawling x width of gear x speed of a vessel.
 Let's work this equation out for each of the VMS pings in the dataset.
 
 ```
-
 tacsatp <- sortTacsat(tacsatp)
 
 #Calculate duration of trawling per ping
@@ -236,5 +235,15 @@ All in all, a lot to play with in a rather flexible way.
 
 ### Exercise 1 ###
   1. Calculate the total area trawled by the TBB gears only (in 1800)
-  1. Calculate the proportion of the total surface the TBB has trawled (in 1800)
-  1. In how many grid cells was the trawling intensity > 1? (i.e. where has the area trawled exceeded the surface of the area)
+  2. Calculate the proportion of the total surface the TBB has trawled (in 1800)
+  3. In how many grid cells was the trawling intensity > 1? (i.e. where has the area trawled exceeded the surface of the area)
+  
+
+## Socio-economic analysis of area closures ##
+
+Let's assume that a large area of the North Sea will be closed to fishing because of alternative usage such as nature conservation (e.g. Natura 2000 areas), energy production (windmill parks or gaz/oil extraction), maritime transport, military activity, etc. 
+
+```
+
+```
+
