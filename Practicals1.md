@@ -65,7 +65,7 @@ $ SI_HE  : num  25 25 25 25 25 25 111 292 43 294 ...
 #- We can get a summary too
 summarizeTacsat(tacsat)
 ```
-Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 variables (columns). Each column name is given on a new row in the example above. The names might be a bit strange, but follow the agreed format as you can download from [Exchange\_EFLALO2\_v2-1.doc](http://github.com/nielshintzen/vmstools/releases/download/).
+Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 variables (columns). Each column name is given on a new row in the example above. The names might be a bit strange, but follow the agreed format as you can download from [Exchange\_EFLALO2\_v2-1.doc](http://github.com/nielshintzen/vmstools/releases/).
 
 ### Exercise 1 ###
   1. Go through the columns of the dataset and try to understand what they mean.
