@@ -40,7 +40,8 @@ The packages VMStools depends on can easily be installed through:
 ```
 vmstoolsPackages <-  c("cluster","data.table","doBy","maps","mapdata","maptools","PBSmapping","sp")
 
-for(i in vmstoolsPackages)       try(install.packages(pkgs=i,repos=getOption("repos")))```
+for(i in vmstoolsPackages)       try(install.packages(pkgs=i,repos=getOption("repos")))
 
-Once you've installed all secondary packages install VMStools using ```
-install.packages("yourPath/vmstools.zip")```
+Once you've installed all secondary packages install VMStools using 
+install.packages("yourPath/vmstools.zip")
+```
