@@ -18,7 +18,7 @@ Some of its functionality:
 ## System Requirements ##
 You will need the following software to use the VMStools software and repository.
 
-  * R (version 2.14.x or 2.15.x) for your system. Available [here](http://www.r-project.org).
+  * R (version 3.1.x or 3.2.x) for your system. Available [here](http://www.r-project.org).
   * The VMStools package itself, available for download [here](http://github.com/nielshintzen/vmstools/releases)
   * For very enthusiastic users / developers: An SVN (subversion) client. For Windows users, we recommend TortoiseSVN. Linux users will typically have access to such a client through their package distribution system.
   * Some way to write and edit R code. For Windows, try RStudio or Tinn-R. For Linux, you almost certaintly already have Vi
