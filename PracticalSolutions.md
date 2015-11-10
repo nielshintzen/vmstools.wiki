@@ -308,7 +308,7 @@ aggregate(tacsatEflalo["LE_TOT_KG"],by=list(closed=tacsatEflalo$closed),FUN=sum,
 569795 KG were caught in the area in 1800-1801.
 
 ### Exercise 3 ###
-Question 1. 8 fishers fished more than 50% of their revenue from the area to be closed in 1800, 1 vessel in 1801
+Question 1. 8 fishers fished more than 50% of their revenue from the area to be closed in 1800
 ```
 highImpact <- subset(IndAnalysis,valPerc>=50&SI_YEAR=="1800")
 highImpact
