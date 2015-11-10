@@ -55,7 +55,7 @@ Obviously, we can do the same for the VMS data, so try it yourself! One other ty
 ```
 #For this example, take the first six positions only
 somePos <- head(tacsat[,c("SI_LONG","SI_LATI")])
-CSquare(somePos$SI_LONG,somePos$SI_LATI,degrees=10)
+
 CSquare(somePos$SI_LONG,somePos$SI_LATI,degrees=10)
 CSquare(somePos$SI_LONG,somePos$SI_LATI,degrees=5)
 CSquare(somePos$SI_LONG,somePos$SI_LATI,degrees=0.5)
