@@ -273,6 +273,57 @@ print(length(idx))
 ```
 So apparently, the anwer is 18, not a lot (given that the full grid contained nearly 11000 gridcells)
 
+### Exercise 2 ###
+Question 1. We don't have the length of vessels in the tacsatEflalo data.frame so the first step is to identify the vessels larger than 24m
+```
+ves <- unique(subset(eflalo,VE_LEN>24)$VE_REF)
+```
+Then we can select those vessels and sum the value of landings of those vessels
+```
+subTE <- subset(tacsatEflalo,VE_REF %in% ves)
+aggregate(subTE["LE_TOT_VAL"],by=list(closed=subTE$closed),FUN=sum,na.rm=T)
+
+```
+So larger vessels fished 3.8 million EUROS (3771892) in the area in 1800-1801
+
+Question 2. We want to look at the seasonal distribution of the revenue in the closed area
+```
+# first we need to define the month
+tacsatEflalo$SI_MONTH <- month(tacsatEflalo$SI_DATIM)
+
+# then we plot the revenue
+r <- ggplot(subset(tacsatEflalo,closed=="TRUE"),aes(x=as.factor(SI_MONTH),weight=LE_TOT_VAL))
+r+geom_bar(bin=1,aes(fill=SI_MONTH)) + ylab("EURO")
+```
+There is a strong seasonality in the area, here May and October seem to be the main months.
+
+Question 3. So if the political objective is fish proteins and nothing to do with money:
+```
+# calculate the total catch per ping 
+tacsatEflalo$LE_TOT_KG <- rowSums(tacsatEflalo[grep("LE_KG_",names(tacsatEflalo))],na.rm=T)
+
+# sum it in and out of the area
+aggregate(tacsatEflalo["LE_TOT_KG"],by=list(closed=tacsatEflalo$closed),FUN=sum,na.rm=T)
+```
+569795 KG were caught in the area in 1800-1801.
+
+### Exercise 3 ###
+Question 1. 8 fishers fished more than 50% of their revenue from the area to be closed in 1800, 1 vessel in 1801
+```
+highImpact <- subset(IndAnalysis,valPerc>=50&SI_YEAR=="1800")
+highImpact
+nrow(highImpact)
+```
+Question 2. They all fish with TBB
+```
+table(subset(tacsatEflalo, VE_REF %in% unique(highImpact$VE_REF)& SI_YEAR=="1800"&closed=="TRUE")$LE_GEAR)
+```
+
+Question 3. They mainly land in Dutch harbours HD (Den Helder) and IJM (IJmuiden).
+```
+table(subset(eflalo,VE_REF %in% unique(highImpact$VE_REF)& substring(FT_LDAT,7)=="1800")$FT_LHAR)
+```
+
 ## Practical 7 ##
 
 ### Exercise 1 ###
