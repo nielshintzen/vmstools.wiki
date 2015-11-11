@@ -152,7 +152,7 @@ X11()
 map("worldHires",res=0,fill=T,col="darkgreen",xlim=c(-4,10),ylim=c(48,62)); map.axes()
 plot(closure,col="red",add=T)
 ```
-Now we have an area that should be closed to fisheries, during the negociation process the value of the area for the fishing fleet will be a key point. Is the area important for fisheries?
+Now we have an area that should be closed to fisheries, during the negotiation process the value of the area for the fishing fleet will be a key point. Is the area important for fisheries?
 ```
 #Start fresh remake tacsatEflalo (or use your previously saved one)
 data(eflalo)
@@ -258,7 +258,7 @@ plotISLA <- function(data,Var,breaks=c(-.1,0,10,20,30,40,50,75,100)){
 
 plotISLA(IndAnalysis,"valPerc")
 ```
-Looking at the data individually you can see that some vessels will be highly if the area is closed. As a rule of thumb 10% of the revenue is a large impact on a fisher. Let's look at how many fishers are strongly impacted.
+Looking at the data individually you can see that some vessels will be highly affected if the area is closed. As a rule of thumb 10% of the revenue is a large impact on a fisherman. Let's look at how many fishermen are strongly impacted.
 ```
 highImpact <- subset(IndAnalysis,valPerc>=10)
 table(highImpact$SI_YEAR)
