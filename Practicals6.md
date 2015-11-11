@@ -159,6 +159,8 @@ data(eflalo)
 tacsat$LE_RECT <- ICESrectangle(tacsat)
 tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
 tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$IDX       <- 1:nrow(tacsatp)
+
 
 tacsatFilter      <- filterTacsat(tacsatp,st=c(1,6),hd=NULL,remDup=T) # quick and dirty way to define actity
 tacsatp$SI_STATE  <- 0
