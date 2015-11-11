@@ -124,7 +124,7 @@ exportGridName="")
 
 For most of you these calculations will be taking place in a 'black box'. This doesn't mean you cannot use them.  Read the help files carefully and we encourange you to look at the code, which is the real beauty of R and Open Source.  If you want to compare indicator values across nations, where the assumptions on how to calculate aren't clear, this might serve you well enough.
 
-However, if you want or need full control, you might be better off calculating these indicators by yourself. Find [here](Practicals6_extra) some instructions on how to get started!
+However, if you want or need full control, you might be better off calculating these indicators by yourself. Find [here](DIY indicators) some instructions on how to get started!
 
 
 ### Exercise 1 ###
