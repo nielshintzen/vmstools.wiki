@@ -27,10 +27,8 @@ tacsat$SI_DATIM <- as.POSIXct(paste(tacsat$SI_DATE,tacsat$SI_TIME,sep=" "),
                               tz="GMT", format="%d/%m/%Y  %H:%M") #create one date-time stamp
                               
 #Check whether there are any values in idx
-
 length(idx)
-
-#Here there are not any but if there were you would need to remove those rows, e.g. tacsat <- tacsat[-idx,]
+#In this instance there are not any but if there were you would need to remove those rows, e.g. tacsat <- tacsat[-idx,]
 
 uniqueTacsat    <- paste(tacsat$VE_REF,tacsat$SI_LATI,tacsat$SI_LONG,tacsat$SI_DATIM) 
 tacsat          <- tacsat[!duplicated(uniqueTacsat),] #get rid of the duplicates
