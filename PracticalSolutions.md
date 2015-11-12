@@ -338,10 +338,24 @@ df$SI_DATIM <- as.POSIXct("25-06-1800 14:00",format="%d-%m-%Y %H:%M")
 
 #Now link the phytoplankton data to the VMS pings
 original <- clipObs2Tacsat(tacsat,df,method="grid",control.grid=list(resx=0.1,resy=0.05,gridBbox="obs"),temporalRange=c(-(7*24*60),(7*24*60)),all.t=F)
-new      <- clipObs2Tacsat(tacsat,df,method="euclidean",control.euclidean=list(threshold=6),temporalRange=c(-(7*24*60),(7*24*60)),all.t=F)
+
+new      <- clipObs2Tacsat(tacsat,df,method="euclidean",control.euclidean=list(threshold=10),temporalRange=c(-(7*24*60),(7*24*60)),all.t=F)
+
+original1 <- original[[2]]
+new1 <- new[[2]]
+
+dim(original1)
+dim(new1)
+
+
+
 ```
 
-2) In the original code, 21 records were returned, in the new selection, 79 records were returned.
+
+
+
+
+2) In the original code, 21 records were returned, in the new selection, 86 records were returned.
 The difference relates to the size of the gridcell specified in the original case. Under those conditions
 each gridcell measured approx 7 by 5.5 km. Which meant that VMS pings within that 7 by 5.5km cell were 'linked' to the phytoplankton data.
 In the new situation you have selected a much larger area, which is 20km in diameter. And under those conditions, many more VMS
