@@ -285,6 +285,15 @@ writeOGR(grdPolsDFKML,'VMStools.kml','example', driver = "KML",overwrite_layer=T
 ```
 
 
+Note: the gdal library contains a function (make_EPSG) that allows you to make a data frame of the now-defunct European Petroleum Survey Group (EPSG) geodetic parameter datasets as distributed with PROJ.4 software. Because finding the correct projection specification is not easy, lists still known as EPSG lists are maintained, and more generally retrieved from Access databases, e.g. 
+```
+require(rgdal)
+EPSG <- make_EPSG()
+IRLproj <- EPSG[EPSG$code == 2157 & ! is.na(EPSG$code), "prj4"]
+```
+
+
+
 ### Exercises ###
   1. Go and install QGIS (http://www.qgis.org/) which is free and useful GIS system.
   1. Load one of the shapefiles (either the automated one or the by hand one) into the QGIS system (or alike software)
