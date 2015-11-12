@@ -34,10 +34,10 @@ reso        <- 1                       #dpi setting (1=100dpi)
 ```
 
 ### Specifying the areas to plot ###
-The next step is setting the spatial extend of the figure, creating a grid to project the
-VMS data to and potentially loading a few additional area sets (such as N2000 areas)
+The next step is setting the spatial extent of the figure, creating a grid to project the
+VMS data onto, and potentially loading a few additional area sets (such as N2000 areas).
 The code below shows you how to create such a grid, how to convert your VMS data in a way that it
-can easily be projected on a grid and it defines some other areas of interest.
+can easily be projected on a grid, and also defines some other areas of interest.
 
 ```
 
@@ -58,6 +58,7 @@ data(europa)
 
 #-Define the area of interest and some reference area
 areaInt    <- ICESareas[grep("IV",names(ICESareas))[1:3]]
+plot(areaInt) # Hava a look
 areaRef    <- ICESareas[grep("IVb",names(ICESareas))[1]]
 
 #-Obtain outer region of my areas and VMS positions. This helps to create maps later on with the same dimensions.
@@ -106,6 +107,7 @@ axis(1);axis(2,las=1); box()
 
 mtext(xl$label,side=1,outer=T,line=-3,at=0.5,font=xl$font,cex=xl$cex)
 mtext(yl$label,side=2,outer=T,line=-1.5,at=0.5,font=yl$font,cex=yl$cex)
+
 dev.off()
 ```
 
@@ -141,9 +143,9 @@ grdPols                       <- lonLat2SpatialPolygons(lst=lapply(as.list(1:nro
 function(x){data.frame(SI_LONG=c(coordGrd[x,"s1"]-resx/2,rep(coordGrd[x,"s1"]+resx/2,2),coordGrd[x,"s1"]-resx/2),
 SI_LATI=c(rep(coordGrd[x,"s2"]-resy/2,2),rep(coordGrd[x,"s2"]+resy/2,2)))}))
 ```
-We have specified the binns we use for the legend and colours above, but it might be handy if you see where I got the range in values from.
-Below, you can see the 'grd@data[an(names(table(idx))),1]' piece of code. This selects only those coordinates from the data.frame that are
-associated with a value > 0. All in all, this is a simple vector and allows me to see what values it spans.
+#We have specified the binns we use for the legend and colours above, but it might be handy if you see where I got the range in values from.
+#Below, you can see the 'grd@data[an(names(table(idx))),1]' piece of code. This selects only those coordinates from the data.frame that are
+#associated with a value > 0. All in all, this is a simple vector and allows me to see what values it spans.
 ```
 
 #Look at value ranges:
@@ -162,6 +164,7 @@ legend(x='topright',fill=c('white',colintens),legend=legval$ALL,bg='white',title
 title(main="Fishing itensity example per 1/16th ICES square",outer=F,cex=ct)
 mtext(xl$label,side=1,outer=T,line=-3,at=0.5,font=xl$font,cex=xl$cex)
 mtext(yl$label,side=2,outer=T,line=-1.5,at=0.5,font=yl$font,cex=yl$cex)
+
 dev.off()
 ```
 
@@ -187,7 +190,7 @@ writeOGR(grdPolsDF, dsn = '.', layer = 'Fishing_intensity_tacsat', driver = "ESR
 
 ## Introduction ##
 Creating tables out of the VMS and Logbook data is often based on 'point in polygon' types of
-calculations where GPS positions inside a refenence area or area of interest are aggregated.
+calculations where GPS positions inside a reference area or area of interest are aggregated.
 Here we show how you could also merge logbook records with VMS records in the same type of
 analyses.
 
