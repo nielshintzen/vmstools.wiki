@@ -22,7 +22,8 @@ The habitat map is a shapefile and we'll make some plots first to see what it is
 ```
 
 #Find the path to your habitat map
-path <- "D:/HabitatMaps/"
+path <- "D:/HabitatMaps/" #(windows)
+path <- "/home/doug/vmstools/HabitatsDissolved/" #(linux)
 habitat <- readShapePoly(paste(path,"ModelledSeabedHabitats_dissolve",sep=""))
 
 #We can simply plot it
@@ -31,7 +32,7 @@ names(habitat)
 slotNames(habitat)
 
 #The way the file is constructed is that it has a large number of polygons (167).
-#Each of these polygons can be associated with e.g. substrate or salinity.
+#Each of these polygons can be associated with, e.g. substrate or salinity.
 #The same polygons are used for substrate and salinity but the polygons belonging to the same substrate is not necessarily the same polygons that belong to the same salinity value.
 
 #Let's plot the substrate types around the North Sea
@@ -60,11 +61,11 @@ y.intersp=1.5,title="Substrate type",bg="white",cex=0.5)
 map.axes()
 ```
 
-You might get puzzled from such shapefiles but after a while you'll get a grip on how to handle those! Let's see if we can link VMS pings with substrate type. We must be careful now however. This particular shapefile contains polygons inside polygons. So, if we test if one VMS ping is inside any of the polygons, it might hit 'yes' more than once. So, which one is the right one? Luckily, the file also comes with a plotting order, we need to watch that!
+You might get puzzled but such complicated shapefiles but after a while you'll get a grip on how to handle them! Let's see if we can link VMS pings to substrate type. We must be careful now however. This particular shapefile contains polygons inside polygons. So, if we test if one VMS ping is inside any of the polygons, it might hit 'yes' more than once. So, which one is the right one? Luckily, the file also comes with a plotting order which we need to use!
 
 ```
 
-#Let's take an example point, e.g. lon,lat = 4.8,54.2. This must be located inside 'Mud to sandy mud'. However, we must be careful here, as the point will be inside more than 1 polygon of the dataset!
+#Let's take an example point, e.g. lon,lat = 4.8,54.2. This should be located inside 'Mud to sandy mud'. However, we must be careful here, as the point will be inside more than 1 polygon of the dataset!
 #First the easy and automated way
 pnt <- c(4.8,54.2)
 #Turn the point into a spatial point
@@ -78,7 +79,7 @@ habitat$substrate[idx]
 points(pnt[1],pnt[2],pch=19)
 ```
 
-That wasn't too difficult, and you didn't notice the polygon inside polygon issue at all. That is how nice these things could work. Note that you can have multiple points inside the SpatialPoints. However, if you want / need to do these calculations yourself (because you not only want to perform these analyses, but also want to fully understand what is going on), here is some Do It Yourself code!
+That wasn't too difficult, and you didn't notice the polygon inside polygon issue at all. That is how nice these things can work. Note that you can have multiple points inside the SpatialPoints. However, if you want / need to do these calculations yourself (because you not only want to perform these analyses, but also want to fully understand what is going on), here is some Do It Yourself code!
 
 ```
 
@@ -100,7 +101,7 @@ print(habitat$substrate[idx])
 habitat$substrate[idx][which.max(order(habitat@plotOrder)[idx])]
 ```
 
-The main 'engine' of most of these calculations is the point.in.polygon function which is very powerful, but the way it iss coded above is very inefficient for just one point!
+The main 'engine' of most of these calculations is the point.in.polygon function which is very powerful, but the way it is coded above is very inefficient for just one point!
 
 Time to find some relationships. Let's take some beamtrawl fishers only and see what type of substrate they normally trawl. Do you have a gut-feeling already?
 
