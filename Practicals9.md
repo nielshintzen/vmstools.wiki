@@ -143,9 +143,11 @@ grdPols                       <- lonLat2SpatialPolygons(lst=lapply(as.list(1:nro
 function(x){data.frame(SI_LONG=c(coordGrd[x,"s1"]-resx/2,rep(coordGrd[x,"s1"]+resx/2,2),coordGrd[x,"s1"]-resx/2),
 SI_LATI=c(rep(coordGrd[x,"s2"]-resy/2,2),rep(coordGrd[x,"s2"]+resy/2,2)))}))
 ```
-#We have specified the binns we use for the legend and colours above, but it might be handy if you see where I got the range in values from.
-#Below, you can see the 'grd@data[an(names(table(idx))),1]' piece of code. This selects only those coordinates from the data.frame that are
-#associated with a value > 0. All in all, this is a simple vector and allows me to see what values it spans.
+
+We have specified the binns we use for the legend and colours above, but it might be handy if you see where I got the range in values from.
+Below, you can see the 'grd@data[an(names(table(idx))),1]' piece of code. This selects only those coordinates from the data.frame that are
+associated with a value > 0. All in all, this is a simple vector and allows me to see what values it spans.
+
 ```
 
 #Look at value ranges:
