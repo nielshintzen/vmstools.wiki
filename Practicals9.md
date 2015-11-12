@@ -95,7 +95,7 @@ Let's start with a figure of the study areas
 
 ```
 
-tiff(filename=paste("D:/output/","Map_interestAreas.tiff",sep=""),compression = c("none"),bg="white",width = (17/2.54), height = (25/2.54), units = "in", pointsize = 12,res=reso*100)
+tiff(filename=paste("./output/","Map_interestAreas.tiff",sep=""),compression = c("none"),bg="white",width = (17/2.54), height = (25/2.54), units = "in", pointsize = 12,res=reso*100)
 
 plot(1,1,col="white",xlim=spatBound$xrange,ylim=spatBound$yrange,xlab="",ylab="",las=1,cex.lab=xl$cex,font=xl$font,
 asp=1/lonLatRatio(mean(spatBound$xrange),mean(spatBound$yrange)))
@@ -118,7 +118,7 @@ The only difference will pop up in the column you'll try to aggregate / summariz
 
 ```
 
-tiff(filename=paste("D:/output/","valueMap_allGearsLarge.tiff",sep=""),compression = c("none"),bg="white",width = (17/2.54), height = (25/2.54), units = "in", pointsize = 12,res=reso*100)
+tiff(filename=paste("./output/","valueMap_allGearsLarge.tiff",sep=""),compression = c("none"),bg="white",width = (17/2.54), height = (25/2.54), units = "in", pointsize = 12,res=reso*100)
 
 #- Reset values
 grd@data[] <- 0
@@ -175,8 +175,8 @@ library(rgdal)
 grdPolsDF              <- as(grdPols,"SpatialPolygonsDataFrame")
 grdPolsDF@data         <- data.frame(value=grd@data[an(names(table(idx))),1],color=cols)
 proj4string(grdPolsDF) <- CRS("+proj=longlat +ellps=WGS84")
-dir.create("D:/output/shp_files/")
-setwd(file.path("D:/output/","shp_files"))
+dir.create("./output/shp_files/")
+setwd(file.path("./output/","shp_files"))
 writeOGR(grdPolsDF, dsn = '.', layer = 'Fishing_intensity_tacsat', driver = "ESRI Shapefile")
 ```
 
@@ -200,7 +200,7 @@ data(tacsat); data(eflalo)
 tacsat          <- intervalTacsat(tacsat,level="vessel",fill.na=T)
 tacsat          <- tacsat[which(is.na(tacsat$SI_LONG)==F & is.na(tacsat$SI_LATI)==F),]
 #Calculate the effort in an eflalo dataset
-eflalo          <- effort(eflalo,unit="mins")
+eflalo          <- effort(eflalo,unit="mins",by="byRow")
 #Because some trip numbers are replicated, we take only unique trip numbers
 # (a single trip can be associated with multiple eflalo records, that means that also time out of harbour and in harbour are replicated)
 eflalo          <- eflalo[!duplicated(eflalo$FT_REF),]
