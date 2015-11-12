@@ -15,7 +15,7 @@ One key requirement for spatial data is that it contains some sort of position i
 In this practical I'll show how to link VMS data with such a shapefile (habitat) and with some phyto-plankton data.
 
 ### Link VMS with habitat map ###
-The good thing about habitat (as in substrate) is that is doesn't change much over time. Once somebody has created a map, you can use it for quite some time and there is no need to update your code. Please now download the [HabitatMaps.zip](http://code.google.com/p/vmstools/downloads/list), store it somewhere on your harddrive (somewhere easy, because you need to link to at later on) and unzip it!
+The good thing about habitat (as in substrate) is that is doesn't change much over time. Once somebody has created a map, you can use it for quite some time and there is no need to update your code. Please now download the [HabitatMaps.zip](http://github.com/nielshintzen/vmstools/releases/), store it somewhere on your harddrive (somewhere easy, because you need to link to at later on) and unzip it!
 
 The habitat map is a shapefile and we'll make some plots first to see what it is all about. Thereafter we'll link VMS points up with the habitats and show where most of e.g. the beam trawling has taken place.
 
