@@ -177,6 +177,7 @@ Here, we'll load some vms data, calculate how much each ping represents in time 
 
 ```
 data(tacsat)
+library(rgdal) # You may need to install this.
 tacsat <- intervalTacsat(tacsat,level="vessel",fill.na=TRUE)
 tacsat$INTV[tacsat$INTV>230] <- 115 #if some values are missing, the interval rate can become really large, so reduce the interval rate to the average interval value
 ```
