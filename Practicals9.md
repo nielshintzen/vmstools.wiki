@@ -219,7 +219,7 @@ inEflalo        <- over(coordsEflalo,areaInt)
 
 #Calculate here the total minutes spend by vessels in these areas
 sum(tacsat$INTV[      which(is.na(inTacsat)==F)],na.rm=T) +
-sum(eflalo$LE_EFF_LOG[which(is.na(inEflalo)==F)],na.rm=T)
+sum(eflalo$EFFORT[which(is.na(inEflalo)==F)],na.rm=T)
 ```
 
 Easier would it be if we could combine tacsat and eflalo straight away. This especially
@@ -229,7 +229,7 @@ similarly.
 
 ```
 
-eflaloTrim      <- eflalo[,c("SI_LONG","SI_LATI","LE_EFF_LOG")]
+eflaloTrim      <- eflalo[,c("SI_LONG","SI_LATI","EFFORT")]
 colnames(eflaloTrim)[3] <- "INTV"
 comb            <- rbind(tacsat[,c("SI_LONG","SI_LATI","INTV")],
 eflaloTrim)
@@ -245,6 +245,7 @@ inComb          <- over(coordsComb,areaRef)
 sum(comb$INTV[which(is.na(inComb)==F)],na.rm=T)
 
 #Or we define an arbitrary polygon ourselves
+X11()
 arbPol          <- lonLat2SpatialPolygons(SI_LONG=c(2,3,3.5,2),SI_LATI=c(53,54,56.4,53))
 plot(1,1,col="white",xlim=spatBound$xrange,ylim=spatBound$yrange,xlab="",ylab="",las=1,cex.lab=xl$cex,font=xl$font,
 asp=1/lonLatRatio(mean(spatBound$xrange),mean(spatBound$yrange)))
