@@ -168,12 +168,12 @@ colnames(table2Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","
 
 ## Output to more formal GIS: ##
 
-A a number of occassions, it can be useful to output VMS or logbook maps not in jpeg or png format but rather in the more GIS friendly shapefile format.
-Writing a shapefile is not too difficult, especially if you use the the routines described under Practical 9 for creating pictures. 
+In some occasions, it can be useful to output VMS or logbook maps not in jpeg or png image formats, but rather in the more GIS friendly shapefile format.
+Writing a shapefile is not difficult, especially if you use the the routines described under Practical 9 for creating pictures. 
 
-A couple of R libraries are crucial for these exercises. These are the 'sp' package, the 'rgdal' and 'rgeos' packages. One of the key persons behind this package is Roger Bivand and he most certainly has made our lives easy!
+A couple of R libraries are crucial for these exercises. These are the 'sp' package, the 'rgdal' and 'rgeos' packages. One of the key persons behind this package is Roger Bivand and he most certainly has made our lives easier!
 
-Here, we'll load some vms data, calculate how much each ping represents in time (its interval rate) and make a picture of that. Then we output the same picture but then as a shapefile.
+Now, we'll load some VMS data, calculate how much each ping represents in time (its interval rate) and make a picture. Then we output the same data used in the picture as a shapefile.
 
 ```
 data(tacsat)
@@ -181,11 +181,9 @@ library(rgdal) # You may need to install this.
 tacsat <- intervalTacsat(tacsat,level="vessel",fill.na=TRUE)
 tacsat$INTV[tacsat$INTV>230] <- 115 #if some values are missing, the interval rate can become really large, so reduce the interval rate to the average interval value
 ```
-A bit more info on creating a grid with the createGrid functions: you can select different types of grid. Either a 
-gridTopology, SpatialGrid, SpatialPixels, SpatialGridDataFrame etc. We most often use SpatialGrid 
-(and its associate SpatialGridDataFrame). Read the first 2 chapters of the 'spatial' book and you'll know 
-everthing you need on these spatial classes!
-Then there also is the 'exactBorder' option. This one ensures that the lower-left corner of your grid is fixed to 
+Here's a bit more information on creating a grid with the createGrid function which allows you to select different types of grid, e.g. gridTopology, SpatialGrid, SpatialPixels, SpatialGridDataFrame etc. We most often use SpatialGrid 
+(and its associate SpatialGridDataFrame). Read the first 2 Chapters of the 'spatial' book which will help you understand everthing about these spatial classes!
+Then there also is the 'exactBorder' option which ensures that the lower-left corner of your grid is fixed to 
 the minimum x and y value you set, or wether the minimum x and y value are use as midpoitn of the first gridcell 
 being defined. 
 
