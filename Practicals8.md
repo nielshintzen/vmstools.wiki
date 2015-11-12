@@ -134,7 +134,9 @@ r <- raster()
 extent(r) <- extent(habitat)
 res(r) <- 0.05
 rp1 <- rasterize(habitat, r, "substrate")
+plot(rp1)
 val.perc2<-extract(rp1, spo, fun = table)
+points(spo,pch='.')
 ```
 
 The objet val.perc2 is an index file telling you which polygon your data are in.
