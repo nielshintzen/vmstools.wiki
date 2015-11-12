@@ -155,7 +155,9 @@ if(year == 1800){
 table1Save              <- aggregate(table1[,c("INTV","kwHour","LE_KGS","LE_EUROS")],
                                      by=as.list(table1[,c("RT","VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET")]),
                                      FUN=sum,na.rm=T)
-colnames(table1Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","C-square","Europeanlvl6","FishingHour","kwHour",TotWeight","TotValue")
+colnames(table1Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","C-square","Europeanlvl6","FishingHour","TotWeight","TotValue")
+
+
 
 if(year == 1800){
   table2                <- cbind(RT=RecordType,eflaloNM[,c("VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT","INTV","kwHour","LE_KGS","LE_EUROS")])
@@ -166,7 +168,7 @@ if(year == 1800){
 table2Save              <- aggregate(table2[,c("INTV","kwHour","LE_KGS","LE_EUROS")],
                                      by=as.list(table2[,c("RT","VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT")]),
                                      FUN=sum,na.rm=T)
-colnames(table2Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","ICESrect","Europeanlvl6","LengthCat","FishingHour","kwHour","TotWeight","TotValue")
+colnames(table2Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","ICESrect","Europeanlvl6","LengthCat","FishingHour","KWHour","TotWeight","TotValue")
 }
 ```
 
@@ -183,7 +185,8 @@ Now, we'll load some VMS data, calculate how much each ping represents in time (
 data(tacsat)
 library(rgdal) # You may need to install this.
 tacsat <- intervalTacsat(tacsat,level="vessel",fill.na=TRUE)
-tacsat$INTV[tacsat$INTV>230] <- 115 # if some values are missing, the interval rate can become really large, so reduce the interval rate to the average interval value
+tacsat$INTV[tacsat$INTV>230] <- 115 #if some values are missing, the interval rate can become really large, so reduce the interval rate to the average interval value
+
 ```
 Here's a bit more information on creating a grid with the createGrid function which allows you to select different types of grid, e.g. gridTopology, SpatialGrid, SpatialPixels, SpatialGridDataFrame etc. We most often use SpatialGrid 
 (and its associate SpatialGridDataFrame). Read the first 2 Chapters of the 'spatial' book which will help you understand everthing about these spatial classes!
@@ -265,7 +268,7 @@ writeOGR(grdPolsDFHand, dsn = '.', layer = fileName1, driver = "ESRI Shapefile")
 #Automatic
 cols		       <- c("white",colyellowred)[cut(grd@data[,1],breaks=cutbreakval)] 
 grdPolsDFAuto@data     <- data.frame(value=grd@data[,1],color=cols)
-proj4string(grdPolsDFAuto) <- CRS("+proj=utm +zone=31 ellps=WGS84") #set the correct projection settings. Often WGS84 is used, an select the correct zone your country has most interest in (North Sea = zone 31)
+proj4string(grdPolsDFAuto) <- CRS("+proj=longlat +datum=WGS84 +no_defs") #set the correct projection settings. Often WGS84 is used, an select the correct zone your country has most interest in (North Sea = zone 31)
 writeOGR(grdPolsDFAuto, dsn = '.', layer = fileName2, driver = "ESRI Shapefile")
 
 ```
@@ -275,8 +278,10 @@ the spatialPolygons data to
 ```
 grdPolsDFKML	      <- as(grdPols,"SpatialPolygonsDataFrame")	
 cols		       <- c("#FFFFFF",colyellowred)[cut(grd@data[an(names(table(idx))),1],breaks=cutbreakval)] 
+
 grdPolsDFKML@data     <- data.frame(value=grd@data[an(names(table(idx))),1],color=cols)
-writeOGR(grdPolsDFKML,'VMStools.kml','example', driver = "KML")
+proj4string(grdPolsDFKML) <- CRS("+proj=longlat +datum=WGS84 +no_defs") 
+writeOGR(grdPolsDFKML,'VMStools.kml','example', driver = "KML",overwrite_layer=TRUE)
 ```
 
 
