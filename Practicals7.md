@@ -242,11 +242,22 @@ require(RColorBrewer) #install the nice colour ramps from ColorBrewer if you don
 colyellowred	       <- brewer.pal(6,"YlOrRd")
 cutbreakval	       <- c(-1,0,500,1250,2500,5000,10000,3000000)
 #Make a choice if you want to take the one done by hand or the automatic conversion
+
+
+#Make a choice if you want to take the one done by hand or the automatic conversion
+                                        # of your data.
+
+
+
 #By hand
 cols		       <- c("white",colyellowred)[cut(grd@data[an(names(table(idx))),1],breaks=cutbreakval)] 
 grdPolsDFHand@data     <- data.frame(value=grd@data[an(names(table(idx))),1],color=cols)
-proj4string(grdPolsDFHand) <- CRS("+proj=utm +zone=31 ellps=WGS84") #set the correct projection settings. Often WGS84 is used, an select the correct zone your country has most interest in (North Sea = zone 31)
+proj4string(grdPolsDFHand) <- CRS("+proj=longlat +datum=WGS84 +no_defs") 
+#set the correct projection settings.
+## You can then reproject your data if needed (North Sea = zone 31):
+grdPolsDFHand <- spTransform(grdPolsDFHand, "+proj=utm +zone=31 ellps=WGS84")
 writeOGR(grdPolsDFHand, dsn = '.', layer = fileName, driver = "ESRI Shapefile")
+
 
 
 #Automatic
