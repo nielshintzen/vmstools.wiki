@@ -15,7 +15,7 @@ One key requirement for spatial data is that it contains some sort of position i
 In this practical I'll show how to link VMS data with such a shapefile (habitat) and with some phyto-plankton data.
 
 ### Link VMS with habitat map ###
-The good thing about habitat (as in substrate) is that is doesn't change much over time. Once somebody has created a map, you can use it for quite some time and there is no need to update your code. Please now download the [HabitatMaps.zip](http://code.google.com/p/vmstools/downloads/list), store it somewhere on your harddrive (somewhere easy, because you need to link to at later on) and unzip it!
+The good thing about habitat (as in substrate) is that is doesn't change much over time. Once somebody has created a map, you can use it for quite some time and there is no need to update your code. Please now download the [HabitatMaps.zip](http://github.com/nielshintzen/vmstools/releases), store it somewhere on your harddrive (somewhere easy, because you need to link to at later on) and unzip it!
 
 The habitat map is a shapefile and we'll make some plots first to see what it is all about. Thereafter we'll link VMS points up with the habitats and show where most of e.g. the beam trawling has taken place.
 
@@ -120,14 +120,29 @@ spo     <- SpatialPoints(coordinates(tacsat[,c("SI_LONG","SI_LATI")]))
 sp      <- SpatialPolygons(habitat@polygons)
 idx     <- over(spo,sp) #Get a cup of coffee, this might take a while...!
 tacsat$SUBSTRATE <- habitat$substrate[idx]
-
 table(tacsat$SUBSTRATE)
 ```
+
+The habitat vector file is large and querying it can take time or fail completely if you computer has too little RAM memory. Another option is to convert the habitat vector file to a raster and use that instead. The results won't be as accurate (the borders of the polygons get blurred) as using a vector file but may be acceptable. Here the answers are identical in this case.
+
+```
+library(raster)
+r <- raster(ncol=250, nrow=250)
+extent(r) <- extent(habitat)
+rp1 <- rasterize(habitat, r, "substrate")
+val.perc2<-extract(rp1, spo, fun = table)
+```
+
+
+
+
+
+
 
 ### Link VMS with EEZ map ###
 Because the habitat map is so big, and might cause memory problems, we also do very similar things with an EEZ shapefile which is much smaller in size.
 
-Download the EEZ shapefile [EEZ.shp](http://code.google.com/p/vmstools/downloads) and place it in a folder you can find easily and unzip the file. We will read the file in, make some simple plots of the total shapefile and extract the Dutch EEZ out of it. Thereafter we will see and plot which tacsat points are located inside the EEZ and which ones outside. A practical example could be that I am interested to study which fraction of the total Dutch fleet effort is allocated inside and outside the EEZ.
+Download the EEZ shapefile [EEZ.shp](https://github.com/nielshintzen/vmstools/releases) and place it in a folder you can find easily and unzip the file. We will read the file in, make some simple plots of the total shapefile and extract the Dutch EEZ out of it. Thereafter we will see and plot which tacsat points are located inside the EEZ and which ones outside. A practical example could be that I am interested to study which fraction of the total Dutch fleet effort is allocated inside and outside the EEZ.
 
 ```
 
@@ -169,7 +184,7 @@ map.axes()
 ### Link VMS with phyto plankton map ###
 Some datasets however, we'd like to link to VMS, change considerably over time. Think for example about seabirds following fishing vessels, the benthic community composition during a year or phytoplankton abundance in the North Sea. This requires us to 'over' the VMS and other datasets in both time and space. This is obviously different from the exercise above where we were only overlaying space.
 
-As an example, we will use the phytoplankton distribution data that can be downloaded as [a34phy040616.txt](http://code.google.com/p/vmstools/downloads/list). Again, download it to a place from where you can easily read it in. This dataset only represents 2 weeks of data, and can therefore only be associated with 2 weeks of VMS pings too! Let's get started!
+As an example, we will use the phytoplankton distribution data that can be downloaded as [a34phy040616.txt](http://github.com/nielshintzen/vmstools/releases). Again, download it to a place from where you can easily read it in. This dataset only represents 2 weeks of data, and can therefore only be associated with 2 weeks of VMS pings too! Let's get started!
 
 ```
 
