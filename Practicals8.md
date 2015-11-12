@@ -197,6 +197,7 @@ tacsat <- sortTacsat(tacsat)
 
 #Read in the phytoplankton data
 path2phyto <- "D:/WUR/Maps/"
+path2phyto <- '/home/doug/Downloads/'
 phyto <- read.table(paste(path2phyto,"a34phy040616.txt",sep=""))
 
 #Convert the class to matrix
