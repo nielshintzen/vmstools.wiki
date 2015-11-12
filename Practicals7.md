@@ -91,7 +91,7 @@ eflalo$LE_EUROS		  <- rowSums(eflalo[,grep("LE_EURO_",colnames(eflalo))],na.rm=T
 #To reduce the dataset a bit, we drop all individual LE_KG_ and LE_EURO_ columns and only work with the totals
 eflalo			  <- eflalo[,-idx]
 
-# 5. Assign length classes
+# 5. Assign length classes to vessels.
 #We use the 'cut' function here which assigns the absolute length value to each of the length categories
 eflalo$LENGTHCAT     <- cut(eflalo$VE_LEN,breaks=c(0,12,15,200))
 eflalo$LENGTHCAT     <- ac(eflalo$LENGTHCAT)
