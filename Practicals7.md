@@ -37,7 +37,7 @@ idx     	<- pointOnLand(tacsat,pols);
 pol     	<- tacsat[which(idx==1),] #points on land
 tacsat  	<- tacsat[which(idx==0),] #tacsat not on land
 
-data(euharbours)
+data(harbours)
 idx 	<- pointInHarbour(tacsat$SI_LONG,tacsat$SI_LATI,harbours,saveHarbourList=F)
 pih 	<- tacsat[which(idx==1),]
 tacsat 	<- tacsat[which(idx==0),]
