@@ -227,7 +227,9 @@ code away! As you can see, it's no longer only a VMStools course, but we are hap
 
 ```
 setwd("D:/") #Set a working directory where you can locate your files
-fileName <- "VMStoolsExampleShapefile"
+fileName1 <- "VMStoolsExampleShapefile1"
+fileName2 <- "VMStoolsExampleShapefile2"
+
 #Remove old shapefiles with the same name
 file.remove(paste(fileName,".shp",sep=""));
 file.remove(paste(fileName,".shx",sep=""));
@@ -256,7 +258,7 @@ proj4string(grdPolsDFHand) <- CRS("+proj=longlat +datum=WGS84 +no_defs")
 #set the correct projection settings.
 ## You can then reproject your data if needed (North Sea = zone 31):
 grdPolsDFHand <- spTransform(grdPolsDFHand, "+proj=utm +zone=31 ellps=WGS84")
-writeOGR(grdPolsDFHand, dsn = '.', layer = fileName, driver = "ESRI Shapefile")
+writeOGR(grdPolsDFHand, dsn = '.', layer = fileName1, driver = "ESRI Shapefile")
 
 
 
@@ -264,7 +266,7 @@ writeOGR(grdPolsDFHand, dsn = '.', layer = fileName, driver = "ESRI Shapefile")
 cols		       <- c("white",colyellowred)[cut(grd@data[,1],breaks=cutbreakval)] 
 grdPolsDFAuto@data     <- data.frame(value=grd@data[,1],color=cols)
 proj4string(grdPolsDFAuto) <- CRS("+proj=utm +zone=31 ellps=WGS84") #set the correct projection settings. Often WGS84 is used, an select the correct zone your country has most interest in (North Sea = zone 31)
-writeOGR(grdPolsDFAuto, dsn = '.', layer = fileName, driver = "ESRI Shapefile")
+writeOGR(grdPolsDFAuto, dsn = '.', layer = fileName2, driver = "ESRI Shapefile")
 
 ```
 
