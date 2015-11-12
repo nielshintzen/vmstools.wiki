@@ -125,6 +125,21 @@ tacsat$SUBSTRATE <- habitat$substrate[idx]
 table(tacsat$SUBSTRATE)
 ```
 
+Another option is to rasterise the habitat file. It is a lot faster but you may lose accuracy.
+
+ 
+```
+library(raster)
+r <- raster(ncol=500, nrow=500)
+extent(r) <- extent(habitat)
+rp1 <- rasterize(habitat, r, "substrate")
+val.perc2<-extract(rp1, spo, fun = table)
+```
+
+The objet val.perc2 is an index file telling you which polygon your data are in.
+
+
+
 ### Link VMS with EEZ map ###
 Because the habitat map is so big, and might cause memory problems, we also do very similar things with an EEZ shapefile which is much smaller in size.
 
