@@ -130,8 +130,9 @@ Another option is to rasterise the habitat file. It is a lot faster but you may 
  
 ```
 library(raster)
-r <- raster(ncol=500, nrow=500)
+r <- raster()
 extent(r) <- extent(habitat)
+res(r) <- 0.05
 rp1 <- rasterize(habitat, r, "substrate")
 val.perc2<-extract(rp1, spo, fun = table)
 ```
