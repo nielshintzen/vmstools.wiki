@@ -205,7 +205,7 @@ data(tacsat); data(eflalo)
 tacsat          <- intervalTacsat(tacsat,level="vessel",fill.na=T)
 tacsat          <- tacsat[which(is.na(tacsat$SI_LONG)==F & is.na(tacsat$SI_LATI)==F),]
 #Calculate the effort in an eflalo dataset
-eflalo          <- effort(eflalo,unit="mins")
+eflalo          <- effort(eflalo,unit="mins",by='byRow')
 #Because some trip numbers are replicated, we take only unique trip numbers
 # (a single trip can be associated with multiple eflalo records, that means that also time out of harbour and in harbour are replicated)
 eflalo          <- eflalo[!duplicated(eflalo$FT_REF),]
@@ -224,7 +224,7 @@ inEflalo        <- over(coordsEflalo,areaInt)
 
 #Calculate here the total minutes spend by vessels in these areas
 sum(tacsat$INTV[      which(is.na(inTacsat)==F)],na.rm=T) +
-sum(eflalo$LE_EFF_LOG[which(is.na(inEflalo)==F)],na.rm=T)
+sum(eflalo$EFFORT[which(is.na(inEflalo)==F)],na.rm=T)
 ```
 
 Easier would it be if we could combine tacsat and eflalo straight away. This especially
