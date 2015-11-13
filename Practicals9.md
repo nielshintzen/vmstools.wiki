@@ -234,7 +234,7 @@ similarly.
 
 ```
 
-eflaloTrim      <- eflalo[,c("SI_LONG","SI_LATI","LE_EFF_LOG")]
+eflaloTrim      <- eflalo[,c("SI_LONG","SI_LATI","EFFORT")]
 colnames(eflaloTrim)[3] <- "INTV"
 comb            <- rbind(tacsat[,c("SI_LONG","SI_LATI","INTV")],
 eflaloTrim)
