@@ -259,3 +259,31 @@ axis(1);axis(2,las=1); box()
 
 inArbPol        <- over(coordsComb,arbPol)
 sum(comb$INTV[which(is.na(inArbPol)==F)],na.rm=T)
+```
+
+## Interactive Graphical Interface with Leaflet
+
+R in its basic form does not have an interactive graphic capability, allowing you to zoom in and out, like most bona fide GIS systems. It can be done, however, using the library leaflet, see below for instructions.
+
+```
+library(vmstools)
+library(leafletR)
+
+# load data
+data(tacsat)
+
+# make a selection
+tacsat <- tacsat[tacsat$VE_REF==801,]
+  
+# interactive mapping 
+map <- leaflet(toGeoJSON(data=tacsat[,c(3,4,1,2,5,6,7,8)], dest=tempdir()),
+               dest=tempdir(),title="Geolocation of fishing vessels",
+               base.map=list("mqsat","tls","osm"),popup="*",
+               style=styleSingle(col="red", fill=NA))
+map
+
+
+```
+
+
+
