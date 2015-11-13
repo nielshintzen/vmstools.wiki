@@ -58,6 +58,7 @@ idxlat              <- which(tacsatp$SI_LATI >= spatBound$y[1] & tacsatp$SI_LATI
 tacsatp             <- tacsatp[idxlon[which(idxlon %in% idxlat)],]
 
 #Let's make a quick graph
+X11()
 plotTools(tacsatp,level="ICESrectangle",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=FALSE,gridcell=c(0.1,0.05),color=NULL,control.tacsat=list(clm="SI_INTV"))
 
 ```
@@ -95,10 +96,9 @@ cbind(ind5,ind5_2)
 That was DCF indicator number 5, and changing the resolution made quite a change. Let's move on to indicator number 6 and 7.
 
 ```
-library(adehabitat); library(gpclib)
+library(adehabitat)
 #If it doesn't work:
 # install.packages("adehabitat",repos=getOption("repos"))
-# install.packages("gpclib",repos=getOption("repos"))
 
 ind6 <- indicators(indicatorNum=6,
 tacsatp,
@@ -111,6 +111,7 @@ exportTableName="",
 exportGridName="")
 
 #And now indicator number 7
+X11()
 ind7 <- indicators(indicatorNum=7,
 tacsatp,
 ltGear=c("TBB","OTB"),
@@ -125,113 +126,8 @@ exportGridName="")
 
 For most of you these calculations will be taking place in a 'black box'. This doesn't mean you cannot use them.  Read the help files carefully and we encourange you to look at the code, which is the real beauty of R and Open Source.  If you want to compare indicator values across nations, where the assumptions on how to calculate aren't clear, this might serve you well enough.
 
-However, if you want or need full control, you might be better off calculating these indicators by yourself. Find below some instructions on how to get started!
+However, if you want or need full control, you might be better off calculating these indicators by yourself. Find [here](DIY indicators) some instructions on how to get started!
 
-## Calculating indicators tailor-made ##
-For a start, let's take a simple indicator to calculate ourselves. Let's define: the total surface area trawled by year. What we need to do for this exercise is:
-  1. clean the tacsat and eflalo data
-  2. merge them together
-  3. perform activity analyses and take fishing activity only
-  4. select bottom trawling gear only
-  5. define the width of the gear
-  6. define the grid
-
-We have the choice to interpolate the data or not, but to keep things simple, we will not do that here. Obviously, the function to add a width to a gear, seen before, could be useful. However, we take less of a true spatial approach here (for most spatial analyses, your data structure is fine as vectors rather than as a grid!), whereby the 'addWidth' function would simply take too long to run.
-
-```
-data(tacsat);data(eflalo)
-
-#Now clean the tacsat and eflalo dataset...
-tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
-tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
-
-#Again, the quick and dirty fishing activity analyses
-tacsatp <- filterTacsat(tacsatp,st=c(2,6),hd=NULL,remDup=T)
-
-#Select gears
-table(tacsatp$LE_GEAR)
-gears <- c("OTB","PTB","TBB")
-tacsatp <- subset(tacsatp,LE_GEAR%in% gears)
-gearWidth <- data.frame(LE_GEAR=gears,LE_WIDTH=c(87,2*87,24))
-
-#Define the grid & subset the area
-spatBound <- list(x=c(-5,10),y=c(48,62))
-idxlon    <- which(tacsatp$SI_LONG >= spatBound$x[1] & tacsatp$SI_LONG <= spatBound$x[2])
-idxlat    <- which(tacsatp$SI_LATI >= spatBound$y[1] & tacsatp$SI_LATI <= spatBound$y[2])
-tacsatp   <- tacsatp[idxlon[which(idxlon %in% idxlat)],]
-grd <- createGrid(xrange=c(unlist(spatBound$x)),
-yrange=c(unlist(spatBound$y)),
-resx=0.1,resy=0.05) #Let's take a tenth of an ICES rectangle for a start
-```
-
-So far so good, you've all seen these preparation steps a number of times now, but it's good to learn them by heart as you will need to go over these time and time again (look at [Practicals2](Practicals2.md)).
-
-The next step is to start calculating the area trawled for each VMS ping. It might be handy here to store the results by year in some sort of data-frame again, so you can access it later, and also derive other results from it.
-
-Area trawled = duration of trawling x width of gear x speed of a vessel.
-Let's work this equation out for each of the VMS pings in the dataset.
-
-```
-tacsatp <- sortTacsat(tacsatp)
-
-#Calculate duration of trawling per ping
-tacsatp <- intervalTacsat(tacsatp,level="trip",fill.na=TRUE)
-tacsatp$SI_INTV <- tacsatp$INTV
-gearWidth$LE_GEAR <- ac(gearWidth$LE_GEAR)
-tacsatp <- merge(tacsatp,gearWidth,by="LE_GEAR")
-tacsatp$TR_AREA <- (tacsatp$SI_INTV / 60) * (tacsatp$LE_WIDTH / 1000) * (tacsatp$SI_SP *1.852)
-```
-
-For the full tacsat dataset we have now calculated the area trawled per ping, however, not yet per year. We could easily split up the tacsat dataset into the two years (1800 and 1801) and aggregate over the trawled area column. But, as indicated before, if we want a bit more flexibility, it might be good to store the data first and perform calculations later-on.
-
-```
-
-#Turn the defined grid into a spatial dataframe
-sg <- SpatialGrid(grid=grd)
-spgDF <- as(sg,"SpatialGridDataFrame")
-slotNames(spgDF)
-
-#We can simply add a dataframe to this object (but make sure it has the same size as all coordinates considered!
-spgDF@data <- data.frame("Y1800"=rep(0,nrow(coordinates(spgDF))),
-"Y1801"=rep(0,nrow(coordinates(spgDF))),
-surface=rep(0,nrow(coordinates(spgDF))))
-head(spgDF@data)
-
-#Now align the VMS pings to the grid
-#We have to turn the coordinates of the tacsat dataset into spatial points first
-for(iYr in c(1800:1801)){
-subTacsat <- subset(tacsatp,year(SI_DATIM)==iYr)
-sp <- SpatialPoints(coordinates(subTacsat[,c("SI_LONG","SI_LATI")]))
-
-#The spatial grid dataframe is a long list (nrow(spgDF@data)) and the idx tells me #which row number (associated with a grid cell) the VMS ping is located in.
-idx <- over(sg,sp)
-spgDF@data[ac(aggregate(subTacsat$TR_AREA,by=list(idx),FUN=sum,na.rm=T)[,1]), paste("Y",iYr,sep="")]    <- aggregate(subTacsat$TR_AREA,  by=list(idx),FUN=sum,na.rm=T)[,2]
-}
-
-#Have a look at some data (where Y1800 is not zero)
-head(spgDF@data[which(spgDF@data$Y1800>0),])
-
-#And calculate the indicator value
-colSums(spgDF@data[,c("Y1800","Y1801")])
-```
-
-However, we just set this system up to be a bit more flexible and use the data for other questions too. Can we now easily move from total area trawled to percentage of the area untrawled? Or could we even see which area has been trawled in 1800 but not in 1801?
-
-```
-
-#Add surface of each gridcell to the dataframe
-spgDF@data$surface <- surface(spgDF)$cellArea
-
-#Percentage trawled
-idxun <- which(spgDF@data[,"Y1800"] == 0)
-sum(spgDF@data$surface[idxun]) / sum(spgDF@data$surface)
-
-#Area trawled in 1800 but not in 1801
-idx <- which(spgDF@data[,"Y1800"] > 0 & spgDF@data[,"Y1801"] == 0)
-sum(spgDF@data$surface[idx]) / sum(spgDF@data$surface)
-```
-
-All in all, a lot to play with in a rather flexible way.
 
 ### Exercise 1 ###
   1. Calculate the total area trawled by the TBB gears only (in 1800)
@@ -244,6 +140,137 @@ All in all, a lot to play with in a rather flexible way.
 Let's assume that a large area of the North Sea will be closed to fishing because of alternative usage such as nature conservation (e.g. Natura 2000 areas), energy production (windmill parks or gaz/oil extraction), maritime transport, military activity, etc. 
 
 ```
+library(vmstools)
+# let's define an area of interest smack in our data
+data(tacsat)
+meanLat <- median(tacsat$SI_LATI)
+meanLon <- median(tacsat$SI_LONG)
+# make a polygon from it
+closure <- lonLat2SpatialPolygons(lst=list(data.frame(SI_LONG=meanLon+c(-0.5,-0.5,0.5,0.5,-0.5),
+                                       SI_LATI=meanLat+c(-0.25,0.25,0.25,-0.25,-0.25))))
+
+# Plot the area  
+X11()
+map("worldHires",res=0,fill=T,col="darkgreen",xlim=c(-4,10),ylim=c(48,62)); map.axes()
+plot(closure,col="red",add=T)
+```
+Now we have an area that should be closed to fisheries, during the negotiation process the value of the area for the fishing fleet will be a key point. Is the area important for fisheries?
+```
+#Start fresh remake tacsatEflalo (or use your previously saved one)
+data(eflalo)
+tacsat$LE_RECT <- ICESrectangle(tacsat)
+tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
+tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp$IDX       <- 1:nrow(tacsatp)
+
+
+tacsatFilter      <- filterTacsat(tacsatp,st=c(1,6),hd=NULL,remDup=T) # quick and dirty way to define actity
+tacsatp$SI_STATE  <- 0
+tacsatp$SI_STATE[tacsatFilter$IDX] <- 1
+
+tacsatEflalo      <- splitAmongPings(tacsat=tacsatp,eflalo=eflalo,
+variable="all",level="day",conserve=T)
+
+# calculate the total value per ping and plot it
+tacsatEflalo$LE_TOT_VAL <- rowSums(tacsatEflalo[grep("LE_EURO_",names(tacsatEflalo))],na.rm=T)
+
+X11()
+plotTools(tacsatEflalo,level="gridcell",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,gridcell=c(0.1,0.1),color=NULL,control.tacsat=list(clm="LE_TOT_VAL"))
+plot(closure,border="red",add=T)
+```
+
+So there is some fishing there but it doesn't seem to be the main fishing ground of the fleet. Now that we have a feel for it let's quantify the value of the area.
 
 ```
+# identify the pings that fall in the area
+# first you want to make sure that you are using the right projection for your data and your shapefile
+pings  <- SpatialPoints(tacsatEflalo[c('SI_LONG','SI_LATI')],proj4string=CRS("+proj=longlat +ellps=WGS84"))
+proj4string(closure) <- CRS("+proj=longlat +ellps=WGS84") 
+
+# then see which points are in our closure
+closePings <- over(pings,closure)
+
+table(closePings,useNA="ifany")
+```
+So we have 943 fishing pings falling in the area, or about 3% of the total number of fishing pings!
+So how much does this represent in revenue ?
+
+```
+# calculate the revenue in the area
+tacsatEflalo$closed <- as.factor(!is.na(closePings))
+
+table(tacsatEflalo$closed)
+
+aggregate(tacsatEflalo["LE_TOT_VAL"],by=list(closed=tacsatEflalo$closed),FUN=sum,na.rm=T)
+
+# plot the revenue
+library(ggplot2)
+r <- ggplot(tacsatEflalo,aes(x=SI_YEAR,weight=LE_TOT_VAL))
+r+geom_bar(bin=1,aes(fill=closed)) + ylab("EURO")
+```
+The next step is to identify who will be impacted by the closure
+```
+# we can easily look at it by gear
+
+aggregate(tacsatEflalo["LE_TOT_VAL"],by=list(closed=tacsatEflalo$closed,LE_GEAR=tacsatEflalo$LE_GEAR),FUN=sum,na.rm=T)
+
+# and also plot it by gear
+r <- ggplot(subset(tacsatEflalo,closed=="TRUE"),aes(x=LE_GEAR,weight=LE_TOT_VAL))
+r+geom_bar(bin=1,aes(fill=LE_GEAR)) + ylab("EURO")
+```
+### Exercise 2 ###
+  1. Calculate the revenue in the closed area for the vessels > 24 m
+  2. Is the area more fished during some months?
+  3. Let's assume that you are interested in the total landings in KG, not revenue, can you tell how much is fished in the area?
+  
+### Individual analysis ###  
+We now have a feel for the importance of the area for the fleet in terms of total revenue, what about individual fishers? The area is not very important all in all but it may be for some fishers
+```
+# because we look at individual fishers, we remove the "conserved" landings
+tacsatEflalo      <- splitAmongPings(tacsat=tacsatp,eflalo=eflalo,
+variable="all",level="day",conserve=F)
+pings  <- SpatialPoints(tacsatEflalo[c('SI_LONG','SI_LATI')],proj4string=CRS("+proj=longlat +ellps=WGS84"))
+proj4string(closure) <- CRS("+proj=longlat +ellps=WGS84") 
+
+closePings <- over(pings,closure)
+tacsatEflalo$closed <- as.factor(!is.na(closePings))
+
+tacsatEflalo$SI_YEAR <- as.factor(year(tacsatEflalo$SI_DATIM))
+
+
+# we recalculate the total value per ping
+tacsatEflalo$LE_TOT_VAL <- rowSums(tacsatEflalo[grep("LE_EURO_",names(tacsatEflalo))],na.rm=T)
+
+# for each point we calculate the proportion of the vessel revenue
+tacsatEflalo <- within(tacsatEflalo,{valPerc <- LE_TOT_VAL/ave(LE_TOT_VAL,VE_REF,SI_YEAR,FUN=sum)*100})
+
+# We can then aggregate the value and only keep the part from the closed areas
+IndAnalysis <- aggregate(tacsatEflalo["valPerc"],by=list(closed=tacsatEflalo$closed,SI_YEAR=tacsatEflalo$SI_YEAR,VE_REF=tacsatEflalo$VE_REF),FUN=sum,na.rm=T)
+
+IndAnalysis <- subset(IndAnalysis,closed=="TRUE")
+
+
+plotISLA <- function(data,Var,breaks=c(-.1,0,10,20,30,40,50,75,100)){
+      labs <- c("0",paste(">",breaks[2:(length(breaks)-2)],"-",breaks[3:(length(breaks)-1)],sep=""),paste(">",breaks[length(breaks)-1],sep=""))
+      
+      data$stressVar <- cut(data[,Var],breaks=breaks,labels=labs)
+      m <- ggplot(data, aes(x=stressVar,fill=SI_YEAR),width=0.2)
+      print(m + geom_bar(colour='black',position=position_dodge(width=0.9))+theme_bw()+ xlab('% affected by closure')+ylab('number of vessels')+theme(legend.position='bottom',axis.text.x = element_text(angle = 45,vjust=.5)) )
+}
+
+plotISLA(IndAnalysis,"valPerc")
+```
+Looking at the data individually you can see that some vessels will be highly affected if the area is closed. As a rule of thumb 10% of the revenue is a large impact on a fisherman. Let's look at how many fishermen are strongly impacted.
+```
+highImpact <- subset(IndAnalysis,valPerc>=10)
+table(highImpact$SI_YEAR)
+# 33 vessels had at least 10% of their revenue in the area in 1800 and 20 in 1801
+
+summarizeTacsat(tacsatEflalo)
+# 282 vessels in merged tacsatEflalo
+```
+### Exercise 3 ###
+  1. How many vessels fish more than 50% of their revenue in the area in 1800?
+  2. What gear do they use?
+  3. Which harbour do they land in?
 
