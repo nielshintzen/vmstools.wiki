@@ -27,11 +27,11 @@ for(i in vmstoolsPackages) try(install.packages(pkgs=i,repos=getOption("repos"))
 
 A pop-up box will appear allowing you to select a country, and place, to download the packages from; choose one nearby (e.g. Denmark).
 
-Now it is time to install the VMStools package, you have to download it first however from this website: [VMStools github repository](https://github.com/nielshintzen/vmstools/releases). Take either the vmstools\_0.73.zip version if you work under Windows or Mac and the vmstools\_0.73.tar.gz version if you work under Linux. Download the file to your local disk. Next you must install the VMStools package itself. Do this manually by clicking in R the 'Packages' tab and select the option 'Install packages from local zip files' and navigate to where the file was downloaded.  Alternatively it can be done, as follows, from the R command line:
+Now it is time to install the VMStools package, you have to download it first however from this website: [VMStools github repository](https://github.com/nielshintzen/vmstools/releases). Take either the vmstools\_0.75.zip version if you work under Windows or Mac and the vmstools\_0.75.tar.gz version if you work under Linux. Download the file to your local disk. Next you must install the VMStools package itself. Do this manually by clicking in R the 'Packages' tab and select the option 'Install packages from local zip files' and navigate to where the file was downloaded.  Alternatively it can be done, as follows, from the R command line:
 
 ```
 path2VMStoolsDownload <- "C:/downloads/" #this folder is an example folder
-install.packages(paste(path2VMStoolsDownload,"vmstools_0.73.zip",sep=""))
+install.packages(paste(path2VMStoolsDownload,"vmstools_0.75.zip",sep=""))
 ```
 
 If all that went well, you have now successfully installed VMStools. Note that you only need to do this this once, and then all the packages will be available to you every time you start R.
