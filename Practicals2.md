@@ -28,9 +28,9 @@ Luckily, no problems as yet. On to points on land and duplicate records, which n
 
 ```
 tacsat$SI_DATIM <- as.POSIXct(paste(tacsat$SI_DATE,tacsat$SI_TIME,sep=" "), 
-                              tz="GMT", format="%d/%m/%Y  %H:%M") #create a proper date-time stamp column by 'pasting' together VE_REF, the location and the date/time columns. This makes it straightforward to check for duplicates.
+                              tz="GMT", format="%d/%m/%Y  %H:%M") # create a proper date-time stamp column by 'pasting' together VE_REF, the location and the date/time columns. This makes it straightforward to check for duplicates.
 uniqueTacsat    <- paste(tacsat$VE_REF,tacsat$SI_LATI,tacsat$SI_LONG,tacsat$SI_DATIM) 
-uniqueTacsat[1:5]
+uniqueTacsat[1:5] # check what the paste function did.
 
 print(nrow(tacsat))
 
@@ -42,7 +42,7 @@ And again, no problems, no duplicates (the only time you will see this most like
 
 ```
 data(europa) #a dataset already build into the package with the coastlines embedded
-head(europa)
+class(europa)
 
 #Convert the europa dataset into a polygon, takes rather long so be patient!
 pols    <- lonLat2SpatialPolygons(lst=lapply(as.list(sort(unique(europa$SID))),
