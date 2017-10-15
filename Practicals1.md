@@ -188,9 +188,9 @@ VMS and logbook data can be very large in size (e.g. multiple years, lot's of ve
 
 ```
 #First split the tacsat data into a 1800 and 1801 dataset
-# To get a simple tacsat date timestap, use the sortTacsat function
+# To get a simple tacsat date timestap, use the sortTacsat function, and pick out year from the date string.
 tacsat <- sortTacsat(tacsat)
-tacsat$YEAR <- year(tacsat$SI_DATIM)
+tacsat$YEAR <- format(tacsat$SI_DATIM,format=”%Y”)
 
 #Split the data
 tacsat1800 <- subset(tacsat,YEAR == 1800)
