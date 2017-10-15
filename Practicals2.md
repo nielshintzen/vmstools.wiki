@@ -12,7 +12,7 @@ Again, we start by loading / reading in the VMS data:
 data(tacsat)
 ```
 
-In VMS we can distinguish roughly two types of errors, 1- those errors that are without doubt incorrect and 2- more ambiguous errors, about which a bit of thinking may be required.
+In VMS we can distinguish roughly two types of errors: (1) those errors that are without doubt incorrect; and (2) more ambiguous errors, about which a bit of thinking may be required.
 
 Among the errors that are incorrect, no matter what, are: VMS positions that are not actually on planet Earth; records that are true duplicates; and records that, either have headings outside a compass range, or are situated on land. Let's see if we can get rid of such erroneous records first.
 
@@ -28,9 +28,9 @@ Luckily, no problems as yet. On to points on land and duplicate records, which n
 
 ```
 tacsat$SI_DATIM <- as.POSIXct(paste(tacsat$SI_DATE,tacsat$SI_TIME,sep=" "), 
-                              tz="GMT", format="%d/%m/%Y  %H:%M") #create one date-time stamp
-#get records as a string to easily check for duplicates
+                              tz="GMT", format="%d/%m/%Y  %H:%M") #create a proper date-time stamp column by 'pasting' together VE_REF, the location and the date/time columns. This makes it straightforward to check for duplicates.
 uniqueTacsat    <- paste(tacsat$VE_REF,tacsat$SI_LATI,tacsat$SI_LONG,tacsat$SI_DATIM) 
+uniqueTacsat[1:5]
 
 print(nrow(tacsat))
 
