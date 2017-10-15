@@ -1,7 +1,7 @@
 # Practical 2: Cleaning and processing the VMS and logbook data #
 
 ## Introduction ##
-Typically VMS data contain lots of errors and many of them have a technical origin. Some are easy to detect, others a bit more tricky. There are problems with logbook data too, but most often these are caused by the fishermen filling them out incorrectly, rather than by the processing and storage of the data.
+Typically VMS data contain lots of errors and many of them have a technical origin. Some are easy to detect, others a bit more tricky. There are problems with logbook data too, but most often these are caused by the fishermen and/or other technicians filling them out incorrectly, rather than by the processing and storage of the data.
 
 Here we will provide some guidance on how to clean VMS (tacsat) and logbook (eflalo) data. It needs to be said, that these guidelines are not strict rules, and that other rules are most likely more appropriate for your own dataset!
 
@@ -12,7 +12,7 @@ Again, we start by loading / reading in the VMS data:
 data(tacsat)
 ```
 
-In VMS we can distinguish roughly two types of errors, 1- those errors that are without doubt incorrect and 2- more ambiguous errors about which a bit of thinking may be required.
+In VMS we can distinguish roughly two types of errors, 1- those errors that are without doubt incorrect and 2- more ambiguous errors, about which a bit of thinking may be required.
 
 Among the errors that are incorrect, no matter what, are: VMS positions that are not actually on planet Earth; records that are true duplicates; and records that, either have headings outside a compass range, or are situated on land. Let's see if we can get rid of such erroneous records first.
 
