@@ -1,6 +1,6 @@
-# Practical 7: Output to Fishframe and GIS #
+# Practical 7: Output to ICES and GIS #
 
-Outputting data to fishframe is an important deliverable for member states that need to adhere to the ICES datacall. Every year, around January, ICES sends out a request to 
+Outputting data to ICES is an important deliverable for member states that need to adhere to the ICES datacall. Every year, around January, ICES sends out a request to 
 supply VMS and logbook data. This data goes into a database, fishframe, and requires a certain format. The workflow below links many steps from P1 to P4 to get to an appropriate product 
 for the ICES datacall. 
 
@@ -58,6 +58,12 @@ eflalop$FT_LDATIM <- as.POSIXct(paste(eflalo$FT_LDAT,  eflalo$FT_LTIME,   sep=" 
 idx               <- which(eflalop$FT_LDATIM >= eflalop$FT_DDATIM)
 eflalo            <- eflalo[idx,]
 
+```
+
+The cleaning should be a breeze by now. Note that there may be more points to check for, but that is really for you to decide as you should hopefully be familiar with the data
+Now let's move on to linking VMS and Logbooks and defining activity
+
+```
 # 2. Merging eflalo to tacsat (see practical 3 for more info)
 tacsatp		  <- mergeEflalo2Tacsat(eflalo,tacsat)
 tacsatp$LE_GEAR   <- eflalo$LE_GEAR[ match(tacsatp$FT_REF,eflalo$FT_REF)]
@@ -88,6 +94,11 @@ tacsatp$SI_STATE          <- acTa
 tacsatp$SI_STATE[which(tacsatp$SI_STATE != "f")] <- 0
 tacsatp$SI_STATE[which(tacsatp$SI_STATE == "f")] <- 1
 
+```
+As said before, we only analysed a subset of gears. We created our own run schedule for that. That is a powerful way of setting up the scenario's you wish to evaluate. 
+Now we will dispatch the kilo's and euro's from our logbook data to the VMS pings
+
+```
 # 4. Assign euros and kilos from eflalo to tacsat (see practical 4 for more info)
 idx			  <- kgeur(colnames(eflalo)) #We get the columns that contain either LE_KG or LE_EURO values
 eflalo$LE_KGS		  <- rowSums(eflalo[,grep("LE_KG_",colnames(eflalo))],na.rm=T)
@@ -111,7 +122,11 @@ eflaloM			<- subset(eflalo, FT_REF %in% unique(tacsatp$FT_REF))
 eflaloNM		<- subset(eflalo,!FT_REF %in% unique(tacsatp$FT_REF)) 
 # Split the euro's and kg's over the pings
 tacsatEflalo  		  <- splitAmongPings(tacsat=tacsatp,eflalo=eflaloM,variable="all",level="day",conserve=T)
+```
 
+Finally, ICES uses the CSquare notation which we add including some other spatial-temporal aspects of the data. We use these settings to aggregate at the right scale later on
+
+```
 # 6. Assign some temporal and spatial references
 data(ICESareas)
 ICESselect    	      <- sort(names(ICESareas))[13:65] #select some ICES areas that are relevant
@@ -295,10 +310,10 @@ IRLproj <- EPSG[EPSG$code == 2157 & ! is.na(EPSG$code), "prj4"]
 
 
 ### Exercises ###
-  1. Go and install QGIS (http://www.qgis.org/) which is free and useful GIS system.
-  1. Load one of the shapefiles (either the automated one or the by hand one) into the QGIS system (or alike software)
-  1. In QGIS apply a color scale to the monochrome grid that you should be able to see.
-  1. Can you tell the difference between the automated and the by hand one? They are different! What is causing this?
+  1. Go and install QGIS (http://www.qgis.org/) which is free and useful GIS system or go to e.g. [arcgis online viewer](http://lsi.iiit.ac.in:8095/lsiviewer)
+  2. Load one of the shapefiles (either the automated one or the by hand one) into the QGIS system (or alike software)
+  3. In QGIS apply a color scale to the monochrome grid that you should be able to see.
+  4. Can you tell the difference between the automated and the by hand one? They are different! What is causing this?
 
 Note that the idea here is just to show that vmstools need not be used in isolation from more formal GIS, and that many spatial file formats can be handled in R. Furthermore you don't have to pay for good GIS systems either! Udig is another good option by the way http://udig.refractions.net/.
 
