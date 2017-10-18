@@ -86,6 +86,7 @@ In many cases, activity can be defined based on speed. We've just made a picture
 
 If we now look back at the figure we just made, in the OTB panel, we can observe 2 'peaks'; one with a mean of around 3 knots ranging between 2 and 6-7 knots and one with a mean around 10 knots ranging between 7 and 13 knots. Everything below 1 knot can be assigned to 'floating' / being in harbour. All in all, this is a simple approach, but might still be very time consuming.
 
+
 Therefore, based on these ideas, different functionalities have been developed in VMStools.
 1. segmentedTacsatSpeed, segmented regression on speed profile and automatic detection of fishing versus no-fishing
 2. activityTacsat, normal density curve fitting based on speed profile but informed by user decisions
@@ -93,11 +94,10 @@ Therefore, based on these ideas, different functionalities have been developed i
 
 We present short examples of both methods.
 
-```{echo=FALSE}
-
 #### Segmented Tacsat Speed ####
 Note that you can only run this example with 1 year of data!
 
+```
 #I want to keep track of the number of rows, so I add a unique number to each row
 tacsatp$idx       <- 1:nrow(tacsatp)
 
