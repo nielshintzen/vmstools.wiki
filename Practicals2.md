@@ -48,6 +48,9 @@ class(europa)
 pols    <- lonLat2SpatialPolygons(lst=lapply(as.list(sort(unique(europa$SID))),
                 function(x){data.frame(SI_LONG=subset(europa,SID==x)$X,
                                        SI_LATI=subset(europa,SID==x)$Y)}))
+#Plot the polygon
+plot(pols,fill=T,col='green')
+
 idx     <- pointOnLand(tacsat,pols);
 table(idx)
 
@@ -80,6 +83,7 @@ Very few points are associated with speeds higher than 20 knots. Let's move to t
 
 ```
 data(euharbours)
+#note linux users please use data(harbours)
 idx <- pointInHarbour(tacsat$SI_LONG,tacsat$SI_LATI,harbours,saveHarbourList=F)
 pih <- tacsat[which(idx==1),]
 table(idx)
@@ -123,7 +127,7 @@ Note that this cleaning describes the absolute basic parts you need to screen fo
 ## Cleaning logbook data ##
 In cleaning the logbook data, similar issues as with cleaning the VMS data arise. Some errors are true mistakes and need to be fixed / removed, others depend on interpretation by the scientist. However, the origin of logbook errors are most often human mistakes rather than technical malfunctions as we have seen with VMS data. For this reason it is advisable to have a fundamental knowledge of the fisheries data and how these sources are collected and stored.
 
-The basic cleaning of logbook data consists of removing records where arrival date occurs before departure date, duplicate records and easy to detect mistakes in the catch values recorded. Other aspects such as mesh sizes and vessel lengths or horse power being outside a 'believable' range can be dealt with as well.
+The basic cleaning of logbook data consists of removing records where arrival date occurs before departure date, duplicate records, and easy to detect mistakes in the catch values recorded. Other aspects such as mesh sizes and vessel lengths or horse power being outside a 'believable' range can be dealt with as well.
 
 ```
 data(eflalo)
@@ -158,7 +162,7 @@ print(nrow(eflalo))
 
 Because we carefully screened the example Atlantis dataset before it was included in the package, you don't run into problems here.
 
-Due to human mistakes, some catch records in the eflalo data end up being extremely large. Do we trust these values or not? Perhaps, an easy check is to see if these large catches are really big compared to other catches of the same species. If the second highest catch is more than 10 times smaller than the biggest catch you can start to question the results. Again, knowledge on the fishery and their landings is required!
+Due to human mistakes, some catch records in the eflalo data end up being extremely large. Do we trust these values or not? Perhaps. An easy check is to see if these large catches are really big compared to other catches of the same species. If the second highest catch is more than 10 times smaller than the biggest catch you can start to question the results. Again, knowledge of the fishery and its landings is required!
 As a rule of thumb, I normally use a factor 30 difference as a quick check.
 
 ```

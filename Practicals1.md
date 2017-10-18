@@ -65,7 +65,7 @@ $ SI_HE  : num  25 25 25 25 25 25 111 292 43 294 ...
 #- We can get a summary too
 summarizeTacsat(tacsat)
 ```
-Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 variables (columns). Each column name is given on a new row in the example above. The names might be a bit strange, but follow the agreed format as you can download from [Exchange\_EFLALO2\_v2-1.doc](http://github.com/nielshintzen/vmstools/releases/).
+Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 variables (columns). Each column name is given on a new row in the example above. The names might be a bit strange, but follow the agreed format which you can download from [Exchange\_EFLALO2\_v2-1.doc](http://github.com/nielshintzen/vmstools/releases/).
 
 ### Exercise 1 ###
   1. Go through the columns of the dataset and try to understand what they mean.
@@ -85,7 +85,7 @@ head(tacsat)
 662891 Atlantis     10 51.44811 3.593958 04/05/1800 23:08:00     0    25
 
 ```
-The vessel country is Atlantis, and the first vessel listed has 'name' 10. It's speed is zero and heading 25 degrees. It must be an old vessel as it was in this position in the 1800's!! Obviously, VMS wasn't invented by that time and this dataset is for example purposes only. However, it is real VMS data from a Dutch fishery, but we cannot give you more details because of confidentiality issues.
+The vessel country is Atlantis, and the first vessel listed has 'name' 10. It's speed is zero and heading 25 degrees. It must be an old vessel as it was in this position in the 1800s!! Obviously, VMS wasn't invented at that time and this dataset is for example purposes only. However, they are actually real VMS data from a Dutch fishery, but we cannot give you more details because of confidentiality issues.
 
 Let's do the same thing for the eflalo (logbook) data.
 
