@@ -245,6 +245,15 @@ legend("topright",fill=1:4,legend=colnames(comb))
 ### Exercise 4 ###
   1. What is the value 0.2 doing in the 'aggre <- matr...' line? What does it represent?
 
+Finally, let's find the real aggregation value
+
+```
+estimateAggregation(table(table(tacsat$grID)))[2] #This is your aggregation parameter
+res <- predictAggDistri(table(table(tacsat$grID)))
+barplot(t(predictAggDistri(x,trustZeros=F)),beside=T,col=1:2)
+legend("topright",fill=1:2,legend=c("Observed","Predicted"))
+
+
 
 ## DCF indicators (if time allows) ##
 All of the main marine policy frameworks in Europe have adopted an ecosystem approach to  managing their anthropogenic activities and conserving their natural resources. For effective ecosystem-based management (EBM), indicators are required that describe the pressures affecting the ecosystem, the state of the ecosystem, and the response of managers. To implement EBM successfully it is also critical that we understand the links between these indicators, so that the policy objectives on the state of the ecosystem can be achieved by managing human pressures through an appropriate response.
