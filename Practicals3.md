@@ -121,6 +121,7 @@ hist(subset(tacsatp,SI_STATE=="f" )$SI_SPCA,breaks=100,main="Speeds associated w
 
 #### activityTacsat ####
 This functionality works on more than 1 year and can be used to define activity of all similar gears or on a vessel level. In its most sophisticated form, it requires input from the user to determine peaks of fishing and non-fishing which will eventually result in better results.
+tacsat$YEAR <- format(tacsat$SI_DATIM,format='%Y')
 
 ```
 #In order to get this working, I cannot have NA's as gear type, so we can assign them as 'NO_GEAR' by:
@@ -129,7 +130,7 @@ tacsatp$LE_GEAR[which(is.na(tacsatp$LE_GEAR)==T)] <- "NO_GEAR"
 #Analyse a selection of the data, a window will pop-up!
 require(tcltk) #- install.packages("tcltk",repos=getOption("repos"))
 X11()
-storeScheme   <- activityTacsatAnalyse(subset(tacsatp,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),units="year",analyse.by="LE_GEAR")
+storeScheme   <- activityTacsatAnalyse(subset(tacsatp,LE_GEAR == "OTM" & format(SI_DATIM,format='%Y') == 1801),units="year",analyse.by="LE_GEAR")
 ```
 Ok, have a look at the storeScheme first. The design is not so complicated, and especially if you have to analyse many vessels, it would pay off to create the 'storeScheme' yourself using e.g. 'expand.grid' functionality in R.
 ```
@@ -139,10 +140,10 @@ require(mixtools) #- install.packages("mixtools",repos=getOption("repos"))
 
 #After analysing the peaks, its time to let the magic fit normal density distributions to the data
 res           <- activityTacsat(subset(tacsatp,LE_GEAR == "OTM" &
-year(SI_DATIM) == 1801),units="year",analyse.by="LE_GEAR",storeScheme)
+format(SI_DATIM,format='%Y') == 1801),units="year",analyse.by="LE_GEAR",storeScheme)
 
 #Make sure the same selection is used when writing the results to the original tacsat dataset
-tacsatSubset <- subset(tacsatp,LE_GEAR == "OTM" & year(SI_DATIM) == 1801 & is.na(SI_SP)==F)
+tacsatSubset <- subset(tacsatp,LE_GEAR == "OTM" & format(SI_DATIM,format='%Y') == 1801 & is.na(SI_SP)==F)
 tacsatSubset$SI_STATE <- na.omit(res)
 
 #Convert character states into numeric
@@ -162,7 +163,7 @@ legend("topright",legend=c("No fishing","Fishing","Steaming"),col=1:3,box.lty=0,
 You may want to use fixed speed if you don't have enough information/data points to estimate the different peaks statistically. It can also be useful if you have additional expert information (for example that a certain type of gear cannot perform at a higher or lower speed).
 ```
 # like for the previous example you select a gear type
-tacsatSubset <- subset(tacsatp,LE_GEAR == "TBB" & year(SI_DATIM) == 1801 & !is.na(SI_SP))
+tacsatSubset <- subset(tacsatp,LE_GEAR == "TBB" & format(SI_DATIM,format='%Y') == 1801 & !is.na(SI_SP))
 
 # create the SI_STATE variable
 tacsatSubset$SI_STATE <- NA
