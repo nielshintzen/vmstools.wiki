@@ -200,6 +200,7 @@ From the interpolation and VMS points themselves, we can already distill a bit o
 
 We like to do these calculations on a grid again, as that allows us to plot the results too.
 ```
+require(lattice)
 data(tacsat)
 
 #Sort the Tacsat data
