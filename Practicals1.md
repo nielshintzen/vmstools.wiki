@@ -12,7 +12,7 @@ Before doing anything, make sure you have installed a good editor where you can 
 ```
 R.Version()$version.string
 ```
-If this says anything below R3.0.x, please upgrade. Please use R3.2.2 for this course. VMStools is still in development and R is as well. Over the past months considerable changes have taken place which may not allow backward compatibility of VMStools with older R versions.
+If this says anything below R3.0.x, please upgrade. Please use R3.4.x for this course. VMStools is still in development and R is as well. Over the past months considerable changes have taken place which may not allow backward compatibility of VMStools with older R versions.
 
 Now start a version of your favorite editor and start R. VMStools is an add-on package to R, and depends on several other packages. Hence, before we can run VMStools, we need to install these other packages too. This is how you do that:
 
