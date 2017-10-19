@@ -94,7 +94,7 @@ Therefore, based on these ideas, different functionalities have been developed i
 
 We present short examples of both methods.
 
-#### Segmented Tacsat Speed ####
+#### segmentedTacsatSpeed ####
 Note that you can only run this example with 1 year of data!
 
 ```
@@ -102,7 +102,7 @@ Note that you can only run this example with 1 year of data!
 tacsatp$idx       <- 1:nrow(tacsatp)
 
 require(segmented) #if not installed yet: install.packages("segmented",repos=getOption("repos"))
-tacsatSegment     <- segmentedTacsatSpeed(tacsatp[which(tacsatp$LE_GEAR=="TBB" & year(tacsatp$SI_DATIM)==1800),],units="year",analyse.by="VE_REF",speed="instantanious")
+tacsatSegment     <- segmentedTacsatSpeed(tacsatp[which(tacsatp$LE_GEAR=="TBB" & format(tacsatp$SI_DATIM,format="%Y")==1800),],units="year",analyse.by="VE_REF",speed="instantanious")
 
 #Merge the results of segmentTacsatSpeed with the original tacsatp dataset
 tacsatp           <- merge(tacsatp,tacsatSegment[,c("idx","SI_STATE")],by=c("idx"),all.x=T)
@@ -115,8 +115,6 @@ tacsatp <- calculateSpeed(tacsatp,level="trip",fill.na=T)
 par(mfrow=c(2,1))
 hist(subset(tacsatp,SI_STATE=="nf")$SI_SPCA,breaks=100,main="Speeds associated with no fishing",xlab="Knots")
 hist(subset(tacsatp,SI_STATE=="f" )$SI_SPCA,breaks=100,main="Speeds associated with fishing",xlab="Knots")
-
-
 ```
 
 #### activityTacsat ####
@@ -190,7 +188,7 @@ With the gear type available in tacsat, we can now compare the effort available 
 
 
 ```
-#Start fresh
+#Start afresh
 data(tacsat); data(eflalo)
 tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
 tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
@@ -205,17 +203,17 @@ eflalop <- effort(eflalo,by="byRow",unit="hours",fill.na=T)
 require(RColorBrewer)
 
 #First the tacsat effort
-plotTools(subset(tacsatp,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),level="gridcell",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,gridcell=c(0.1,0.05),color=NULL,control.tacsat=list(clm="EFFORT"))
+plotTools(subset(tacsatp,LE_GEAR == "OTM" & format(SI_DATIM, format='%Y') == 1801),level="gridcell",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,gridcell=c(0.1,0.05),color=NULL,control.tacsat=list(clm="EFFORT"))
 
 #Now the eflalo effort
 x11()
-plotTools(subset(eflalop,LE_GEAR == "OTM" & year(SI_DATIM) == 1801),level="ICESrectangle",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,color=NULL,control.eflalo=list(clm="EFFORT"))
+plotTools(subset(eflalop,LE_GEAR == "OTM" & format(SI_DATIM,format="%Y") == 1801),level="ICESrectangle",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,color=NULL,control.eflalo=list(clm="EFFORT"))
 ```
 
-Quite a difference, not! Having VMS and logbook data available allows you to dispatch catches, values or effort at a much finer scale. Whether this is as good as, and as believable as normal logbook data is up to you to decide; the tools are available however.
+Quite a difference, not! Having VMS and logbook data available allows you to dispatch or divide catches, cash values or fishing effort at finer scale. Whether this is as good as, and as believable, as normal logbook data is up to you to decide; the tools are available however.
 
 ### Distribution of catches / values ###
-Similar to the analyses above, we can make a picture of, for example, plaice landings on the spatial scale of VMS. Note here, however, that we are about to dispatch landings at a much finer spatial scale than at which the original data are stored (ie. the logbooks). We might hope that this is a sensible interpretation of the two data sources available, exploiting each to permit the finest possible spatial resolution. It is up to you, however, to decide if this is a wise analysis to perform!
+Similar to the analyses above, we can make a picture of, for example, plaice landings on the spatial scale of VMS. Note here, however, that we are about to divide the landings up at a much finer spatial scale than that at which the original data are stored (ie. in the logbooks). We might hope that this is a sensible interpretation of the two data sources available, exploiting each to permit the finest possible spatial resolution. It is up to you, however, to decide if this is a wise analysis to perform!
 Make sure that the column 'LE\_CDAT' in the eflalo dataset contains real dates. Also, make sure you have at least 2 columns starting with either LE\_KG_or LE\_EURO_.
 
 ``` 
@@ -225,14 +223,14 @@ idx <- which(tacsatp$SI_SP >=2 & tacsatp$SI_SP <= 8)
 tacsatp$SI_STATE <- 0
 tacsatp$SI_STATE[idx] <- 1
 
-#Crucial in this example below is that the elements 'kg in eflalo', 'kg in merged tacsat' and 'kg removed from eflalo' present you with identical values
+#Crucial in the example below is that the elements 'kg in eflalo', 'kg in merged tacsat' and 'kg removed from eflalo' present you with identical values
 # you might encounter some warnings or even errors, that is not a problem.
 
-tacsatEflalo      <- splitAmongPings(tacsat=subset(tacsatp,LE_GEAR == "TBB" & year(SI_DATIM)==1801),eflalo=subset(eflalo,LE_GEAR == "TBB"),
+tacsatEflalo      <- splitAmongPings(tacsat=subset(tacsatp,LE_GEAR == "TBB" & format(SI_DATIM,format="%Y")==1801),eflalo=subset(eflalo,LE_GEAR == "TBB"),
 variable="all",level="day",conserve=T)
 
 #Quickly add a 'year' column to eflalo
-eflalo$LE_CYEAR   <- year(as.POSIXct(eflalo$LE_CDAT, tz = "GMT", format = "%d/%m/%Y"))
+eflalo$LE_CYEAR   <- format(as.POSIXct(eflalo$LE_CDAT, tz = "GMT", format = "%d/%m/%Y"),format="%Y")
 
 #If 'conserve' was turned on in the function above, you would expect that tacsatEflalo would hold the same amount of KG and EURO as in the eflalo dataset
 sum(tacsatEflalo[,kgeur(colnames(tacsatEflalo))])
