@@ -43,15 +43,10 @@ And again, no problems, no duplicates (the only time you will see this most like
 ```
 data(europa) #a dataset already build into the package with the coastlines embedded
 class(europa)
+plot(europa,fill=T,col='green')
 
-#Convert the europa dataset into a polygon, takes rather long so be patient!
-pols    <- lonLat2SpatialPolygons(lst=lapply(as.list(sort(unique(europa$SID))),
-                function(x){data.frame(SI_LONG=subset(europa,SID==x)$X,
-                                       SI_LATI=subset(europa,SID==x)$Y)}))
-#Plot the polygon
-plot(pols,fill=T,col='green')
 
-idx     <- pointOnLand(tacsat,pols);
+idx     <- pointOnLand(tacsat,europa);
 table(idx)
 
 pol     <- tacsat[which(idx==1),] #points on land
