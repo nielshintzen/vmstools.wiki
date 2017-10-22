@@ -32,6 +32,7 @@ tacsatp$IDX       <- 1:nrow(tacsatp)
 tacsatFilter      <- filterTacsat(tacsatp,st=c(1,6),hd=NULL,remDup=T) # quick and dirty way to define actity
 tacsatp$SI_STATE  <- 0
 tacsatp$SI_STATE[tacsatFilter$IDX] <- 1
+tacsatp		  <- subset(tacsatp,SI_STATE == 1)
 
 tacsatEflalo      <- splitAmongPings(tacsat=tacsatp,eflalo=eflalo,
 variable="all",level="day",conserve=T)
@@ -248,11 +249,11 @@ legend("topright",fill=1:4,legend=colnames(comb))
 Finally, let's find the real aggregation value
 
 ```
-estimateAggregation(table(table(tacsat$grID)))[2] #This is your aggregation parameter
-res <- predictAggDistri(table(table(tacsat$grID)))
-barplot(t(predictAggDistri(x,trustZeros=F)),beside=T,col=1:2)
+estimateAggregation(table(table(tacsat$grID)),trustZero=F)[2] #This is your aggregation parameter
+res <- predictAggDistri(table(table(tacsat$grID)),trustZero=F)
+barplot(t(predictAggDistri(table(table(tacsat$grID)),trustZeros=F)),beside=T,col=1:2)
 legend("topright",fill=1:2,legend=c("Observed","Predicted"))
-
+```
 
 
 ## DCF indicators (if time allows) ##
