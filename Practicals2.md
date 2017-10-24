@@ -131,7 +131,7 @@ data(eflalo)
 eflalo <- eflalo[!duplicated(eflalo$LE_ID),]
 
 #If things are a bit more difficult
-ID <- paste(eflalo$VE_REF, eflalo$VE_FLT, eflalo$VE_COU, eflalo$VE_LEN, eflalo$VE_KW, eflalo$VE_TON, eflalo$FT_REF, eflalo$FT_DCOU, eflalo$FT_DHAR, eflalo$FT_DDAT, eflalo$FT_DTIME, eflalo$FT_LCOU, eflalo$FT_LHAR, eflalo$FT_LDAT, eflalo$FT_LTIME)
+ID <- paste(eflalo$VE_REF, eflalo$VE_FLT, eflalo$VE_COU, eflalo$VE_LEN, eflalo$VE_KW, eflalo$VE_TON, eflalo$FT_REF, eflalo$FT_DCOU, eflalo$FT_DHAR, eflalo$FT_DDAT, eflalo$FT_DTIME, eflalo$FT_LCOU, eflalo$FT_LHAR, eflalo$FT_LDAT, eflalo$FT_LTIME,eflalo$LE_GEAR,eflalo$LE_RECT,eflalo$LE_MSZ)
 eflalo <- eflalo[!duplicated(ID),]
 ```
 
