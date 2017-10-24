@@ -16,6 +16,7 @@ library(vmstools)
 library(maps)
 library(mapdata)
 library(RColorBrewer)
+library(sp)
 
 cl          <- 1.1  #cex.lab
 ca          <- 1    #cex.axis
@@ -57,9 +58,9 @@ data(ICESareas)
 data(europa)
 
 #-Define the area of interest and some reference area
-areaInt    <- ICESareas[grep("IV",names(ICESareas))[1:3]]
+areaInt    <- subset(ICESareas,Area_27 %in% c("4.a","4.b","4.c"))
 plot(areaInt) # Hava a look
-areaRef    <- ICESareas[grep("IVb",names(ICESareas))[1]]
+areaRef    <- subset(ICESareas,Area_27 == "4.b")
 
 #-Obtain outer region of my areas and VMS positions. This helps to create maps later on with the same dimensions.
 bbox        <- cbind(bbox(areaInt),bbox(areaRef))
@@ -67,12 +68,9 @@ spatBound   <- list(xrange = c(floor(range(bbox["x",])[1]),ceiling(range(bbox["x
 yrange = c(floor(range(bbox["y",])[1]),ceiling(range(bbox["y",])[2])))
 grd         <- createGrid(spatBound$x,spatBound$y,resx,resy,type="SpatialGridDataFrame",exactBorder=T)
 ```
-We have loaded a file called 'europa' before, below we convert it into a SpatialPolygons object which allows easy plotting
+We have loaded a file called 'europa' before, this is a SpatialPolygons object which allows easy plotting
 ```
-
-#This is a bit slow though
-eurPols     <- lonLat2SpatialPolygons(lst=lapply(as.list(sort(unique(europa$SID))),
-function(x){data.frame(SI_LONG=subset(europa,SID==x)$X,SI_LATI=subset(europa,SID==x)$Y)}))
+data(europa)
 ```
 
 All areas are defined now. However, once we start plotting the results, quite often
@@ -102,7 +100,7 @@ plot(1,1,col="white",xlim=spatBound$xrange,ylim=spatBound$yrange,xlab="",ylab=""
 asp=1/lonLatRatio(mean(spatBound$xrange),mean(spatBound$yrange)))
 plot(areaInt,add=T,col="yellow")
 plot(areaRef,add=T,col="lightblue")
-plot(eurPols,add=T,col=colland)
+plot(europa,add=T,col=colland)
 axis(1);axis(2,las=1); box()
 
 mtext(xl$label,side=1,outer=T,line=-3,at=0.5,font=xl$font,cex=xl$cex)
@@ -111,7 +109,7 @@ mtext(yl$label,side=2,outer=T,line=-1.5,at=0.5,font=yl$font,cex=yl$cex)
 dev.off()
 ```
 
-Note in the picture above that ICES area IVb was first plotted in yellow and thereafter, on top of that,
+Note in the picture above that ICES area 4.b was first plotted in yellow and thereafter, on top of that,
 in blue.
 
 Since we've now got the study area available, we can add some simple figures on fishing intensity.
@@ -156,7 +154,7 @@ range(grd@data[an(names(table(idx))),1])
 #-Here we cut the range of values up into colour binns
 cols                          <- c("white",colintens)[cut(grd@data[an(names(table(idx))),1]/valdiv,breaks=cutbreaksval$ALL)]
 plot(grdPols,col=cols,add=T,border='transparent')
-plot(eurPols,add=T,col=colland)
+plot(europa,add=T,col=colland)
 axis(1);axis(2,las=1); box()
 
 #-Add a legend
@@ -222,6 +220,13 @@ coordsEflalo    <- SpatialPoints(eflalo[,c("SI_LONG","SI_LATI")])
 inTacsat        <- over(coordsTacsat,areaInt)
 inEflalo        <- over(coordsEflalo,areaInt)
 
+#- Oeps, this doens't work. Apparenly the projection type of both sets is different. Let's fix that quick and dirty
+proj4string(coordsTacsat) <- proj4string(areaInt)
+proj4string(coordsEflalo) <- proj4string(areaInt)
+inTacsat        <- over(coordsTacsat,areaInt)
+inEflalo        <- over(coordsEflalo,areaInt)
+
+
 #Calculate here the total minutes spend by vessels in these areas
 sum(tacsat$INTV[      which(is.na(inTacsat)==F)],na.rm=T) +
 sum(eflalo$EFFORT[which(is.na(inEflalo)==F)],na.rm=T)
@@ -239,8 +244,9 @@ colnames(eflaloTrim)[3] <- "INTV"
 comb            <- rbind(tacsat[,c("SI_LONG","SI_LATI","INTV")],
 eflaloTrim)
 coordsComb      <- SpatialPoints(comb[,c("SI_LONG","SI_LATI")])
-
+proj4string(coordsComb) <- proj4string(areaInt)
 inComb          <- over(coordsComb,areaInt)
+
 
 #Calculate the total minutes spend by vessels from tacsat and eflalo combined
 sum(comb$INTV[which(is.na(inComb)==F)],na.rm=T)
@@ -251,9 +257,10 @@ sum(comb$INTV[which(is.na(inComb)==F)],na.rm=T)
 
 #Or we define an arbitrary polygon ourselves
 arbPol          <- lonLat2SpatialPolygons(SI_LONG=c(2,3,3.5,2),SI_LATI=c(53,54,56.4,53))
+proj4string(arbPol) <- proj4string(coordsComb)
 plot(1,1,col="white",xlim=spatBound$xrange,ylim=spatBound$yrange,xlab="",ylab="",las=1,cex.lab=xl$cex,font=xl$font,
 asp=1/lonLatRatio(mean(spatBound$xrange),mean(spatBound$yrange)))
-plot(eurPols,add=T,col=colland)
+plot(europa,add=T,col=colland)
 plot(arbPol,col=2,add=T)
 axis(1);axis(2,las=1); box()
 
