@@ -194,7 +194,7 @@ calculations where GPS positions inside a reference area or area of interest are
 Here we show how you could also merge logbook records with VMS records in the same type of
 analyses.
 
-Let's start with calculating the time spend in areas IV and IVb in specific by VMS and Logbook data.
+Let's start with calculating the time spent in areas IV and IVb in specific by VMS and Logbook data.
 ```
 
 data(tacsat); data(eflalo)
@@ -288,6 +288,93 @@ map <- leaflet(toGeoJSON(data=tacsat[,c(3,4,1,2,5,6,7,8)], dest=tempdir()),
                base.map=list("mqsat","tls","osm"),popup="*",
                style=styleSingle(col="red", fill=NA))
 map
+```
+
+## Another leaflet map (Marta)
+
+```
+data(tacsat);data(eflalo)
+
+tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
+tacsatp$IDX       <- 1:nrow(tacsatp)
+
+#A quick and dirty assessment of fishing activity: speeds between 1 and 6 are fishing
+tacsatFilter      <- filterTacsat(tacsatp,st=c(1,6),hd=NULL,remDup=T)
+tacsatp$SI_STATE  <- 0
+tacsatp$SI_STATE[tacsatFilter$IDX] <- 1
+
+#I needed the activity distinction because I only want to dispatch catches or values over fishing pings!
+tacsatEflalo      <- splitAmongPings(tacsat=tacsatp,eflalo=eflalo,
+variable="all",level="day",conserve=T)
+
+
+#Add a grid notation (csquaraes)
+tacsatEflalo$LE_SPAT <- CSquare(tacsatEflalo$SI_LONG,tacsatEflalo$SI_LATI,degrees=0.1)
+aggregate(tacsatEflalo$LE_KG_PLE,by=list(tacsatEflalo$LE_SPAT),FUN=sum,na.rm=T)
+
+#In a quick picture, it looks like this
+x11()
+# check this overlay problem!
+plotTools(tacsatEflalo,level="gridcell",xlim=c(-23,23),ylim=c(40,64),zlim=NULL,log=F,gridcell=c(0.1,0.1),color=NULL,control.tacsat=list(clm="LE_KG_PLE"))
+
+# In leaflet it looks like this
+
+library(leaflet)
+library(tidyverse)
+
+tacsatEflalo   %>% 
+  select(LE_SPAT, LE_KG_PLE) %>% 
+  group_by(LE_SPAT) %>% 
+  summarise(PLE=sum(LE_KG_PLE, na.rm=TRUE))   %>% 
+  filter(!is.na(PLE) & PLE>0) -> tacsatToMap
+
+   # Wyznaczenie wspolrzednych srodkow C-squares
+  tacsatToMap$MID_LATI=(CSquare2LonLat(tacsatToMap$"LE_SPAT", 0.1))$SI_LATI
+  tacsatToMap$MID_LONG=(CSquare2LonLat(tacsatToMap$"LE_SPAT", 0.1))$SI_LONG
+  
+  
+  tacsatToMap$dw_LATI=tacsatToMap$MID_LATI-0.05
+  tacsatToMap$dw_LONG=tacsatToMap$MID_LONG-0.05
+  tacsatToMap$gw_LATI=tacsatToMap$MID_LATI+0.05
+  tacsatToMap$gw_LONG=tacsatToMap$MID_LONG+0.05
+  
+   colorNumeric(palette = heat.colors(10), domain = tacsatToMap$PLE, reverse=TRUE) -> pal # 
+ colorNumeric(palette = heat.colors(10), domain = tacsatToMap$PLE, reverse=TRUE) -> pal 
+      
+addTiles = function (map, urlTemplate = "http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                     attribution = NULL, layerId = NULL, group = NULL, options = tileOptions())
+{
+  options$attribution = attribution
+  if (missing(urlTemplate) && is.null(options$attribution))
+    options$attribution = paste("Â© OpenStreetMap",
+                                "contributors, CC-BY-SA")
+  invokeMethod(map, getMapData(map), "addTiles", urlTemplate,
+               layerId, group, options)
+}
+
+  leaflet(tacsatToMap) %>% 
+  addTiles() %>%
+      fitBounds(~min(dw_LONG), ~min(dw_LATI), ~max(dw_LONG), ~max(dw_LATI)) %>% 
+      setView(lng = 2, lat = 53, zoom = 7) %>% 
+     addRectangles(lng1=~dw_LONG, lat1=~dw_LATI, lng2=~gw_LONG, lat2=~gw_LATI,fill=TRUE,color = ~pal(PLE),stroke=FALSE, fillOpacity=0.5 )
+  
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ```

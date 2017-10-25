@@ -33,9 +33,8 @@ length(idx)
 uniqueTacsat    <- paste(tacsat$VE_REF,tacsat$SI_LATI,tacsat$SI_LONG,tacsat$SI_DATIM) 
 tacsat          <- tacsat[!duplicated(uniqueTacsat),] #get rid of the duplicates
 data(europa) #a dataset already build into the package with the coastlines embedded
-pols    	<- lonLat2SpatialPolygons(lst=lapply(as.list(sort(unique(europa$SID))),
-                			function(x){data.frame( SI_LONG=subset(europa,SID==x)$X,
-                                       				SI_LATI=subset(europa,SID==x)$Y)}))
+                                       				
+                                       				pols <- europa
 idx     	<- pointOnLand(tacsat,pols);
 
 pol     	<- tacsat[which(idx==1),] #points on land
