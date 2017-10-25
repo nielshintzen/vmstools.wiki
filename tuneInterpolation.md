@@ -64,7 +64,7 @@ res=100,
 method="cHs",
 params=list(fm=0.236955,distscale=NA,signline=NA,st=c(4,8.5)),
 headingAdjustment=0)
-intsTC<- interpolation2Tacsat(ints,VMSlf)
+intsTC<- interpolation2Tacsat(ints,VMShf)
 plot(intsTC$SI_LONG,intsTC$SI_LATI,type="l",xlab="Longitude",ylab="Latitude")
 lines(VMShf$SI_LONG,VMShf$SI_LATI,col=2)
 points(VMSlf$SI_LONG,VMSlf$SI_LATI,pch=19,cex=1,col="blue")
