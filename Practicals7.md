@@ -168,7 +168,7 @@ if(year == 1800){
 table1Save              <- aggregate(table1[,c("INTV","kwHour","LE_KGS","LE_EUROS")],
                                      by=as.list(table1[,c("RT","VE_COU","Year","Quarter","Month","Area","Csquare","LE_MET")]),
                                      FUN=sum,na.rm=T)
-colnames(table1Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","C-square","Europeanlvl6","FishingHour","TotWeight","TotValue")
+colnames(table1Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","C-square","Europeanlvl6","FishingHour","kWHour","TotWeight","TotValue")
 
 
 
@@ -181,7 +181,7 @@ if(year == 1800){
 table2Save              <- aggregate(table2[,c("INTV","kwHour","LE_KGS","LE_EUROS")],
                                      by=as.list(table2[,c("RT","VE_COU","Year","Quarter","Month","Area","LE_RECT","LE_MET","LENGTHCAT")]),
                                      FUN=sum,na.rm=T)
-colnames(table2Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","ICESrect","Europeanlvl6","LengthCat","FishingHour","KWHour","TotWeight","TotValue")
+colnames(table2Save)    <- c("RecordType","VesselFlagCountry","Year","Quarter","Month","Area","ICESrect","Europeanlvl6","LengthCat","FishingHour","kWHour","TotWeight","TotValue")
 }
 ```
 
