@@ -128,13 +128,12 @@ Finally, ICES uses the CSquare notation which we add including some other spatia
 ```
 # 6. Assign some temporal and spatial references
 data(ICESareas)
-ICESselect    	      <- sort(names(ICESareas))[13:65] #select some ICES areas that are relevant
-tacsatEflalo          <- subset(tacsatEflalo,ICESarea(tacsatEflalo,ICESareas) %in% ICESselect)
+tacsatEflalo          <- subset(tacsatEflalo,ICESareas@data$Area_27[anf(ICESarea(tacsatEflalo,as(ICESareas,"SpatialPolygons")))+1] %in% c("4.a","4.b","4.c"))
 tacsatEflalo$Csquare  <- CSquare(tacsatEflalo$SI_LONG,tacsatEflalo$SI_LATI,degrees=0.05)
 tacsatEflalo$Year     <- year(tacsatEflalo$SI_DATIM)
 tacsatEflalo$Quarter  <- quarter(tacsatEflalo$SI_DATIM)
 tacsatEflalo$Month    <- month(tacsatEflalo$SI_DATIM)
-tacsatEflalo$Area     <- ICESarea(tacsatEflalo,ICESareas)
+tacsatEflalo$Area     <- ac(ICESareas@data$Area_27[anf(ICESarea(tacsatEflalo,ICESareas))+1])
 tacsatEflalo$kwHour   <- tacsatEflalo$VE_KW * tacsatEflalo$INTV/60
 
 eflaloNM$Year           <- year(eflaloNM$FT_LDATIM)
