@@ -1,4 +1,4 @@
-  * VMStools ICES course (9-13th November 2015)
+  * VMStools introductory course
     * [P1: Getting the VMS and logbook data into R](Practicals1)
     * [P2: Cleaning and processing the VMS and logbook data, and accounting for potential problems](Practicals2)
     * [P3: Linking VMS and logbook data and exploring the benefits](Practicals3)
@@ -10,6 +10,11 @@
     * [P9: Making pictures and tables](Practicals9)
     * [PS: Practical solution file](PracticalSolutions)
     * [P2i: Metier identification](Practicals2i)
+  * VMS advanced course (8-12 February 2021)
+    * [P1: ISLA: Individual Stress Level Analyses](Practicals1_2021)
+    * [P2: Aggregation of fishing](Practicals2_2021)
+    * [P3: Bycatch & high risk areas](Practicals3_2021)
+    * [P4: Uncertainty in spatial fisheries data](Practicals4_2021)
   * VMStools workflow example scripts
     * [Coupling VMS and Logbooks](examples_coupling)
     * [Define metiers](MetiersLogbook)
