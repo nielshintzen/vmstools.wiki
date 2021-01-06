@@ -10,7 +10,7 @@
     * [P9: Making pictures and tables](Practicals9)
     * [PS: Practical solution file](PracticalSolutions)
     * [P2i: Metier identification](Practicals2i)
-  * VMS advanced course (8-12 February 2021)
+  * [VMS advanced course (8-12 February 2021)](Introduction_2021)
     * [P1: ISLA: Individual Stress Level Analyses](Practicals1_2021)
     * [P2: Aggregation of fishing](Practicals2_2021)
     * [P3: Bycatch & high risk areas](Practicals3_2021)
