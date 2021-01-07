@@ -26,3 +26,10 @@ The risk to repeatedly catch small sized fish or vulnerable species has strong s
 __4. Uncertainty in spatial fisheries data__
 
 VMS and logbook data are linked a posteriori to increase the spatial resolution of fishing activities. In this part we investigate how the assumptions made to 1) define when a vessel is fishing based on speed thresholds and 2) distribute the daily catch per ICES rectangle (resolution in logbooks) on fishing VMS points, influence the resulting maps. We also relate the temporal resolution of VMS data (interval between to pings) to the spatial resolution of maps as more frequent pings allow higher resolution maps. 
+
+## Time schedule
+Monday 8 Feb
+Tuesday 9 Feb
+Wednesday 10 Feb
+Thursday 11 Feb
+Friday 12 Feb
