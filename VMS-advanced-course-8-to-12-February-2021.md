@@ -1,0 +1,3 @@
+This course is hosted by [ICES](https://www.ices.dk/events/Training/Pages/VMS_data.aspx) and intended for people with previous experience with R and vmstools (in particular, participants are expected to be familiar with practicals [1](Practicals1), [2](Practicals2), [3](Practicals3), [4](Practicals4) and [9](Practicals9)).
+
+Registration for this online course is arranged by [ICES](https://www.ices.dk/events/Training/Pages/VMS_data.aspx). Deadline to register: 25 January 2021

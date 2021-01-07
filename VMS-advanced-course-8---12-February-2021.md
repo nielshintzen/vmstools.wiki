@@ -1,1 +1,0 @@
-This course is hosted by [ICES](https://www.ices.dk/events/Training/Pages/VMS_data.aspx) and intended for people with previous experience with R and vmstools (in particular, participants are expected to be familiar with practicals [1](), [2](), [3](), [4]() and [9]().
