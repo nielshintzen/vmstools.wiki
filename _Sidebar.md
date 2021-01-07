@@ -11,7 +11,7 @@
     * [PiS: Practical solution file](PracticalSolutions)
     * [P2i: Metier identification](Practicals2i)
   * [VMS advanced (a) course (8-12 February 2021)](Introduction-VMS-advanced-course)
-    * [Pa1: ISLA: Individual Stress Level Analyses](Practical_ISLA)
+    * [Pa1: ISLA: Individual Stress Level Analyses](Individual-Stress-Level-Analyses-ISLA)
     * [Pa2: Aggregation of fishing](Practicals2_2021)
     * [Pa3: Bycatch & high risk areas](Practicals3_2021)
     * [Pa4: Uncertainty in spatial fisheries data](Practicals4_2021)
