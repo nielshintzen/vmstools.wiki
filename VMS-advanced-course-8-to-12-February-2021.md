@@ -29,7 +29,11 @@ VMS and logbook data are linked a posteriori to increase the spatial resolution 
 
 ## Time schedule
 Monday 8 Feb
+
 Tuesday 9 Feb
+
 Wednesday 10 Feb
+
 Thursday 11 Feb
+
 Friday 12 Feb
