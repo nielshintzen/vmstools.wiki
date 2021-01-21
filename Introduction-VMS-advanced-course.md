@@ -10,7 +10,7 @@ Deadline to register: **25 January 2021**
 
 ## Program
 
-In addition to the following topics covered during the course. There will be room for students problems. The first session will be used to answer questions regarding the practicals 1-4 and 9. In addition, chat sessions will be held to answer remaining questions.
+In addition to the following topics covered during the course, there will be room for students problems. The first session will be used to answer questions regarding the practicals 1-4 and 9. Additional chat sessions will be held to answer remaining questions (see time schedule below).
 
 __1. ISLA: Individual Stress Level Analyses__
 
