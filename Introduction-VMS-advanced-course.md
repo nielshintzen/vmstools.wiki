@@ -10,7 +10,7 @@ Deadline to register: **25 January 2021**
 
 ## Program
 
-In addition to the following topics covered during the course. There will be room for students problems. The first session will be used to answer questions regarding the practicals 1-4 and 9. In addition, chat sessions will be held to answer remaining questions.
+In addition to the following topics covered during the course, there will be room for students problems. The first session will be used to answer questions regarding the practicals 1-4 and 9. Additional chat sessions will be held to answer remaining questions (see time schedule below).
 
 __1. ISLA: Individual Stress Level Analyses__
 
@@ -30,4 +30,6 @@ __4. Uncertainty in spatial fisheries data__
 VMS and logbook data are linked a posteriori to increase the spatial resolution of fishing activities. In this part we investigate how the assumptions made to 1) define when a vessel is fishing based on speed thresholds and 2) distribute the daily catch per ICES rectangle (resolution in logbooks) on fishing VMS points, influence the resulting maps. We also relate the temporal resolution of VMS data (interval between to pings) to the spatial resolution of maps as more frequent pings allow higher resolution maps. 
 
 ## Time schedule
+This is a 5 day online course, in which the participants follow online sessions of 4 hours each day. During the remainder of the day, participants will work on their assignments. During self-study assignment hours, students are expected to discuss problems among themselves using functionality in Microsoft Teams. The instructors keep a close watch and intervene where necessary, both during the morning sessions in CET and evening sessions in EST. 
+
 ![Timeschedule](./figures/VMScourse2021.png)
