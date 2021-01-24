@@ -340,6 +340,7 @@ To do this in practice, we give each grid cell a unique number and draw from the
 of all available grid cell numbers, given their probability to get drawn. We can
 now simply increase the effort to generate a new realisation.
 
+```
 ttr           <- table(topright$grID)
 ttr0          <- rep(0,freqDF[1])
 names(ttr0)   <- seq(-1,-1*length(ttr0),-1)
@@ -348,6 +349,7 @@ ttrall        <- c(ttr0,ttr)
 resbl         <- sample(names(ttrall),size=sum(freqDF*an(rownames(freqDF))),    replace=T,prob=pnbinom(ttrall,size=mu/aggParam,mu=mu))
 #- plus 10% extra effort scenario
 res10         <- sample(names(ttrall),size=sum(freqDF*an(rownames(freqDF)))*1.1,replace=T,prob=pnbinom(ttrall,size=mu/aggParam,mu=mu))
+```
 
 ### Exercise 5 ###
   1. Investigate how many gridcells were originally 0 times trawled and after the
