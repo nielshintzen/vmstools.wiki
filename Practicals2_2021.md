@@ -292,6 +292,7 @@ estimateAggregation(table(table(topleft$grID)),     trustZeros=F)
 estimateAggregation(table(table(bottomleft$grID)),  trustZeros=F)
 estimateAggregation(table(table(topright$grID)),    trustZeros=F)
 estimateAggregation(table(table(bottomright$grID)), trustZeros=F)
+```
 
 ### 4. Predict swept-area-ratios under a change in effort ###
 
