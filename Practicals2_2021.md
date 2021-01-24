@@ -213,49 +213,169 @@ fishing ground is often ~1-2km in radius. To really study the aggregation of fis
 have to look at this at the appropriate spatial scale. So, we're going to zoom in!
 To be able to handle this, we make a selection of fishing pings in one specific ICES rectangle,
 to be 32F3 in this case as we have most of our records from the TBB_DMF fishing in that area.
-  1. We will interpolate the data to have a registration every 100m (still 4x as big as the gear width, but
-     we are going to cut some corners here as nobody brought a supercomputer to the course I think.
+  1. We will interpolate the data to have a registration every 25m (which is the
+     median width of the gear according to the data)
   2. Then we will aggregate again our interpolated pings onto the grid,
-  3. and create swept-area-ratio graphs for the two years worth of data and month we have.
-  4. We are then going to look at the change in aggregation in time.
+  3. and create swept-area-ratio graphs for data we have.
+  4. We are then going to look at the change in aggregation.
 If you were to do this analyses for all ICES rectangles, you would also get it in space.
 However, to save you some time, you can also catch up on this [paper](https://doi.org/10.1093/icesjms/fsy144).
 
 ```
 #- 1. First we need to interpolate our data to be able to zoom in to the right scale
-trips2keep    <- subtacsatp$FT_REF[which(ICESrectangle(subtacsatp)=="32F3")]
+library(lubridate)
+trips2keep    <- subtacsatp$FT_REF[which(ICESrectangle(subtacsatp)=="32F3" & month(subtacsatp$SI_DATIM)==9 & year(subtacsatp$SI_DATIM)==1801)]
 subtacsatp    <- subset(subtacsatp,FT_REF %in% trips2keep)
-tacsatpInt    <- interpolateTacsat(subtacsatp,interval=120,margin=12,res=1000,method="cHs",params=list(fm=0.45,distscale=20,sigline=0.2,st=c(4,8)))
-#- This next step takes some time, go get a cup of coffee / tea / visit the restroom etc
-tacsatpInt    <- interpolation2Tacsat(tacsatpInt,subtacsatp,npoints=200)
-
-#- Re-calculate surface area
-tacsatpInt$LE_WIDTH<- an(tacsatpInt$LE_WIDTH)
-tacsatpInt$LE_SURF <- tacsatpInt$SI_SP * 1.852 * tacsatpInt$INTV/60 * tacsatpInt$LE_WIDTH/1000
+tacsatpInt    <- interpolateTacsat(subtacsatp,interval=120,margin=12,res=1500,method="cHs",params=list(fm=0.45,distscale=20,sigline=0.2,st=c(4,8)))
+#- This next step takes some time, go get a cup of coffee / tea / visit the restroom etc (because this takes quite long,
+#  you can also take the file named Pa2_tacsatpInt.RData that contains the file tacsatpInt and continue from there).
+# I've done the math that with an average speed of 6knots, it takes these vessels 8 seconds to trawl
+# a full gridcell. So, in order to have an appropriate interpolation, I must get a new point every 8 sec.
+# On an average interval rate of 115min, this means I need around 850 points for each interpolation.
+tacsatpInt    <- interpolation2Tacsat(tacsatpInt,subtacsatp,npoints=850)
 
 #- We create a grid approximately the size of 100m by 100m blocks
 xrange      <- c(3,4)
 yrange      <- c(51.5,52)
-grd         <- createGrid(xrange,yrange,resx=0.0015,resy=0.0009,type="SpatialGridDataFrame",exactBorder=T)
+grd         <- createGrid(xrange,yrange,resx=0.00035,resy=0.00025,type="SpatialGridDataFrame",exactBorder=T)
 
 #- 2. Project onto grid
 spTacsat    <- SpatialPoints(data.frame(SI_LONG=tacsatpInt$SI_LONG,SI_LATI=tacsatpInt$SI_LATI))
 tacsatpInt$grID <- over(spTacsat,as(grd,"SpatialGrid"))
 ```
 
-Now we have some options on how to sum these swept-areas across. I suggest we do this
-only for the year 1801 and month August to October.
+In the example above, we calculated SAR. But in this case, since we zoomed in till the
+width of the gear, we don't need SAR anymore, and we can just count the number of VMS pings
+inside a specific gridcell.
+
+Let's have a look at the distribution of fishing within this single month and ICES rectangle.
+We turn this into a frequency distribution.
 
 ```
-library(lubridate)
-subtacsat             <- subset(tacsatpInt,month(tacsatpInt$SI_DATIM) %in% c(8,9,10) & year(tacsatpInt$SI_DATIM) == 1801)
-sumSWEPTGrid          <- aggregate(subtacsat$LE_SURF,by=list(subtacsat$grID,month(subtacsat$SI_DATIM)),FUN=sum,na.rm=T)
-colnames(sumSWEPTGrid)<- c("grID","Month","LE_SURF")
-surfaceGrid           <- surface(grd)
-sumSWEPTGrid$surface  <- surfaceGrid@data$cellArea[sumSWEPTGrid$grID]
-sumSWEPTGrid$SAR      <- sumSWEPTGrid$LE_SURF / sumSWEPTGrid$surface
+freq           <- table(tacsatpInt$grID)
+grd@data[names(freq),1] <- freq
+spplot(grd)
+```
 
+### Exericse 3 ###
+  1. We get a couple of very high counts in there. Can you identify why we have these
+  
+I suggest we get rid of these high values for illustration purposes.
+```
+q99          <- quantile(freq,probs=c(0.9999))
+grd@data[which(grd@data>q99),1] <- q99
+grd@data <- log(grd@data)
+spplot(grd)
+```
 
+There are clearly some differences in the aggregation of fishing. If we were to chop this rectangle
+into four equal pieces, the left-hand side would have much higher aggregation than the right-hand side.
+Good this is that we can quantify that aspect. In the VMStools package there are two
+functions, being 'estimateAggregation' and 'predictAggDistri'. We need them both.
+The first one estimates the overdispersion in a count distribution where higher overdispersion
+indicates higher degrees of aggregation (i.e. more clustered). If there is no overdispersion,
+the fisheries may well be randomly distributed over space. If you want to dig into the material
+a bit more, see [Practical 6](Practicals6) where we work out the theoretical foundation to this estimation.
 
+We will now apply this method to our real data but we have to round the SARs to turn these
+into count data. If we would had zoomed in to the spatial scale of a fishing gear, we could simply
+have said that any (interpolated) ping in a grid cell equals a full fishing event (i.e. a SAR of 1).
+
+```
+#- Adding the coordinates of the gridcells first
+topleft               <- subset(tacsatpInt,SI_LONG <= 3.5 & SI_LATI >  51.75)
+bottomleft            <- subset(tacsatpInt,SI_LONG <= 3.5 & SI_LATI <= 51.75)
+topright              <- subset(tacsatpInt,SI_LONG >  3.5 & SI_LATI >  51.75)
+bottomright           <- subset(tacsatpInt,SI_LONG >  3.5 & SI_LATI <= 51.75)
+
+estimateAggregation(table(table(topleft$grID)),     trustZeros=F)
+estimateAggregation(table(table(bottomleft$grID)),  trustZeros=F)
+estimateAggregation(table(table(topright$grID)),    trustZeros=F)
+estimateAggregation(table(table(bottomright$grID)), trustZeros=F)
 
 ### 4. Predict swept-area-ratios under a change in effort ###
+
+Because the data is aggregated, each grid cell has a specific chance to get trawled.
+This also means that if effort increases, the spread of effort is not random over the
+area but follows the chance of being trawled for each grid cell. The question is however,
+what if we only increase effort by 1%, surely that won't result in an increase in number
+of times trawled for each individual grid cell. This means that, although there are
+grid cells that have the same chance to get trawled, may end up having different
+realisations, i.e. different number of times they get trawled. We hence have to draw
+a number of times a cell is trawled, and this is uncertain. We can repeat this exercise
+and get some sort of bandwidth if we like.
+
+To do this exercise, we need the aggregation parameter from the example above, and the average fishing intensity.
+We call these size and mu. size equals mu divided by the aggregation parameter.
+
+```
+aggParam      <- 0.277 #topright
+freqDF        <- matrix(table(table(topright$grID)),dimnames=list(names(table(table(topright$grID))),"Observed"))
+```
+
+There are no 0-observations in this dataset. We can add these in two different ways. We either count the number
+of grid cells without an observation or we try to predict these from the >0 part of the
+frequency distribution.
+
+### Exercise 4 ###
+  1. Predict the number of 0 observations in the topright part making use of the 'predictAggDistri' function
+     (predictAggDistri(table(table(topright$grID)),trustZeros=F)) and if you would
+     calculate them from the available grid cells in the topright square
+  2. These two values are different. Why?
+  
+We take the second approach and hard-code that number in the frequency distribution that then
+allows us to estimate this size and mu.
+
+```
+freqDF        <- rbind(matrix(278387,dimnames=list(0,"Observed")),freqDF)
+mu            <- sum(freqDF * an(rownames(freqDF)))/sum(freqDF)
+size          <- mu / aggParam
+```
+
+With that information we can generate new 'realisations' even if effort goes up.
+We use the 'sample' function in R for that, and we assign it a chance that a specific
+grid cell gets trawled. This probability is based on our historic observation.
+To do this in practice, we give each grid cell a unique number and draw from the pool
+of all available grid cell numbers, given their probability to get drawn. We can
+now simply increase the effort to generate a new realisation.
+
+ttr           <- table(topright$grID)
+ttr0          <- rep(0,freqDF[1])
+names(ttr0)   <- seq(-1,-1*length(ttr0),-1)
+ttrall        <- c(ttr0,ttr)
+#- Baseline scenario
+resbl         <- sample(names(ttrall),size=sum(freqDF*an(rownames(freqDF))),    replace=T,prob=pnbinom(ttrall,size=mu/aggParam,mu=mu))
+#- plus 10% extra effort scenario
+res10         <- sample(names(ttrall),size=sum(freqDF*an(rownames(freqDF)))*1.1,replace=T,prob=pnbinom(ttrall,size=mu/aggParam,mu=mu))
+
+### Exercise 5 ###
+  1. Investigate how many gridcells were originally 0 times trawled and after the
+     effort increase 1 times trawled
+  2. Investigate how many gridcells were originally 1 times trawled and after the
+     effort increase still 1 time trawled and how many 2 times trawled
+  3. There is one key element missing in this analyses that would be very apparent
+     in real data that has a big influence on this analyses. What is it?
+     
+If we are however mainly interested in the overall impact on SAR within an ICES rectangle,
+we can be a bit quicker, more accurate and simpler! In some cases, we just want to
+know how much the impact on the seafloor changes (e.g. in terms of unique habitat
+trawled) irrespective of the exact location.
+
+We can use the Negative Binomial distribution again to do that for us. We simple
+draw the chance that a cell is 0, 1, 2 etc times trawled and multiply that with
+the number of grid cells we have.
+
+```
+#- Calculate the unique habitat trawled under the baseline condition
+sum(table(ttrall)[-1])
+
+#- Same baseline conditions, but from a simulated dataset (so, in theory)
+sum(round(dnbinom(1:10,size=size,mu=mu)*sum(freqDF))) # sum(freqDF) represents the total number of gridcells
+
+#- Same aggregation, but with 10% higher effort
+sum(round(dnbinom(1:10,size=(mu*1.1)/aggParam,mu=mu*1.1)*sum(freqDF)))
+
+#- So, that is quite the increase in area trawled. A 10% increase in effort results in an increase of
+(331436 - 311305)/311305*100
+# percent in area trawled at least once
+```
