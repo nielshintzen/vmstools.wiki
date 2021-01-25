@@ -43,7 +43,7 @@ And again, no problems, no duplicates (the only time you will see this most like
 ```
 data(europa) #a dataset already build into the package with the coastlines embedded
 class(europa)
-plot(europa,fill=T,col='green')
+plot(europa,col='green')
 
 
 idx     <- pointOnLand(tacsat,europa);
