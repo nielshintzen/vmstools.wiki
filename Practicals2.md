@@ -78,7 +78,7 @@ Very few points are associated with speeds higher than 20 knots. Let's move to t
 
 ```
 data(euharbours)
-#note linux users please use data(harbours)
+#note linux users/Rstudio users with R>4.0.0 please use data(harbours)
 idx <- pointInHarbour(tacsat$SI_LONG,tacsat$SI_LATI,harbours,saveHarbourList=F)
 pih <- tacsat[which(idx==1),]
 table(idx)
