@@ -210,7 +210,7 @@ variable="all",level="day",conserve=T)
 eflalo$LE_CYEAR   <- format(as.POSIXct(eflalo$LE_CDAT, tz = "GMT", format = "%d/%m/%Y"),format="%Y")
 
 #If 'conserve' was turned on in the function above, you would expect that tacsatEflalo would hold the same amount of KG and EURO as in the eflalo dataset
-sum(tacsatEflalo[,kgeur(colnames(tacsatEflalo))])
+sum(tacsatEflalo[,kgeur(colnames(tacsatEflalo))],na.rm=T)
 sum(subset(eflalo,LE_GEAR == "TBB" & eflalo$LE_CYEAR==1801)[,kgeur(colnames(eflalo))])
 
 #Lets make some plots again
