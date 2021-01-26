@@ -88,34 +88,11 @@ If we now look back at the figure we just made, in the OTB panel, we can observe
 
 
 Therefore, based on these ideas, different functionalities have been developed in VMStools.
-1. segmentedTacsatSpeed, segmented regression on speed profile and automatic detection of fishing versus no-fishing
-2. activityTacsat, normal density curve fitting based on speed profile but informed by user decisions
-3. fixed speed rules
+1. activityTacsat, normal density curve fitting based on speed profile but informed by user decisions
+2. fixed speed rules
 
 We present short examples of both methods.
 
-#### segmentedTacsatSpeed ####
-Note that you can only run this example with 1 year of data!
-
-```
-#I want to keep track of the number of rows, so I add a unique number to each row
-tacsatp$idx       <- 1:nrow(tacsatp)
-
-require(segmented) #if not installed yet: install.packages("segmented",repos=getOption("repos"))
-tacsatSegment     <- segmentedTacsatSpeed(tacsatp[which(tacsatp$LE_GEAR=="TBB" & format(tacsatp$SI_DATIM,format="%Y")==1800),],units="year",analyse.by="VE_REF",speed="instantanious")
-
-#Merge the results of segmentTacsatSpeed with the original tacsatp dataset
-tacsatp           <- merge(tacsatp,tacsatSegment[,c("idx","SI_STATE")],by=c("idx"),all.x=T)
-
-#Lets look at the results, left = no-fishing, right = fishing
-spds <- table(tacsatp$SI_SP,tacsatp$SI_STATE)
-barplot(spds,names.arg=rep(dimnames(spds)[[1]],2),beside=T)
-#-That looks a bit odd
-tacsatp <- calculateSpeed(tacsatp,level="trip",fill.na=T)
-par(mfrow=c(2,1))
-hist(subset(tacsatp,SI_STATE=="nf")$SI_SPCA,breaks=100,main="Speeds associated with no fishing",xlab="Knots")
-hist(subset(tacsatp,SI_STATE=="f" )$SI_SPCA,breaks=100,main="Speeds associated with fishing",xlab="Knots")
-```
 
 #### activityTacsat ####
 This functionality works on more than 1 year and can be used to define activity of all similar gears or on a vessel level. In its most sophisticated form, it requires input from the user to determine peaks of fishing and non-fishing which will eventually result in better results.
