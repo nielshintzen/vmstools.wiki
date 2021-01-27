@@ -61,5 +61,39 @@ closePings <- over(pings,closure)
 
 table(closePings,useNA="ifany")
 ```
+So we have 943 fishing pings falling in the area, or about 3% of the total number of fishing pings!
+So how much does this represent in revenue ?
+
+```
+# calculate the revenue in the area
+tacsatEflalo$closed <- as.factor(!is.na(closePings))
+
+table(tacsatEflalo$closed)
+
+aggregate(tacsatEflalo["LE_TOT_VAL"],by=list(closed=tacsatEflalo$closed),FUN=sum,na.rm=T)
+
+# plot the revenue
+library(ggplot2)
+r <- ggplot(tacsatEflalo,aes(x=SI_YEAR,weight=LE_TOT_VAL))
+r+geom_bar(aes(fill=closed)) + ylab("EURO")
+```
+### Exercise 1 ###
+  1. Calculate the proportion of revenue of the fleet in the proposed closed area 
+  2. Is the area more fished during some months?
+  3. Let's assume that you are interested in the total landings in KG, not revenue, can you tell how much is fished in the area?
+
+# Identifying who will be impacted
+Now we have a global vision of the historical use of the proposed area closure by the entire fishery. This gives us an average overview that is a useful starting point. Next we want to understand how the impact will be distributed in the fishery, will there be some disproportionate losers that will need extra attention during the negotiations?
+
+```
+# first lets look at the number of vessels impacted
+
+# then the gears impacted
+
+```
+### Exercise 2 ###
+  1. Are there vessel lengths that are more or less impacted than others? 
+  2. What is the proportion of vessels impacted?
+  3. Which species/targeted fishery are caught in the area?
 
 ## Further reading
