@@ -54,7 +54,7 @@ We can see this fishing activity in the area and its closure will directly impac
 # identify the pings that fall in the area
 # first you want to make sure that you are using the right projection for your data and your shapefile
 pings  <- SpatialPoints(tacsatEflalo[c('SI_LONG','SI_LATI')],proj4string=CRS("+proj=longlat +datum=WGS84"))
-proj4string(closure) <- CRS("+proj=longlat +ellps=WGS84 +no_defs") 
+proj4string(closure) <- CRS("+proj=longlat +datum=WGS84") 
 
 # then see which points are in our closure
 closePings <- over(pings,closure)
