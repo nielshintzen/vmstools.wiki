@@ -157,7 +157,6 @@ is stored together with its unique identifier.
 Once the trawllist is made, we use expand.grid() to make a combination of all hauls
 and lenght classes. This set is merged with our original data set.
 
-
 Now that the IBTS and BTS data sets are combined we want to make a set where we
 have counts for all hauls and all lenghts. This means first making an dentifier
 for each unique haul (based on the information we have for all the hauls).
@@ -207,6 +206,7 @@ full_cpue$Ykm <- UTM[,2]/1000
 
 The code we will use later on does not like special characters in some of the
 variable names, like the hyphen in "NS-IBTS". Therefore we rename the survey to NSIBTS.
+
 ```
 full_cpue <- transform(full_cpue, Survey=gsub("NS-","",Survey))
 ```
@@ -252,7 +252,6 @@ so we have to go with option 2.
 We have to load the tacsat and eflalo data to get gear specifications,
 apply a simple speed rule to only consider fishing activity and calculate some
 measure of effort.
-
 
 ```
 #- Load the data and select only bottom trawl gear
@@ -409,6 +408,7 @@ dataset of overlap data and put the densities from the survey into the equation.
 We have to make use of UTM coordinates as the variogram uses absolute distance.
 
 ```
+require(gstat)
 overlapData     <- cbind(overlapData,coordinates(grd)[an(rownames(overlapData)),])
 #- Project the data
 UTM             <- project(cbind(overlapData$s1,overlapData$s2), "+proj=utm +zone=31U ellps=WGS84")
@@ -450,15 +450,39 @@ plot(vF)
 
 All in all, this analyses has clear flaws. We know that the starry ray data is
 very patchy. We know that it is likely that the starry rays are distributed on particular
-habitat types (e.g. depth) and we know that the fishing data is substantially auto-correlated.
+habitat types and we know that the fishing data is substantially auto-correlated.
 As such, the analyses above is a nice exploration of the data, but not quite
 the statistical analyses we want to do if we were to write a manuscript! So, let's
 go there now. It will become a little harder on the statistics but we'll try to
 pull you through.
 
+## 5. Statistical model for survey and vms data combined
+
+In the remainder of this practical, we will setup a full spatial statistical model.
+We make use of the [R-INLA framework](https://www.r-inla.org/home). This framework
+is not simple to use, but it's superior to most other packages around. It allows
+you to fit normal linear regression, glms, mixed models and all sorts of correlation
+structures such as spatial and time correlation. And... all in combination with
+each other. To date, there is no other R package that natively incorporates all these
+options while there are some TMB packages around that can do quite a few of these.
+If the analyses below is really your cup of tea, note that ICES runs another
+[course](https://www.ices.dk/events/Training/Pages/spatial_models.aspx) on using
+INLA. As well, it may be worthwile to skim through this [paper](https://academic.oup.com/icesjms/advance-article/doi/10.1093/icesjms/fsaa207/6026099?login=true).
+
+The following steps will be taken.
+  1. We create a simple model to predict depth for all our observations from the
+  information we hold on the surveys
+  2. We combine our survey and fisheries data into one dataset. For the surveys,
+  the explanatory variable is the 'numbers per haul' while for the VMS it will be
+  the 'number of pings' inside a specified grid cell
+  3. We add the grid cells that are not covered by data as these 'missing data' are
+  equally important in model fitting
+  4. We limit our spatial extend to just the distribution of the survey data
+  5. We setup the INLA spatial model with all key aspects involved
+  6. We briefly analyse the output
 
 
-### Depth data
+### 1. Depth data
 We try to also add depth to the model and we prepare the data to be able to do
 so here. We have depth for many but not all hauls in the full cpue set.
 The maximum fishing depth for IBTS standard stations in the North Sea is 200 m.
@@ -482,9 +506,8 @@ depthmodel  <- gam(Depth ~ te(Xkm,Ykm,k=20), data=full_cpue[!duplicated(full_cpu
 summary(depthmodel)
 gam.check(depthmodel)
 plot(depthmodel)
-full_cpue[which(is.na(full_cpue$Depth)),"Depth"] <-predict(depthmodel,newdata= full_cpue[is.na(full_cpue$Depth),])
-full_cpue$Depth <- round(full_cpue$Depth/2,0)*2
 ```
+
 The resulting depth map can be seen by plotting the fitted values of the depth
 model at each observations.
 
@@ -499,6 +522,224 @@ col=rev(tim.colors(15, alpha = 1))[cut(preds,20)],
 xlab= "Easting (km)", ylab="Northing (km)")
 ```
 
-## 5. Statistical model for survey and vms data combined
+### 2. Combine survey and fisheries data ###
+
+We take the subsetted tacsat data we used above but now limit ourselves to just
+the September month and pings with interval of 114/116 minutes so we can assume
+a ping represents the same amount of effort. This saves us from using an offset.
+Because of time constraints, we will lumb a lot of data together. This is not
+exactly the best way forward, but in this way we are able to show you the entire
+workflow which can then be optimized to reflect more biological realism.
+
+```
+library(lubridate)
+subtacsat$SI_DATIM  <- subtacsat$SI_DATIM + years(201) #- Adding a couple of years to bring it in line with the survey data
+subtacsat           <- subset(subtacsat,month(subtacsat$SI_DATIM)==9 & subtacsat$INTV %in% c(114,116))
+subtacsat$pings     <- 1
+subtacsat$Year      <- year(subtacsat$SI_DATIM)
+subtacsat$ShootLong <- subtacsat$SI_LONG
+subtacsat$ShootLat  <- subtacsat$SI_LATI
+subtacsat$Gear      <- subtacsat$LE_GEAR
+
+fishery             <- aggregate(pings ~ ShootLong + ShootLat,data=subtacsat,FUN="sum")
+fishery$Set         <- "fishery"
+colnames(fishery)[3]<- "y"
+
+surveys             <- aggregate(NoPerHaul ~ ShootLong + ShootLat,data=full_cpue,FUN="sum")
+surveys$Set         <- "survey"
+colnames(surveys)[3]<- "y"
+```
+
+We can aggregate this data on the grid that we defined before. This allows us
+now to get some sort of count data for both the survey and the fishery data. Modelling
+this kind of data as count data is generally easier than working with continous data.
+Next to this,
+
+```
+combdata            <- rbind(fishery,surveys)
+spCombdata          <- SpatialPoints(data.frame(SI_LONG=combdata$ShootLong,SI_LATI=combdata$ShootLat))
+combdata$grID       <- over(spCombdata,as(grd,"SpatialGrid"))
+
+aggdata             <- aggregate(y ~ Set + grID,combdata,FUN="sum")
+aggdata$ID          <- apply(aggdata[,c("Set","grID")],1,paste,collapse="_")
+```
+
+###  3. Add the grid cells outside observations ###
+
+For many grid cells, we do not have observations, so we need to create the 0-observation
+for those. That is what we execute below and then add this data to the survey and
+fisheries data.
+
+```
+covdat              <- expand.grid(Set=c("survey","fishery"),grID=which(grd@data$inNS==1))
+covdat$ID           <- apply(covdat[,c("Set","grID")],1,paste,collapse="_")
+covdat              <- covdat[which(!covdat$ID %in% aggdata$ID),]
+covdat$y            <- 0  #all of these records are 0 by design
+
+totdat              <- rbind(aggdata,covdat[,colnames(aggdata)])
+totdat              <- cbind(totdat,coordinates(grd)[totdat$grID,])
+
+UTM                 <- project(cbind(totdat$s1, totdat$s2), "+proj=utm +zone=31U ellps=WGS84")
+totdat$Xkm          <- UTM[,1]/1000
+totdat$Ykm          <- UTM[,2]/1000
+#- Adding depth to the dataset
+totdat$Depth        <- predict(depthmodel,newdata=totdat)
+
+LocSurvey           <- subset(combdata,Set=="survey" & y > 0)
+UTM                 <- project(cbind(LocSurvey$ShootLong, LocSurvey$ShootLat), "+proj=utm +zone=31U ellps=WGS84")
+LocSurvey$Xkm       <- UTM[,1]/1000
+LocSurvey$Ykm       <- UTM[,2]/1000
+```
+
+###  4. Limit spatial extend ###
+
+For the statistical model, we need to define our study area. We could take the
+entire North Sea, but given the vast amount of data, we suggest to focus here on
+just the area associated with positive starry ray catches. We draw a line around
+the outer ranges of all of the observations using a convex hull and drop all grid
+cells that are outside this area.
+
+```
+library(INLA)
+ConvHull            <- inla.nonconvex.hull(as.matrix(LocSurvey[,c("Xkm","Ykm")]), convex=-0.04, resolution=90)
+#- Take data only inside the convex hull
+spTotdat            <- SpatialPoints(data.frame(Xkm=totdat$Xkm,Ykm=totdat$Ykm))
+inArea              <- over(spTotdat,lonLat2SpatialPolygons(SI_LONG=ConvHull$loc[,1],SI_LATI=ConvHull$loc[,2]))
+totdat              <- totdat[which(inArea>0),]
+```
+
+###  5. Setup INLA spatial model ###
+
+The code style used in INLA is not too different from the usual language used in
+other R statistical packages. How we setup the data however is a bit different
+and especially the way we deal with spatial correlation is markedly different.
+This [book](https://www.highstat.com/index.php/beginner-s-guide-to-regression-models-with-spatial-and-temporal-correlation)
+is a good introduction into INLA and how to operate it.
+For an INLA model to run, we need a couple of things.
+  1. A formula of the model we try to fit
+  2. A way to organise the input data
+  3. A mesh to account for either spatial or temporal (or both) correlation
+  4. The call to fit the INLA model itself
+  5. We briefly analyse the output
+
+Unfortunately, from a practical point of view we need to re-order this slightly
+because things will break othewise
+
+#### 3. the Mesh ####
+The mesh is a way to account for spatial or temporal correlation. In space it's
+easiest to visualize. We create a whole bunch of triangles that are glued together
+so it covers our study area. The triangles are a smart way to estimate the spatial
+correlation. What you need to remember for now is that if you create smaller triangles
+you get more precise estimates of spatial correlation, but your model runs a lot longer
+too (and uses a LOT of RAM). If the triangles are too large, you won't be able to
+estimate the spatial correlation very well. We've come up with a compromise here below.
+From experience, we suggest a number of triangles between 500-1000 for now.
+The spatial correlation for the survey data is however different from the spatial
+correlation in the fishing data. For that reason, we are going to chop the spatial
+correlation up in two sets, for which we create a mesh for set type.
+
+```
+mesh                <- inla.mesh.2d(boundary = ConvHull,  max.edge=c(50))
+plot(mesh)
+set.mesh            <- inla.mesh.1d(loc = c(1,2))
+```
+
+To speed up the calculation a bit, we reduce the data a bit through a random
+sample of all the data.
+
+```
+smpl                <- sample(1:nrow(totdat),ceiling(0.1*nrow(totdat)),replace=F)
+totdat              <- totdat[sort(smpl),]
+Loc                 <- cbind(totdat$Xkm,totdat$Ykm)
+```
+
+We need to project our location data onto the mesh and create a so-called 'projection matrix'.
+This is what 'A' becomes. Note that we take into account the differences between the
+survey and fishery data in the group argument. INLA is so fast because it uses a
+stochastic partial differential equation. We are not the course to learn the details
+about this mathematical wonder, but we can of course use it. For now, what you need
+to know is that we are going to assume a [mattern covariance function](https://en.wikipedia.org/wiki/Mat%C3%A9rn_covariance_function)
+for the spatial correlation of our data.
+
+```
+A                   <- inla.spde.make.A(mesh  = mesh,
+                        loc   = Loc,
+                        group = an(af(totdat$Set)),
+                        group.mesh = set.mesh)
+#- Create the Stochastic Partial Differential Equation)
+spde                <- inla.spde2.matern(mesh)
+w.st                <- inla.spde.make.index('w',
+                                            n.spde = spde$n.spde,
+                                            n.group = 2)
+```
+
+#### 1. The formula ####
+
+The formula is relatively simple. We have the explanatory variable named 'y', we
+have the intercept, depth and the set as co-variates and then finally we add this
+whole complex bit on the spatial correlation that starts with f(w,....).
+We indicated before that we were to estimate two separate spatial correlation matrices
+for the fishing and the survey data. This type of model is called 'exchangeable' in INLA
+and the nice thing about it is that we get a measure of spatial correlation between the two.
+And that was exactly what we were after in our previous data analyses: get an estimate
+of overlap between the distribution of the fishing fleet with the distribution of the
+starry ray population (as inferred from the survey data).
+
+```
+f1       <- formula(y ~ -1 + Intercept1 + Depth + Set + f(w, model = spde,group=w.group,control.group=list(model='exchangeable')))
+```
+
+#### 2. Organizing the data ####
+
+INLA has quite a specific style to organise data. We've written a quick function
+to help that process. However, if you want to do something markedly different from
+the analyses we are doing here, doing a bit of reading in e.g. the Zuur et al. book
+may be useful for you. Data inputs are called 'stacks'.
+
+```
+SF1      <- makeStackINLA(form=f1,data=totdat,projMats=list(A),spatFields=list(w.st),idxs=list(1:nrow(totdat)),distris=c("gamma"),tag='Fit')
+```
+
+#### 4. Running INLA ####
+
+Time to finally run the model. We fit the data following a negative binomial distribution.
+This is a distribution that can deal with quite a number of 0-observations but can
+have some high densities in there as well. It is a distribution often used to fit
+count data, but e.g. a Poisson or overdispersed Poisson are useful distributions too.
+Usually, we fit a number of different models to simple see which ones fit best before
+we proceed.
+In INLA, you can also get a goodness of fit indicator, either being the DIC (Deviance
+information criteria) or the WAIC (Watanabe-Akaike information criteria). Lower = better!
+
+```
+#- Takes about ~ 4min on a laptop
+system.time(MOD      <- inla(f1,
+                         family = "nbinomial",
+                         data = inla.stack.data(SF1),
+                         control.compute = list(dic = TRUE, waic = TRUE,openmp.strategy="large",config=TRUE),
+                         control.predictor = list(A = inla.stack.A(SF1))))
+
+
+```
+
+
+####  5. Analyse the output ####
+
+Let's look at how the model fitted to the data and what the spatial correlation
+information tells us. Since it is a bayesian model, the indicators are a bit different
+from the frequentist approach to statistics. For the co-variates, we just have to see
+if the estimated parameter values do not include 0 in the 2.5% - 97.5% range for it to be considered significant.
+
+```
+summary(MOD)
+```
+
+So we see that none of our co-variates are significant because they all span the
+negative to positive numerical range and as such, 0, is part of this interval.
+A parameter estimate of 0 means that there is simply no relationship.
+If we search for the 'groupRho' parameter it shows a value of around 0.35. This
+suggests that there is around a 35% spatial correlation between the fishery and the survey.
+This is of course quite a bit different from the results we got earlier when
+we tried to only perform data analyses.
 
 
