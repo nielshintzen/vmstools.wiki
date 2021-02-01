@@ -713,11 +713,11 @@ information criteria) or the WAIC (Watanabe-Akaike information criteria). Lower 
 
 ```
 #- Takes about ~ 4min on a laptop
-system.time(MOD      <- inla(f1,
+MOD      <- inla(f1,
                          family = "nbinomial",
                          data = inla.stack.data(SF1),
                          control.compute = list(dic = TRUE, waic = TRUE,openmp.strategy="large",config=TRUE),
-                         control.predictor = list(A = inla.stack.A(SF1))))
+                         control.predictor = list(A = inla.stack.A(SF1)))
 
 
 ```
@@ -737,9 +737,23 @@ summary(MOD)
 So we see that none of our co-variates are significant because they all span the
 negative to positive numerical range and as such, 0, is part of this interval.
 A parameter estimate of 0 means that there is simply no relationship.
-If we search for the 'groupRho' parameter it shows a value of around 0.35. This
-suggests that there is around a 35% spatial correlation between the fishery and the survey.
-This is of course quite a bit different from the results we got earlier when
-we tried to only perform data analyses.
+If we search for the 'groupRho' parameter it shows a value of around -0.35. This
+means that these two are suggested to avoid each other (not a bad thing!). However,
+this probably relates largely to the small overlap between the two datasets. Having
+these models available now, we would usually go into model selection, checking of residuals
+etc and then finally predict.
+The easiest way in INLA to do this is to either fit all data we have (including all the zero's
+in the entire North Sea), or add a full covariate dataset to the bottom of the data
+we use to fit. We set the explanatory variable 'y' to NA and let INLA fill this value in.
+We can get these values out as follows:
+
+```
+RowsData    <- inla.stack.index(SF1, tag='Fit')$data
+mu          <- MOD$summary.fitted.values[RowsData, "mean"]
+```
+
+With the mean values for the survey and fishery data we can finally calculate the
+spatial overlap in a more appropriate way following the procedure we undertook under section 3.
+
 
 
