@@ -82,18 +82,56 @@ r+geom_bar(aes(fill=closed)) + ylab("EURO")
   2. Is the area more fished during some months?
   3. Let's assume that you are interested in the total landings in KG, not revenue, can you tell how much is fished in the area?
 
-# Identifying who will be impacted
-Now we have a global vision of the historical use of the proposed area closure by the entire fishery. This gives us an average overview that is a useful starting point. Next we want to understand how the impact will be distributed in the fishery, will there be some disproportionate losers that will need extra attention during the negotiations?
+# Identifying the fishery
+Now we have a global vision of the historical use of the proposed area closure by the entire fishery. This gives us an average overview that is a useful starting point. Next we want to understand who is impacted. 
 
 ```
-# first lets look at the number of vessels impacted
+# first let's look at the number of vessels impacted
+aggregate(tacsatEflalo["VE_REF"],by=list(closed=tacsatEflalo$closed),FUN= function(x) length(unique(x)))
+ closed VE_REF
+1  FALSE    281
+2   TRUE     70
 
 # then the gears impacted
+r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_TOT_VAL,fill=closed))
+r+geom_bar() + ylab("EURO")
+# it is hard to see anything as one gear pulls the figure up
+r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_TOT_VAL,fill=closed))
+r+geom_bar(position=fill) + ylab("EURO")
+
 
 ```
+So we see that 70 vessels have fished in the proposed closure in our historical data. What do the 281 vessels mean?
+ 
 ### Exercise 2 ###
   1. Are there vessel lengths that are more or less impacted than others? 
   2. What is the proportion of vessels impacted?
-  3. Which species/targeted fishery are caught in the area?
+  3. Which species are caught in the area?
 
-## Further reading
+# Calculate a individual stress 
+We are starting to have a good understanding of the vessel types, gears and species who will be impacted. So we understand the technical characteristics of the fishery impacted by this closure. This step is about understanding the economic and social aspects of the affected fishers. How the impact will be distributed in the fishery, will there be some disproportionate losers that will need extra attention during the negotiations?
+
+```
+# Calculate stress level (by hand)
+# for each point we calculate the proportion of the vessel revenue
+tacsatEflalo <- within(tacsatEflalo,{valPerc <- LE_TOT_VAL/ave(LE_TOT_VAL,VE_REF,SI_YEAR,FUN=sum)*100})
+
+# We can then aggregate the value and only keep the part from the closed areas
+IndAnalysis <- aggregate(tacsatEflalo["valPerc"],by=list(closed=tacsatEflalo$closed,SI_YEAR=tacsatEflalo$SI_YEAR,VE_REF=tacsatEflalo$VE_REF),FUN=sum,na.rm=T)
+
+IndAnalysis <- subset(IndAnalysis,closed=="TRUE")
+
+
+plotISLA <- function(data,Var,breaks=c(-.1,0,10,20,30,40,50,75,100)){
+      labs <- c("0",paste(">",breaks[2:(length(breaks)-2)],"-",breaks[3:(length(breaks)-1)],sep=""),paste(">",breaks[length(breaks)-1],sep=""))
+      
+      data$stressVar <- cut(data[,Var],breaks=breaks,labels=labs)
+      m <- ggplot(data, aes(x=stressVar,fill=SI_YEAR),width=0.2)
+      print(m + geom_bar(colour='black',position=position_dodge(width=0.9))+theme_bw()+ xlab('% affected by closure')+ylab('number of vessels')+theme(legend.position='bottom',axis.text.x = element_text(angle = 45,vjust=.5)) )
+}
+
+plotISLA(IndAnalysis,"valPerc")
+
+
+``` 
+```
