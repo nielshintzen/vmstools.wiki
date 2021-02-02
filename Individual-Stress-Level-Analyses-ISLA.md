@@ -91,22 +91,44 @@ aggregate(tacsatEflalo["VE_REF"],by=list(closed=tacsatEflalo$closed),FUN= functi
  closed VE_REF
 1  FALSE    281
 2   TRUE     70
-
-# then the gears impacted
-r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_TOT_VAL,fill=closed))
-r+geom_bar() + ylab("EURO")
-# it is hard to see anything as one gear pulls the figure up
-r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_TOT_VAL,fill=closed))
-r+geom_bar(position=fill) + ylab("EURO")
-
-
 ```
 So we see that 70 vessels have fished in the proposed closure in our historical data. What do the 281 vessels mean?
+Then let's look at the gears impacted.
+
+```
+aggregate(tacsatEflalo["LE_GEAR"],by=list(closed=tacsatEflalo$closed),FUN= function(x) length(unique(x)))
+  closed LE_GEAR
+1  FALSE       7
+2   TRUE       4
+# 4 gears are impacted, let's look a bit closer
+# gear plot
+r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_TOT_VAL,fill=closed))
+r+geom_bar() + ylab("EURO")
+```
+It is hard to see anything as one gear pulls the figure up, so let's try to have a look at the proportional impact on each gear.
+
+```
+r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_TOT_VAL,fill=closed))
+r+geom_bar(position="fill") + ylab("proportion")
+```
+If we assume that the proportion of activity of gear in the proposed closed area can be used as a proxy for possibility to reallocate effort to other areas, the lower the proportion of activity in the proposed closure, the higher the fishing possibilities in other areas. So which gear is the most impacted ?
+
+Lastly we'll look at the species caught in the proposed closure. 
+```
+kgeurnames <- names(tacsatEflalo)[kgeur(names(tacsatEflalo))]
+sppdat <- reshape(tacsatEflalo
+r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_KG,fill=closed))
+r+geom_bar(position="fill") + ylab("proportion")
+
+```
  
+
 ### Exercise 2 ###
-  1. Are there vessel lengths that are more or less impacted than others? 
-  2. What is the proportion of vessels impacted?
-  3. Which species are caught in the area?
+  1. What is the proportion of vessels impacted?
+  2. Are there vessel lengths that are more or less impacted than others? 
+  3. What is the top 10 species caught in the area?
+  4. For which species will fishers likely have the most trouble to reallocate their effort to fish them?
+Here we'll just look in general, if you are using your own data you can also use your knowledge of the fishery to look at whether the species is a target or a bycatch species.
 
 # Calculate a individual stress 
 We are starting to have a good understanding of the vessel types, gears and species who will be impacted. So we understand the technical characteristics of the fishery impacted by this closure. This step is about understanding the economic and social aspects of the affected fishers. How the impact will be distributed in the fishery, will there be some disproportionate losers that will need extra attention during the negotiations?
