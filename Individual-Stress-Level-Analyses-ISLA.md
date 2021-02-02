@@ -1,8 +1,9 @@
-# Introduction
+# Pa1 Individual Stress Level Analyses ISLA
+## Introduction
 
 The economic importance of specific fishing grounds to fishers varies within a fleet. To capture this variation and understand how dependent fishers are to an area we use the individual stress level analysis. We calculate the proportion of income coming from a specific area at the individual level and show the distribution of the individual stress level for the fleet considered. The stress level can be given for different groups (home harbours, vessel size, main gear), helping decision maker understand the sensitivity of closing particular areas and identify the part of the fishery impacted by their decision.
 
-# Closing an area
+## Closing an area
 Let's assume that a large area of the North Sea will be closed to fishing because of alternative usage such as nature conservation (e.g. Natura 2000 areas), energy production (windmill parks or gaz/oil extraction), maritime transport, military activity, etc. 
 
 ```
@@ -47,7 +48,7 @@ X11()
 plotTools(tacsatEflalo,level="gridcell",xlim=c(-5,10),ylim=c(48,62),zlim=NULL,log=F,gridcell=c(0.1,0.1),color=NULL,control.tacsat=list(clm="LE_TOT_VAL"))
 plot(closure,border="red",add=T)
 ```
-# Quantifying historical importance to fisheries
+## Quantifying historical importance to fisheries
 We can see this fishing activity in the area and its closure will directly impact the fishers historically active on those grounds. During the negotiation process the value of the area for the fishing fleet will be a key point. So next we'll quantify this and answer the question how important is the area chosen for our fishery?
 
 ```
@@ -82,7 +83,7 @@ r+geom_bar(aes(fill=closed)) + ylab("EURO")
   2. Is the area more fished during some months?
   3. Let's assume that you are interested in the total landings in KG, not revenue, can you tell how much is fished in the area?
 
-# Identifying the fishery impacted by closure
+## Identifying the fishery impacted by closure
 Now we have a global vision of the historical use of the proposed area closure by the entire fishery. This gives us an average overview that is a useful starting point. Next we want to understand who is impacted. 
 
 ```
@@ -130,7 +131,7 @@ r+geom_bar(position="fill") + ylab("proportion")
   4. For which species will fishers likely have the most trouble to reallocate their effort to fish them?
 Here we'll just look in general, if you are using your own data you can also use your knowledge of the fishery to look at whether the species is a target or a bycatch species.
 
-# Calculate individual stress 
+## Calculate individual stress 
 We are starting to have a good understanding of the vessel types, gears and species who will be impacted. So we understand the technical characteristics of the fishery impacted by this closure. This step is about understanding the economic and social aspects of the affected fishers. How the impact will be distributed in the fishery, will there be some disproportionate losers that will need extra attention during the negotiations?
 
 ```
