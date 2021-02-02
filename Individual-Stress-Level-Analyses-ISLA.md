@@ -82,7 +82,7 @@ r+geom_bar(aes(fill=closed)) + ylab("EURO")
   2. Is the area more fished during some months?
   3. Let's assume that you are interested in the total landings in KG, not revenue, can you tell how much is fished in the area?
 
-# Identifying the fishery
+# Identifying the fishery impacted by closure
 Now we have a global vision of the historical use of the proposed area closure by the entire fishery. This gives us an average overview that is a useful starting point. Next we want to understand who is impacted. 
 
 ```
@@ -130,7 +130,7 @@ r+geom_bar(position="fill") + ylab("proportion")
   4. For which species will fishers likely have the most trouble to reallocate their effort to fish them?
 Here we'll just look in general, if you are using your own data you can also use your knowledge of the fishery to look at whether the species is a target or a bycatch species.
 
-# Calculate a individual stress 
+# Calculate individual stress 
 We are starting to have a good understanding of the vessel types, gears and species who will be impacted. So we understand the technical characteristics of the fishery impacted by this closure. This step is about understanding the economic and social aspects of the affected fishers. How the impact will be distributed in the fishery, will there be some disproportionate losers that will need extra attention during the negotiations?
 
 ```
