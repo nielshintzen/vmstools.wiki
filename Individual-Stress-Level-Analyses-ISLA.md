@@ -78,6 +78,7 @@ library(ggplot2)
 r <- ggplot(tacsatEflalo,aes(x=SI_YEAR,weight=LE_TOT_VAL))
 r+geom_bar(aes(fill=closed)) + ylab("EURO")
 ```
+
 ### Exercise 1 ###
   1. Calculate the proportion of revenue of the fleet in the proposed closed area 
   2. Is the area more fished during some months?
@@ -92,7 +93,9 @@ aggregate(tacsatEflalo["VE_REF"],by=list(closed=tacsatEflalo$closed),FUN= functi
  closed VE_REF
 1  FALSE    281
 2   TRUE     70
+
 ```
+
 So we see that 70 vessels have fished in the proposed closure in our historical data. What do the 281 vessels mean?
 Then let's look at the gears impacted.
 
@@ -105,16 +108,29 @@ aggregate(tacsatEflalo["LE_GEAR"],by=list(closed=tacsatEflalo$closed),FUN= funct
 # gear plot
 r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_TOT_VAL,fill=closed))
 r+geom_bar() + ylab("EURO")
+
 ```
+
 It is hard to see anything as one gear (OTM) pulls the figure up, so let's try to have a look at the proportional impact on each gear.
 
 ```
 r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_TOT_VAL,fill=closed))
 r+geom_bar(position="fill") + ylab("proportion")
+
 ```
 If we assume that the proportion of activity of gear in the proposed closed area can be used as a proxy for possibility to reallocate effort to other areas, the higher the proportion of activity in the proposed closure, the more difficult it will likely be to reallocate fishing to other areas. So which gear is the most impacted ?
 
-Lastly we'll look at the species caught in the proposed closure. 
+```
+gearclosed <- tapply(tacsatEflalo$LE_TOT_VAL,list(tacsatEflalo$LE_GEAR,tacsatEflalo$closed),FUN=sum,na.rm=T)
+gearclosed
+
+# calculate the percentage of revenue impacted
+gearclosed[,"TRUE"]/rowSums(gearclosed)*100
+
+```
+
+Lastly we'll look at the species caught in the proposed closure.
+
 ```
 # select all the species kg 
 kgnames <- grep("KG", names(tacsatEflalo),value=T)
@@ -125,7 +141,7 @@ kgdat <- aggregate(tacsatEflalo[kgnames],by=list(SI_YEAR=tacsatEflalo$SI_YEAR,cl
 # Reshape to access species easily
 sppdat <- reshape(kgdat,idvar=c("SI_YEAR","closed"),timevar="species",times=sapply(strsplit(kgnames,"_"),function(x) x[3]),v.names="KG",varying=kgnames,direction="long")
 
-
+# plot the species
 r <- ggplot(sppdat ,aes(x=species,weight=KG,fill=closed))
 r+geom_bar() + ylab("proportion")
 
@@ -135,7 +151,7 @@ Now we see some species are more impacted than others. You can look at it a bit 
 ### Exercise 2 ###
   1. What is the proportion of vessels impacted by the closure (i.e. who fished at least once in the two years of data)?
   2. Are there vessel lengths that are more or less impacted than others? 
-  3. What is the top 10 species caught in the area?
+  3. What is the top 10 species caught in the area in volume (kg)?
   4. For which species will fishers likely have the most trouble to reallocate their effort to fish them?
   
   
