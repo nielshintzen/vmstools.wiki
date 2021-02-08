@@ -54,6 +54,8 @@ nrow(tacsat)
 The format of the interpolation allows some 'lapply' functions to be executed directly on the object.  In other cases, however, it might be easier to convert the interpolated data back to the default tacsat format.
 
 ```
+# create dummies for some variables (due to a bug in newest version)
+tacsat$INTV <- 0;tacsat$LE_SURF <- 0;tacsat$LE_SUBSURF <- 0
 #Convert the interpolation to tacsat style data
 tacsatInt <- interpolation2Tacsat(interpolationcHs,tacsat,npoints=10)
 
@@ -218,13 +220,13 @@ sigline=0.2,st=c(2,6)),headingAdjustment=0)
 #Create the final grid where all interpolations should fit on
 xrange        <- c(2.1,2.6); yrange <- c(51.3,51.65)
 grid          <- createGrid(xrange,yrange,resx=0.001,resy=0.0005)
-
+gridSP          <- createGrid(xrange,yrange,resx=0.001,resy=0.0005,type="SpatialGrid")
 #Do some fancy stuff and calculate the Confidence Interval
 res           <- calculateCI(interpolation[[4]],
 tacsat[interpolation[[4]][1,],],
 params=list(fm=0.25,distscale=3.1,sigline=0.4,st=c(2,6)),
 grid=grid,
-plot=TRUE)
+plot=TRUE,spatialGrid=gridSP)
 
 #Scale all values between 0 and 1
 res <- (res[[1]] - min(res[[1]])) / (max(res[[1]]) - min(res[[1]]))
@@ -267,11 +269,12 @@ I've created a data frame where I can store the chance that an area is untrawled
 ```
 library(maps); library(mapdata); library(RColorBrewer)
 #Start the loop
+gridSP          <- createGrid(xrange,yrange,resx=0.01,resy=0.005,type="SpatialGrid")
 for(iNt in 1:length(interpolation)){
 print(iNt)
 resCI <- calculateCI(interpolation[[iNt]],tacsat[interpolation[[iNt]][1,],],
 params=list(fm=0.5,distscale=3.1,sigline=0.42,st=c(2,6)),grid=grid,
-plot=F)
+plot=F,spatialGrid=gridSP)
 
 idx       <- getGridIndex(coordinates(resCI),grid,all.inside=F)
 #some coordinates might be located outside of the grid, we need to check and correct for that
