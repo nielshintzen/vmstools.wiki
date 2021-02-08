@@ -434,6 +434,7 @@ xrange        <- c(2.1,2.6); yrange <- c(51.3,51.65)
 grid          <- createGrid(xrange,yrange,resx=0.001,resy=0.0005)
 gridSP          <- createGrid(xrange,yrange,resx=0.001,resy=0.0005,type="SpatialGrid")
 #Do some fancy stuff and calculate the Confidence Interval
+X11()
 res           <- calculateCI(interpolation[[4]],
 tacsat[interpolation[[4]][1,],],
 params=list(fm=0.25,distscale=3.1,sigline=0.4,st=c(2,6)),
@@ -541,19 +542,13 @@ points(tacsat$SI_LONG,tacsat$SI_LATI,col=1,pch=19,cex=0.5)
 That is pretty much all VMStools can help you with related to interpolations. Go ahead and have fun!
 
 
-  
 ## Temporal resolution of pings
 
-In vmstools we actually have access to such a high frequency dataset
+The temporal resolution of VMS data is regularly pointed as being insufficient.
+In most countries the ping frequency is every two hours. 
+It is of course possible to increase the frequency but it is costly and a trade off analysis between the advantages and the costs of increasing the resolution and frequency should be taken.
 
-frequency of pings
-make map of effort
-subset to every 2 hours
-make map of effort
-zoom in on 1 trip
+In vmstools it is possible to explore the added value of a high frequency system as we actually have access to such a high frequency dataset. 
+If time allows you can have a look at the first part of [practical 5](Practicals5).
 
-using VMShf look at the difference 
-
-### Exercise 5
-  1. from the 2hr resolution vmshf interpolate the data to the original resolution
-  2. compare the resulting effort
+You can then subset the VMShf dataset to get back to the 2hr resolution, interpolate the data to the original resolution and compare the resulting effort with the original VMShf.
