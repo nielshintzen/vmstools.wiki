@@ -8,7 +8,7 @@ VMS and logbook data are linked a posteriori to increase the spatial resolution 
   3) temporal resolution of VMS data (interval between to pings) and how it relates to the spatial resolution of maps as more frequent pings allow higher resolution maps.
 
 ## Definition of vessel activity based on Fishing speed threshold
-In VMS data we have a number of iportant information but the status of the fishing vessel (fishing or not) is missing. Because of this we have to estimate the activity based on the information available, speed (as seen in the [practical 3](Practicals3)). Once a VMS point is linked to a fishing trip in the logbook (based on vessel ID and date), we can also include information about the gear operated at the time. With gear and speed it is possible to estimate whether a vessel is fishing but how do the different estimation methods differ?
+In VMS data we have a number of important information but the status of the fishing vessel (fishing or not) is missing. Because of this we have to estimate the activity based on the information available, speed (as seen in the [practical 3](Practicals3)). Once a VMS point is linked to a fishing trip in the logbook (based on vessel ID and date), we can also include information about the gear operated at the time. With gear and speed it is possible to estimate whether a vessel is fishing but how do the different estimation methods differ?
 
 ```
 library(vmstools)
@@ -236,17 +236,25 @@ However they will probably reduce speed while arriving close to harbour, leading
 
 Using speed to define activity is particularly valid for active gears (with the uncertainties pointed above).
 In case of passive gears, we are interested in the soaking time. This can be inferred from the logbooks, more research and methods still need to be developed for those fisheries. 
+So the one thing we'll try to do is to paint a picture of how a typical trip of a gillnet fisher looks like and if that behavior tells us something
+about soaking time. For that, we look at departime times and arrival times.
 
 ```
 data(eflalo)
-GNS <- subset(eflalo,LE_GEAR == "GNS")
-GNS$FT_LDATIM <- as.POSIXct(paste(GNS$FT_LDAT,GNS$FT_LTIME),format="%d/%m/%Y %H:%M:%S")
-GNS$FT_DDATIM <- as.POSIXct(paste(GNS$FT_DDAT,GNS$FT_DTIME),format="%d/%m/%Y %H:%M:%S")
-GNS$outHarb <- GNS$FT_LDATIM - GNS$FT_DDATIM
+#- Select only gillnets
+GNS             <- subset(eflalo,LE_GEAR == "GNS")
+#- Get a posix style for departure date and time
+GNS$FT_LDATIM   <- as.POSIXct(paste(GNS$FT_LDAT,GNS$FT_LTIME),format="%d/%m/%Y %H:%M:%S")
+GNS$FT_DDATIM   <- as.POSIXct(paste(GNS$FT_DDAT,GNS$FT_DTIME),format="%d/%m/%Y %H:%M:%S")
+#- Calculate time outside of the harbour
+GNS$outHarb     <- GNS$FT_LDATIM - GNS$FT_DDATIM
 barplot(table(GNS$outHarb)) #peak between 2 - 11h
-GNSsub <- subset(GNS,outHarb >=2 & outHarb <=11)
+GNSsub          <- subset(GNS,outHarb >=2 & outHarb <=11)
 barplot(table(hour(GNSsub$FT_DDATIM))) #nice peak between 5-9 AM
 barplot(table(hour(GNSsub$FT_LDATIM))) #a bit more mixed
+#- So what does that tell us about soaking time?
+#- Should we also check what happened the day before?
+
 ```
  
 ## Catch distribution 
