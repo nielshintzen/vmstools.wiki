@@ -149,7 +149,7 @@ That's 15% difference and on the map we can see that the darker points are locat
 
 ### Exercise 2 - Visualize effect of different speeds 
   1. Check the thresholds define automatically for each meshsize category. How do they differ from the fixed one? 
-  2. In Exercise 1 you investigated how other factors may impact speed of fishing. Check how the activity defined using vessel length categories changes the effort maps and total effort of our TBB fleet 
+  2. In Exercise 1 you investigated how other factors may impact speed of fishing. Check how the activity defined using vessel length categories changes the effort maps and total effort of our TBB fleet. In other words, run activityTacsat with vessel length and look at the change in effort maps and total fishing effort 
   3. Try this analysis for another gear, e.g. OTB
 
 
