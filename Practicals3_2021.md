@@ -697,7 +697,7 @@ the analyses we are doing here, doing a bit of reading in e.g. the Zuur et al. b
 may be useful for you. Data inputs are called 'stacks'.
 
 ```
-SF1      <- makeStackINLA(form=f1,data=totdat,projMats=list(A),spatFields=list(w.st),idxs=list(1:nrow(totdat)),distris=c("gamma"),tag='Fit')
+SF1      <- vmstools:::makeStackINLA(form=f1,data=totdat,projMats=list(A),spatFields=list(w.st),idxs=list(1:nrow(totdat)),distris=c("gamma"),tag='Fit')
 ```
 
 #### 4. Running INLA ####
