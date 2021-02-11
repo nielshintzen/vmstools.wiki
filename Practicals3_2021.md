@@ -221,7 +221,7 @@ do not appear on the borders of rectangles.
 
 ```
 xrange        <- range(pretty(range(full_cpue$ShootLong),11))
-yrange        <- range(pretty(range(full_cpue$ShootLat,11)))
+yrange        <- range(pretty(range(full_cpue$ShootLat),11))
 grd           <- createGrid(xrange,yrange,resx=0.05,resy=0.05,type="SpatialGridDataFrame",exactBorder=T)
 
 spCPUE        <- SpatialPoints(data.frame(SI_LONG=full_cpue$ShootLong,SI_LATI=full_cpue$ShootLat))
