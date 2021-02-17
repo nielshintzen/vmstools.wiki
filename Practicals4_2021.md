@@ -335,6 +335,7 @@ so here even less total effort 34.013 fishing hours, and differences seem to be 
 </p>
 </details>
 
+
 ---
 
 Effort is an important indicator, especially in input based management. Other indicators that can be important for management are landings and value of landings.
