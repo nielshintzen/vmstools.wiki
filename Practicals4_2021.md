@@ -15,15 +15,23 @@ library(vmstools)
 data(tacsat)
 data(eflalo)
 
-tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
-tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat) # merge tacsat and eflalo on vessel and date to identify the fishing trip
+tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)] # add gear per trip to tacsat
+```
 
-# checking the different gears
+To make the analysis easier, let's select a single gear. 
+We can look at the gears present in our data set (for a complete list of the gear codes and their meaning please look [here](https://datacollection.jrc.ec.europa.eu/web/dcf/wordef/gear)).
+
+```
+# checking the frequency of the different gears
 table(tacsatp$LE_GEAR)
 # DRB   GNS   MIS   OTB   OTM   PTB   TBB 
 #  680     9   123 13527 12249    91 54140 
+```
 
-# Looking at TBB (beam trawlers) separately
+TBB (beamtrawl) has the most pings so our statistical analysis will be easier if we select that gear
+```
+# Looking at TBB separately
 TBB <- subset(tacsatp,LE_GEAR == "TBB" & format(SI_DATIM,format='%Y') == 1801 & !is.na(SI_SP))
 
 #Let's see what speed profiles are associated with this gear
@@ -32,15 +40,15 @@ X11()
 ggplot(TBB,aes(x=SI_SP))+xlim(c(0,20)) + geom_histogram(binwidth=0.3) + xlab("Knots")
 
 ```
-Based on the speed distribution of beam trawlers we can estimate that between 3 and 8 knots, the vessels are fishing.
 
+Based on the speed distribution of beam trawlers (see [practical 3](Practicals3) of the introductory course for more details on the methods to define fishing activity)  we can estimate that the vessels are fishing between 3 and 8 knots.
+Let's store the activity in the SI_STATE variable and check the speed distribution for different states (floating, fishing and steaming).
 
 ```
 # create the SI_STATE variable
 TBB$SI_STATE <- NA
 
-# correct the state based on your knowledge 
-# here we assume that for TBB
+# We assume that for TBB
 # speed < 3 kn --> floating
 # 3kn <= speed <= 8 kn --> fishing
 # 8kn > speed --> steaming
@@ -52,6 +60,7 @@ TBB[TBB$SI_SP>8,]$SI_STATE <- "s"
 X11()
 ggplot(TBB,aes(x=SI_SP, fill=SI_STATE))+xlim(c(0,20)) + geom_histogram(binwidth=0.3) + xlab("Knots")
 ```
+
 This feels about right, on average, the states are well defined. 
 Now lets look at our data a bit closer to check whether the gear was the right level to look at. 
 Beam trawls (TBB) are used for different types of fisheries, targeting different fish species. 
@@ -76,9 +85,87 @@ It seems that we got it right for the middle category but the one with the small
 
 ### Exercise 1 - What impacts fishing speed?
 In this first exercise you'll be investigating some systematic sources of uncertainty that you can correct by looking more closely at your data.
-  1. Does vessel size have an impact on the speed threshold? How does it work?
-  2. Is there a seasonal pattern visible in the speed threshold? What would you expect?
+
+  1. Does vessel size have an impact on the speed threshold? How does it work? (Tip: use the vessel categories 0-18m, 18-24m, >24m)
+
+<details><summary>Show answer</summary>
+<p>
+
+Let's plot the speed by vessel length category
+```
+TBB_ex <- TBB
+
+  # let's add vessel length
+TBB_ex$VE_LEN <- eflalo$VE_LEN[match(TBB_ex$FT_REF,eflalo$FT_REF)]
+
+# to make categories, we can look at the distribution of the mesh sizes
+ggplot(TBB_ex,aes(x=VE_LEN))+ geom_histogram()
+
+# here we have 
+TBB_ex$LEN_cat <- cut(TBB_ex$VE_LEN, breaks=c(0,18,24,50))
+
+# now let's look again if the speed thresholds we've used correspond to to different fisheries
+ggplot(TBB_ex,aes(x=SI_SP, fill=SI_STATE))+xlim(c(0,20)) + geom_histogram(binwidth=0.3) + xlab("Knots")+facet_wrap(~LEN_cat,scales="free_y",ncol=1)
+
+```
+
+On the figure we can see that the middle length category seems to be fishing slower than the large or small vessels. 
+This may be due to the mesh size they use. We can quickly check it. 
+
+```
+table(TBB_ex$LEN_cat,TBB_ex$MSZ_cat)
+```
+and indeed, most of the small meshsize happens in the middle length vessel group while the others use almost exclusively the 50-100mm meshsize.
+
+</p>
+</details>  
+
+  2. Is there a seasonal pattern visible in the speed threshold? What would you expect? (optional)
   
+<details><summary>Show answer</summary>
+<p>
+
+```
+# let's add month
+TBB_ex$SI_MONTH <- format(TBB_ex$SI_DATIM,format='%m')
+
+
+# now let's look again if the speed thresholds we've used correspond to to different fisheries
+ggplot(TBB_ex,aes(x=SI_SP, fill=SI_STATE))+xlim(c(0,20)) + geom_histogram() + xlab("Knots")+facet_wrap(~SI_MONTH,scales="free_y")
+
+``` 
+some months (January, May, July) seem to fish at slower speed than the average. 
+Again this may be due to the type of meshsize used in those months.
+
+```
+table(TBB_ex$SI_MONTH,TBB_ex$MSZ_cat)
+```
+Not really. But we see here that those months have few observations so it may come from the selection of records in the example data.
+
+```
+table(TBB_ex$SI_MONTH)
+```
+
+It is also possible to look at it by quarter
+
+```
+# let's quarter
+require(lubridate)
+TBB_ex$quarter <- quarter(TBB_ex$SI_DATIM)
+
+
+# now let's look again if the speed thresholds we've used correspond to to different fisheries
+ggplot(TBB_ex,aes(x=SI_SP, fill=SI_STATE))+xlim(c(0,20)) + geom_histogram() + xlab("Knots")+facet_wrap(~quarter,scales="free_y")
+
+``` 
+At that level, we cannot see any meaningfull pattern.
+
+
+</p>
+</details>  
+
+
+---
 Other factors known to impact the speed thresholds are fuel price, direction (empty going to fishing grounds or full coming back), weather conditions, etc. 
 If those factors are important, one could develop a function taking them into account.
 
@@ -86,109 +173,248 @@ So for the next step we'll look at how much of a difference does it make if we i
 
 For this next step we'll define the activity using the activityTacsat() function (already seen in [practical 3](Practicals3)).
 
-```
-#Analyse a selection of the data, a window will pop-up!
-require(tcltk) #- install.packages("tcltk",repos=getOption("repos"))
+The first step is to define how many peaks or activities can be identified on a mirrored distribution (again refer to practical 3 for deatils on this). 
+This can be done using the `activityTacsatAnalyse()` function or simply by hand as a data.frame (for the use of activityTacsatAnalyse, check `?activityTacsatAnalyse` or practical 3).
 
-# let's include our mesh size
+```
+ 
+ # let's include our mesh size categories in LE_GEAR (activityTacsat only runs on LE_GEAR or VE_REF)
 TBB$LE_GEARorig <- TBB$LE_GEAR
 TBB$LE_GEAR     <- paste(TBB$LE_GEAR,TBB$MSZ_cat,sep="-")
-X11()
-storeScheme   <- activityTacsatAnalyse(TBB,units="year",analyse.by="LE_GEAR")
+
+# the information on the number of peaks is stored in a data.frame called storeScheme which can also be made by hand
+
+storeScheme               <- expand.grid(years = unique(format(TBB$SI_DATIM,"%Y")), months = 0,weeks = 0,
+                                           analyse.by = unique(TBB[,"LE_GEAR"]))
+                                           
+storeScheme$peaks         <- 5      # we have three activities corresponding to 5 peaks when mirrored at 0 for all meshsizes
+#storeScheme$means         <- c(-10,-5,0,5,10)    # to help the activityTacsat function, you can give it a prior 
+                                      # of the mean of each peak as c(-steamSpeed, -fishSpeed,0, fishSpeed,steamSpeed) 
+                                      # with steamSpeed being the average of the steaming speed peak, and fishSpeed, the average of the fishing speed peak
+                                      # Note only add the "means" column if you put information in it
+storeScheme$fixPeaks      <- FALSE  # we are not providing peaks here, so not fixing them either
+storeScheme$sigma0        <- 0.911  # 0.911 corresponds to a width of 1.5knots on each side of the mean for the zero speed (floating activity) under a 90 percent CI
+
 
 require(mixtools) #- install.packages("mixtools",repos=getOption("repos"))
 
-#After analysing the peaks, its time to let the magic fit normal density distributions to the data
+#After identifying the number of peaks, its time to let the magic fit normal density distributions to the data
 res           <- activityTacsat(TBB,units="year",analyse.by="LE_GEAR",storeScheme)
 
-TBB$SI_STATE2 <- res
+TBB$SI_STATE2 <- res                  # store the activity defined with activityTacsat in a new SI_STATE2 variable
+
+# plot the activity profiles per mesh size category
 ggplot(TBB,aes(x=SI_SP, fill=SI_STATE2))+xlim(c(0,20)) + geom_histogram(binwidth=0.3) + xlab("Knots")+facet_wrap(~MSZ_cat,scales="free_y",ncol=1)
 
 ```
-The fishing peak is much better aligned for the three mesh size categories. 
+The fishing peaks are much better aligned for the three mesh size categories. 
 
-Now we have two different activity estimates, let's look at whether there are differences and plot them on maps.
+Now we have two different activity estimates, let's look at whether there are differences.
 
 ```
 # Let's plot the two sets of data
 require(RColorBrewer)
 
-#Sort the data and calculate the effort
+#Sort the data to calculate the interval between subsequent pings and calculate the fishing effort
 TBB <- sortTacsat(TBB) #Make sure it is ordered correctly
-
 TBB <- effort(TBB, by = "byRow", unit = "hours",fill.na=T)
 
 # calculate fishing effort based on the 2 activity definitions
-TBB <- within(TBB,{Fishing1 <- as.numeric(SI_STATE=="f")  # put 1 if the state is fishing
-                   Fishing2 <- as.numeric(SI_STATE2=="f")
-                   fishEff1 <- Fishing1 * EFFORT 
-                   fishEff2 <- Fishing2 * EFFORT 
+TBB <- within(TBB,{Fishing1 <- as.numeric(SI_STATE=="f")  # put 1s if the state of fixed speed is fishing
+                   Fishing2 <- as.numeric(SI_STATE2=="f") # put 1s id the state of mesh size group is fishing
+                   fishEff1 <- Fishing1 * EFFORT          # store effort when fishing (0 when state 1 is not fishing) 
+                   fishEff2 <- Fishing2 * EFFORT          # store effort when fishing (0 when state 2 is not fishing) 
                    })
 
+colSums(TBB[c("fishEff1","fishEff2")],na.rm=T)
+```
+
+With the fixed speed we estimate 42.260hr of fishing while with tacsatActivity including meshsizes, "only" 36.232hr.
+That's 15% difference! 
+
+Let's map the both effort estimates
+```
 plotTools(TBB,level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),color=NULL,control.tacsat=list(clm="fishEff1"))
 title("fishing effort - fixed speed")
 X11()
 plotTools(TBB,level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),color=NULL,control.tacsat=list(clm="fishEff2"))
 title("fishing effort - tacsatActivity gear + meshsize")
 ```
-We see some differences on the maps, luckily those are limited! we can try to identify hotspots of differences by looking at the differences between the two indicators.
+We see some differences on the maps, but limited! 
+
+However remember that the color sceme in plotTools is automatically calculated for each map. If we had used the same colour scale we probably would have seen more difference with light colours in the map of effort calculated including meshsize.
+
+We can try to identify hotspots of differences by looking at the differences between the two effort distribution.
 
 ```
-colSums(TBB[c("fishEff1","fishEff2")],na.rm=T)
-
-# calculate difference
+# calculate difference in effort per ping
 TBB <- within(TBB,{Fishdiff <- fishEff1 - fishEff2
                    })
+summary(TBB$Fishdiff)
+
+# visualise it at the gridcell level
 plotTools(TBB,level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="Fishdiff"))
 title("fishing effort fixed minus tacsatActivity")
 
 ```
+On this map we can see that the darker points are located along the western coast, indicating that we have the highest differences between our two effort estimates there.
 
-With the fixed speed we estimate 42.260hr of fishing while with tacsatActivity including meshsizes, "only" 36.232hr.
-That's 15% difference and on the map we can see that the darker points are located along the western coast, indicating that we have most differences between our two indicators there. 
+Ideally you would plot this map using a double colour scale from negative (e.g. shades of blue) to no difference (white) to positive differences (e.g. shades of red).
 
 ### Exercise 2 - Visualize effect of different speeds 
-  1. Check the thresholds define automatically for each meshsize category. How do they differ from the fixed one? 
-  2. In Exercise 1 you investigated how other factors may impact speed of fishing. Check how the activity defined using vessel length categories changes the effort maps and total effort of our TBB fleet. In other words, run activityTacsat with vessel length and look at the change in effort maps and total fishing effort 
-  3. Try this analysis for another gear, e.g. OTB
+  1. Check the thresholds defined automatically for each meshsize category. How do they differ from the fixed one?
 
+<details><summary>Show answer</summary>
+<p>
+
+you can look at the threshold visually on the figure
+```
+ggplot(TBB,aes(x=SI_SP, fill=SI_STATE2))+xlim(c(0,20)) + geom_histogram(binwidth=0.3) + xlab("Knots")+facet_wrap(~MSZ_cat,scales="free_y",ncol=1)
+```
+
+or try to compute them 
+```
+#min
+aggregate(TBB["SI_SP"],by=list(TBB$SI_STATE2,TBB$LE_GEAR),FUN=min)
+  #max
+aggregate(TBB["SI_SP"],by=list(TBB$SI_STATE2,TBB$LE_GEAR),FUN=max)
+
+```
+So the minimum fishing speed is lower for the small meshsize (2 knots) and higher for the other (4.8 and 6.6 knots).
+And the maximum fishing speed is also lower for the small meshsize (4.6 knots) while the maximum speed was about right (7.8 and 7.6 knots).
+
+</p>
+</details>
+
+  2. In Exercise 1 you investigated how other factors may impact speed of fishing. Check how the activity defined using vessel length categories changes the effort maps and total effort of our TBB fleet. In other words, run activityTacsat with vessel length and look at the change in effort maps and total fishing effort 
+  
+<details><summary>Show answer</summary>
+<p>
+
+```
+TBB_ex2 <- TBB
+  # let's add vessel length
+TBB_ex2$VE_LEN <- eflalo$VE_LEN[match(TBB_ex2$FT_REF,eflalo$FT_REF)]
+
+TBB_ex2$LEN_cat <- cut(TBB_ex2$VE_LEN, breaks=c(0,18,24,50))
+ # make a new gear type
+TBB_ex2$LE_GEAR <- paste(TBB_ex2$LE_GEARorig,TBB_ex2$LEN_cat,sep="-")
+ 
+ # make a new storeScheme
+storeScheme               <- expand.grid(years = unique(format(TBB_ex2$SI_DATIM,"%Y")), months = 0,weeks = 0,
+                                           analyse.by = unique(TBB_ex2[,"LE_GEAR"]))
+storeScheme$peaks         <- 5      
+storeScheme$fixPeaks      <- FALSE  
+storeScheme$sigma0        <- 0.911  
+
+res           <- activityTacsat(TBB_ex2,units="year",analyse.by="LE_GEAR",storeScheme)
+
+
+TBB_ex2$SI_STATE3 <- res                  # store the activity defined with activityTacsat and vessel length in a new SI_STATE3 variable
+
+
+# calculate fishing effort for the new activity definition
+TBB_ex2 <- within(TBB_ex2,{Fishing3 <- as.numeric(SI_STATE3=="f")
+                           fishEff3 <- Fishing3 * EFFORT 
+                   })
+
+# calculate difference in effort per ping
+TBB_ex2 <- within(TBB_ex2,{Fishdiff13 <- fishEff1 - fishEff3
+                   })
+summary(TBB_ex2$Fishdiff13)
+
+# visualise it at the gridcell level
+plotTools(TBB_ex2,level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="Fishdiff13"))
+title("fishing effort fixed minus tacsatActivity vessel")
+
+colSums(TBB_ex2[c("fishEff1","fishEff2","fishEff3")],na.rm=T)
+
+```
+so here even less total effort 34.013 fishing hours, and differences seem to be in a few hotspots above the Frisian islands.
+
+</p>
+</details>
+
+---
 
 Effort is an important indicator, especially in input based management. Other indicators that can be important for management are landings and value of landings.
+
+Let's allocate the landings and value of landings on fishing pings. 
+First for the fixed speed threshold. 
 
 ```
 # calculate  total landings and value and fishing effort
 
-  TBB <- within(TBB, {LE_GEAR <- LE_GEARorig
-                    SI_STATE <- ifelse(SI_STATE=="f",1,0)
+  TBB <- within(TBB, {LE_GEAR <- LE_GEARorig                # set the gear back to original gears to match with eflalo 
+                    SI_STATE <- ifelse(SI_STATE=="f",1,0)   # state needs to be set as 0 or 1s here using the SI_STATE using the fixed speed thresholds
                     })
   # first allocate the landings based on the activity based on fixed speed thresholds
   TBBfxsp_catch      <- splitAmongPings(tacsat=TBB,
                             eflalo=subset(eflalo,LE_GEAR == "TBB" & substring(LE_CDAT,7) == "1801"),
                             variable="all",level="day",conserve=T)
+```
+Do not worry if you get the following error message, 
+`Error in FUN(X[[i]], ...) :   only defined on a data frame with all numeric variables`
+as long as the function runs for the other levels of aggregation it works.
 
-  # then do the same with the activity based on mesh size caluclated with tacsatActivity  
-  TBB2 <- within(TBB,{SI_STATE <- ifelse(SI_STATE2=="f",1,0)})
+Then do the same with the activity per mesh size category calculated with tacsatActivity  
+
+```
+  TBB2 <- within(TBB,{SI_STATE <- ifelse(SI_STATE2=="f",1,0)}) # state needs to be set as 0 or 1s here using the SI_STATE using the tacsataActivity speed thresholds
 
   TBBmsz_catch      <- splitAmongPings(tacsat=TBB2,
                                   eflalo=subset(eflalo,LE_GEAR == "TBB" & substring(LE_CDAT,7) == "1801"),
                                   variable="all",level="day",conserve=T)
 
+```
+
+We then put the two data sets together identifying the different records with the variable "method". 
+
+```
+
   TBBcatch <- rbind(cbind(TBBfxsp_catch,method="fixedSpeed_gear"),
                     cbind(TBBmsz_catch, method="activityTacsat_msz"))
+
+```
+
+We aggregate the landings and value of all the species to look at totals only
+
+```
 
   # Calculate total landings
   TBBcatch$LE_KG_TOT  <- rowSums(TBBcatch[c(grep("KG",colnames(TBBcatch)))],na.rm=T)
   TBBcatch$LE_EURO_TOT  <- rowSums(TBBcatch[c(grep("EURO",colnames(TBBcatch)))],na.rm=T)
 
+```
+
+We also recalculate fishing effort
+
+```
   # Calculate fishing effort
   TBBcatch <- within(TBBcatch,FishEff <- EFFORT * SI_STATE)
-
-aggregate(TBBcatch[c("LE_KG_TOT","LE_EURO_TOT","FishEff")],by=list(TBBcatch$method),FUN=sum,na.rm=T)
 ```
+
+and look at our 3 indicators at the same time
+
+```
+aggregate(TBBcatch[c("LE_KG_TOT","LE_EURO_TOT","FishEff")],by=list(TBBcatch$method),FUN=sum,na.rm=T)
+#             Group.1 LE_KG_TOT LE_EURO_TOT  FishEff
+#1 activityTacsat_msz   4048973    16734123 36232.52
+#2    fixedSpeed_gear   4048973    16734123 42260.10
+
+```
+
 We see again the difference in total fishing effort.
-The total landings in kg and euro are the same (which makes sense as they are allocated proportionally).
+The total landings in kg and euro are the same. This makes sense as they are allocated proportionally to the fishing effort of each method.
+Given that there is less fishing effort identified in `method=="activityTacsat_msz` the landings and value allocated per ping is therefore expected to be higher.
+
+```
+aggregate(TBBcatch[c("LE_KG_TOT","LE_EURO_TOT")],by=list(SI_STATE=TBBcatch$SI_STATE,method=TBBcatch$method),FUN=mean)
+
+```
+
 Let's check whether there are difference when we select a specific area.
-Let's select an area along the coast and estimate the differences in indicators there.
+We select an area along the coast and estimate the differences in indicators there.
 
 ```
 # draw area
@@ -202,20 +428,27 @@ plot(coastal,border="black",add=T)
 pings  <- SpatialPoints(TBBcatch[c('SI_LONG','SI_LATI')],proj4string=CRS("+proj=longlat +datum=WGS84"))
 proj4string(coastal) <- CRS("+proj=longlat +datum=WGS84") 
 
-# then see which points are in our closure
+# then see which pings are in our coastal area
 coastPings <- over(pings,coastal)
 
 TBBcatch$coastal <- as.factor(!is.na(coastPings))
 aggregate(TBBcatch[c("LE_KG_TOT","LE_EURO_TOT","FishEff")],by=list(method=TBBcatch$method,coastal=TBBcatch$coastal),FUN=sum,na.rm=T)
  
 ```
-So we see about 30% less effort when taking the meshsize into account, 1% less value and 1% more landings. How can this be explained?
+So we see about 30% less effort when taking the meshsize into account, 1% less value and 1% more landings. 
+This can be explained by the fact that each ping with fishing effort is "worth" more in terms of landings with the activityTacsat_msz than fixedSpeed_gear.
 
+```
+aggregate(TBBcatch[c("LE_KG_TOT","LE_EURO_TOT")],by=list(SI_STATE=TBBcatch$SI_STATE,method=TBBcatch$method,coastal=TBBcatch$coastal),FUN=mean)
+
+```
+---
 
 An area where there are special restrictions is the 12 mile zone. 
 Larger vessels (>225kw) are not allowed to fish within 12 nm of the coast.
 
-Save the [twelve miles zone polygon](files/twelveMile.RData "Twelvemile RData") on your computer.
+Save the [twelve miles zone polygon](files/twelveMile.RData "Twelvemile RData") on your computer and plot it
+
 ```
 load("./output/twelveMile.RData")
 X11()
@@ -224,13 +457,132 @@ title("fishing effort fixed minus tacsatActivity")
 plot(twelveMile, add=T)
 
 ```
+
 Given the proximity with the coast and the density of potential observers, it is unlikely that fishers would illegally fish in those areas. 
 However they will probably reduce speed while arriving close to harbour, leading to "steaming" pings being classified as "fishing" pings. 
 
 ### Exercise 3 - implications for management
-1. Map the fishing effort in the twelve nm zone for the vessels not supposed to fish there (>225kW, use the variable "VE_KW" from eflalo), with the 2 activity estimations.
-2. Quantify the value of landings and landings in the twelve nm zone for those vessels.
-2. How can you manually correct this error of classification?
+
+  1. Map the fishing effort in the twelve nm zone for the vessels not supposed to fish there (>225kW, use the variable "VE_KW" from eflalo), with the 2 activity estimations.
+
+<details><summary>Show answer</summary>
+<p>
+
+```
+TBB_ex3 <- TBBcatch
+  # let's add engine power
+TBB_ex3$VE_KW <- eflalo$VE_KW[match(TBB_ex3$FT_REF,eflalo$FT_REF)]
+
+# select only those large vessels
+TBB_ex3 <- subset(TBB_ex3,VE_KW>225)
+
+```
+add 12 mile zone information to data
+
+```
+# here you can use pointOnLand with "land" = your twelve mile zone area
+idx <- pointOnLand(TBB_ex3,twelveMile,proj4string=CRS("+proj=longlat +ellps=WGS84"))
+
+# the points in the 12 nm zone gets a 1 while points outside the area gets a 0
+TBB_ex3$twMile <- idx
+
+```
+and plot the effort for each method 
+
+```
+for (mt in unique(TBB_ex3$method)){
+  X11()
+  plotTools(subset(TBB_ex3,method==mt),level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="FishEff"))
+  title(paste("fishing effort 12 nm zone",mt))
+  plot(twelveMile,border="black",add=T)
+}
+
+```
+so both methods performed quite poorly here and a lot of effort is allocated to this area. 
+How much exactly?
+
+```
+tapply(TBB_ex3$FishEff,list(TBB_ex3$method,TBB_ex3$twMile),FUN=sum,na.rm=T)
+
+```
+Between 600 and 700 fishing hours in the twelve mile zone.
+
+</p>
+</details>
+
+
+  2. Quantify the value of landings and landings in the twelve nm zone for those vessels.
+
+<details><summary>Show answer</summary>
+<p>
+
+Here it is easy, you just use the data made earlier
+
+```
+tapply(TBB_ex3$LE_KG_TOT,list(TBB_ex3$method,TBB_ex3$twMile),FUN=sum,na.rm=T)
+tapply(TBB_ex3$LE_EURO_TOT,list(TBB_ex3$method,TBB_ex3$twMile),FUN=sum,na.rm=T)
+
+```
+
+So depending on the activity method, between 85 and 88 tonnes of fish worth 320 to 325 thousand euro.
+
+</p>
+</details>
+
+  3. How can you manually correct this error of classification?
+
+<details><summary>Show answer</summary>
+<p>
+
+Before allocating the landings to ping you could force the status of the pings within the 12 mile zone and for vessels >225kW to be "non-fishing"
+First add a `twMile`  variable on the TBB tacsat (before adding landings).
+```
+
+TBB$twMile <- pointOnLand(TBB,twelveMile,proj4string=CRS("+proj=longlat +ellps=WGS84"))
+
+```
+
+Then get the engine power
+
+```
+TBB$VE_KW <- eflalo$VE_KW[match(TBB$FT_REF,eflalo$FT_REF)]
+```
+
+and set the `SI_STATE` to 0 (non fishing) for the pings within the 12 mile zone and for vessels >225kW allows you to correct the effort. You can then apply splitAmongPings to get the correct landings and values (not shown here).
+
+```
+TBB <- within(TBB, {SI_STATE <- replace(SI_STATE, VE_KW>225 & twMile==1,0)
+                    Fishing1 <- replace(Fishing1, VE_KW>225 & twMile==1,0)
+                    fishEff1 <- Fishing1 * EFFORT          # recalculate fishing effort
+})
+  
+plotTools(subset(TBB,VE_KW>225),level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="fishEff1"))
+title(paste("fishing effort Vessels >225kW 12 nm zone fixed speed"))
+plot(twelveMile,border="black",add=T)
+
+```
+Hmmm it looks like we still have some effort in the 12 mile zone. Let's check if we actually do.
+
+```
+# look at the points for those vessels outside the 12 mile zone (to see if our overlay failed)
+TBBsub <- subset(TBB,VE_KW>225&twMile==0)
+points(TBBsub$SI_LONG,TBBsub$SI_LATI,pch=".",cex=1)# add actual VMS points
+tapply(TBBsub$fishEff1,TBBsub$twMile,FUN=sum,na.rm=T)
+
+```
+So this looks good. No point in the twelve mile zone
+The colour just comes from the way the legend of plotTools works. The lowest values (0s) get the fairer colour. By selecting only the positive values you can prevent printing those 0s. You can also make better plots for which you use white for 0s using [practical 9](Practicals9).
+
+```
+plotTools(subset(TBB,VE_KW>225 &fishEff1>0),level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="fishEff1"))
+title(paste("fishing effort Vessels >225kW 12 nm zone fixed speed"))
+plot(twelveMile,border="black",add=T)
+
+```
+Much better!
+
+</p>
+</details>
 
 ## The case of passive gear fisheries
 
@@ -248,10 +600,14 @@ GNS$FT_LDATIM   <- as.POSIXct(paste(GNS$FT_LDAT,GNS$FT_LTIME),format="%d/%m/%Y %
 GNS$FT_DDATIM   <- as.POSIXct(paste(GNS$FT_DDAT,GNS$FT_DTIME),format="%d/%m/%Y %H:%M:%S")
 #- Calculate time outside of the harbour
 GNS$outHarb     <- GNS$FT_LDATIM - GNS$FT_DDATIM
+
 barplot(table(GNS$outHarb)) #peak between 2 - 11h
+
 GNSsub          <- subset(GNS,outHarb >=2 & outHarb <=11)
 barplot(table(hour(GNSsub$FT_DDATIM))) #nice peak between 5-9 AM
+
 barplot(table(hour(GNSsub$FT_LDATIM))) #a bit more mixed
+
 #- So what does that tell us about soaking time?
 #- Should we also check what happened the day before?
 
@@ -265,23 +621,38 @@ Here we will play with the splitAmongPings function and the resolution of eflalo
 Up to now we've allocated landings and value based on the highest resolution available (day).
 Let's check how changing this parameter affects the result of our indicators.
 
+First let's prepare the data for `splitAmongPings()`, we'll chose another gear for a change. 
+
 ```
-# always good to have a look at the documentation
-?splitAmongPings
 
-# let's prepare the data for splitAmongPings ==> chose another gear for a change
+# subset otter trawls, OTB
 OTB <- subset(tacsatp,LE_GEAR == "OTB" & format(SI_DATIM,format='%Y') == 1801 & !is.na(SI_SP))
+```
 
+To apply splitAmongPings we need to have the SI_STATE define so that the function knows the fishing pings
+
+```
 # define activity based on activityTacsat
-storeScheme   <- activityTacsatAnalyse(OTB,units="year",analyse.by="LE_GEAR")
+storeScheme               <- expand.grid(years = unique(format(OTB$SI_DATIM,"%Y")), months = 0,weeks = 0,
+                                           analyse.by = unique(OTB[,"LE_GEAR"]))
+storeScheme$peaks         <- 5      
+storeScheme$fixPeaks      <- FALSE  
+storeScheme$sigma0        <- 0.911  
 
 res           <- activityTacsat(OTB,units="year",analyse.by="LE_GEAR",storeScheme)
 
-OTB$SI_STATE <- res
-  
+OTB$SI_STATE <- ifelse(res=="f",1,0)
+```
 
-head(OTB)
+Let's look a bit deeper at the function 
 
+```
+# always good to have a look at the documentation
+?splitAmongPings
+```
+Then apply the splitAmongPings function using `level="day"`
+
+```
 # distribute catch per day
  OTB_day      <- splitAmongPings(tacsat=OTB,
                                   eflalo=subset(eflalo,LE_GEAR == "OTB" & substring(LE_CDAT,7) == "1801"),
@@ -291,6 +662,12 @@ OTB_day$LE_KG_TOT  <- rowSums(OTB_day[c(grep("KG",colnames(OTB_day)))],na.rm=T)
 OTB_day$LE_EURO_TOT  <- rowSums(OTB_day[c(grep("EURO",colnames(OTB_day)))],na.rm=T)
 OTB_day <- OTB_day[c(names(OTB),"LE_KG_TOT","LE_EURO_TOT")]
 
+```
+Again do not worry about the error messages `Error in FUN(X[[i]], ...) : only defined on a data frame with all numeric variables`. 
+
+And look at our landings distribution (in kg and euro)
+
+```
 X11()
 plotTools(OTB_day,level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_KG_TOT"))
 title("OTB - TOT KG - level='day'")
@@ -299,7 +676,12 @@ points(OTB_day$SI_LONG,OTB_day$SI_LATI,pch=".",cex=1)# add actual VMS points
 X11()
 plotTools(OTB_day,level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_EURO_TOT"))
 title("OTB - TOT EURO - level='day'")
-points(OTB_day$SI_LONG,OTB_day$SI_LATI,pch=".",cex=1)
+points(OTB_day$SI_LONG,OTB_day$SI_LATI,pch=".",cex=1) # add actual VMS points
+```
+
+Then apply the splitAmongPings function using `level="ICESrectangle"`
+
+```
 
 # distribute catch per ICESrectangle
  OTB_rect      <- splitAmongPings(tacsat=OTB,
@@ -309,7 +691,11 @@ points(OTB_day$SI_LONG,OTB_day$SI_LATI,pch=".",cex=1)
 OTB_rect$LE_KG_TOT  <- rowSums(OTB_rect[c(grep("KG",colnames(OTB_rect)))],na.rm=T)
 OTB_rect$LE_EURO_TOT  <- rowSums(OTB_rect[c(grep("EURO",colnames(OTB_rect)))],na.rm=T)
 OTB_rect <- OTB_rect[c(names(OTB),"LE_KG_TOT","LE_EURO_TOT")]
+```
 
+And look at that landings distribution (in kg and euro)
+
+```
 X11()
 plotTools(OTB_rect,level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_KG_TOT"))
 title("OTB - TOT KG - level='ICESrectangle'")
@@ -329,20 +715,33 @@ Now let's try to look at a single trip.
 # let's select a trip with many points
 table(OTB$FT_REF)
 
-X11()
-plotTools(subset(OTB_rect,FT_REF==296880),level="gridcell",xlim=c(3,7),ylim=c(53,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_KG_TOT"))
-title("FT_REF==296880 - TOT KG - level='ICESrectangle'")
-points(subset(OTB_rect,FT_REF==296880)$SI_LONG,subset(OTB_rect,FT_REF==296880)$SI_LATI,pch=".",cex=2)
-sum(subset(OTB_rect,FT_REF==296880)$LE_KG_TOT)
+```
+Let's pick `FT_REF==296880` and plot that trip for `level="day"`
 
+```
+tripOTBday <- subset(OTB_day,FT_REF==296880&LE_KG_TOT>0)
 X11()
-plotTools(subset(OTB_day,FT_REF==296880),level="gridcell",xlim=c(3,7),ylim=c(53,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_KG_TOT"))
+plotTools(tripOTBday,level="gridcell",xlim=c(3,7),ylim=c(53,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_KG_TOT"))
 title("FT_REF==296880 - TOT KG - level='day'")
-points(subset(OTB_day,FT_REF==296880)$SI_LONG,subset(OTB_day,FT_REF==296880)$SI_LATI,,pch=".",cex=2)
+points(tripOTBday$SI_LONG,tripOTBday$SI_LATI,pch=".",cex=2)
 
 sum(subset(OTB_day,FT_REF==296880)$LE_KG_TOT)
 
 ```
+Here we see the total landings of 4004 kgs for this trip allocated on the map.
+
+Let's also plot that trip for `level="ICESrectangle"`
+
+```
+tripOTBrect <- subset(OTB_rect,FT_REF==296880&LE_KG_TOT>0)
+X11()
+plotTools(tripOTBrect,level="gridcell",xlim=c(3,7),ylim=c(53,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_KG_TOT"))
+title("FT_REF==296880 - TOT KG - level='ICESrectangle'")
+points(tripOTBrect$SI_LONG,tripOTBrect$SI_LATI,pch=".",cex=2)
+sum(subset(OTB_rect,FT_REF==296880)$LE_KG_TOT)
+
+```
+Here too the total kgs is 4004 kg
 There can be substantial difference seen in the distribution at the level of a trip. 
 Note how the total catch is the same in both case.
 
@@ -350,7 +749,7 @@ You can also try to run it with the lowest resolution (trip level) which would b
 So if you trust your data you should use the highest level possible. 
 Changing it can also give you an estimate of the uncertainty around your estimate in case you doubt the data provided in the logbooks is correct.
 
-## interpolation of VMS pings
+## Interpolation of VMS pings
 
 One thing very visible on the maps at the trip level is the patchiness of the data and the gaps between pings (black dots) and the fact that catch is only allocated to pixels with an observation (ping, every 2 hours).
 Of course when looking at an area with many observations (many vessels, many years, etc) those gaps don't matter as the sample is large enough that the estimates would be statistically significant.
@@ -363,23 +762,47 @@ Basically using the data on speed and direction you try to reconstruct (interpol
 #Sort the Tacsat data
 OTB     <- sortTacsat(OTB)
 
-ggplot(OTB,aes(x=SI_SP, fill=SI_STATE))+xlim(c(0,20)) + geom_histogram(binwidth=0.3) + xlab("Knots")
+#Filter the data keep the fishing pings 
+range(subset(OTB,SI_STATE==1)$SI_SP)
+#[1] 2.0 4.6
 
-#Filter the Tacsat data
-OTB     <- filterTacsat(OTB ,c(2,6),hd=NULL,remDup=T)
+```
+So with OTB, fishing occurs between 2 and 4.6 knots.
+
+```
+OTB     <- filterTacsat(OTB ,c(2,5),hd=NULL,remDup=T) # by selecting 2 to 5 we are sure to keep all our fishing pings
+```
+
+We then interpolate our data. If we want pings every 30 minutes we will need 5 points within our current interval of 120 minutes (including the first and last points). 
+To visualise it you can draw it. 
+
+| 1st point | 2d point | 3rd point | 4th point | 5th point |
+|---|---|---|---|---|
+| 0 min | 30 min | 60 min | 90 min | 120 min | 
 
 
-#Interpolate the VMS data to have a ping every 30 min
-?interpolateTacsat # first a quick look at the doc to check what everything means
+First a quick look at the documentation to check what everything means for the `interpolateTacsat()` function.
+```
+?interpolateTacsat 
+```
 
-interpolation <- interpolateTacsat(OTB,interval=120,margin=10,res=20,method="cHs",params=list(fm=0.5,distscale=20,
+As a rule of thumb you ask for 10 times more points than you eventually need in your interpolated tacsat file so here `res=50`. This is to ensure that all parts of the tracks is properly captured, straight lines and curves.
+
+```
+interpolation <- interpolateTacsat(OTB,interval=120,margin=10,res=50,method="cHs",params=list(fm=0.5,distscale=20,
                                    sigline=0.2,st=c(2,6)),headingAdjustment=0)
-                                   
+```
+You then transform the interpolated data into a tacsat file, using here `npoints = 5`.
+```
 # create dummies for some variables (due to a bug in newest version)
 OTB$INTV <- 0;OTB$LE_SURF <- 0;OTB$LE_SUBSURF <- 0
 OTBInt <- interpolation2Tacsat(interpolation,OTB,npoints=5)
+```
 
-# and reallocate catch based on day level
+and allocate the landings based on day level
+```
+ # speed has been reestimated
+ OTBInt$SI_STATE  <- ifelse(OTBInt$SI_SP>=2&OTBInt$SI_SP<=4.6,1,0)   
  OTBInt_day      <- splitAmongPings(tacsat=OTBInt,
                                   eflalo=subset(eflalo,LE_GEAR == "OTB" & substring(LE_CDAT,7) == "1801"),
                                   variable="all",level="day")
@@ -394,22 +817,81 @@ plotTools(OTBInt_day,level="gridcell",xlim=c(0,8),ylim=c(50,56),zlim=NULL,log=F,
 title("OTB - interpolated - TOT KG - level='day'")
 points(OTBInt_day$SI_LONG,OTBInt_day$SI_LATI,pch=".",cex=1)# add actual VMS points
 
+tripOTBintday <- subset(OTBInt_day,FT_REF==296880&LE_KG_TOT>0)
 X11()
-plotTools(subset(OTBInt_day,FT_REF==296880),level="gridcell",xlim=c(3,7),ylim=c(53,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_KG_TOT"))
+plotTools(tripOTBintday,level="gridcell",xlim=c(3,7),ylim=c(53,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_KG_TOT"))
 title("FT_REF==296880 - interpolated - TOT KG - level='day'")
-points(subset(OTBInt_day,FT_REF==296880)$SI_LONG,subset(OTBInt_day,FT_REF==296880)$SI_LATI,,pch=".",cex=2)
+points(tripOTBintday$SI_LONG,tripOTBintday$SI_LATI,pch=".",cex=2)
 
 sum(subset(OTBInt_day,FT_REF==296880)$LE_KG_TOT)
 
 ```
 Compare the resulting maps with the previous one. What difference do you see?
 
-The patchiness has been removed (mainly due to the filterTacsat function) and true fishing grounds are more visible.
+The patchiness has decreased and true fishing grounds are more visible.
 
 ### Exercise 4
   1. increase the resolution of the pings to every 15mins. What happens to the size of your data?
+
+<details><summary>Show answer</summary>
+<p>
+
+To get points every 15 min, we need 9 points instead of the 2 points from the original data.
+
+| 1st point | 2d point | 3rd point | 4th point | 5th point | 6th point | 7th point | 8th point | 9th point |
+|---|---|---|---|---|---|---|---|---|
+| 0 min | 15 min | 30 min | 45 min | 60 min | 75 min | 90 min | 105 min | 120 min | 
+
+
+```
+# first interpolate with 90 (9 x 10) points
+interpolation_ex <- interpolateTacsat(OTB,interval=120,margin=10,res=90,method="cHs",params=list(fm=0.5,distscale=20,
+                                   sigline=0.2,st=c(2,6)),headingAdjustment=0)
+OTB_ex <- interpolation2Tacsat(interpolation_ex,OTB,npoints=9)
+
+```
+
+Look at the number of rows of the original data and the interpolated tacsat
+
+```
+nrow(OTB)
+nrow(OTB_ex)
+
+nrow(OTB_ex)/nrow(OTB)
+```
+
+So our data is a bit more than 6 times larger than the original data.
+
+</p> 
+</details>
+
   2. look at the effect of changing the resolution for a single trip
+
+<details><summary>Show answer</summary>
+<p>
+
+Let's look at the landings for our trip `296880`.
+
+```
+ # speed has been reestimated
+ OTB_ex$SI_STATE  <- ifelse(OTB_ex$SI_SP>=2&OTB_ex$SI_SP<=4.6,1,0)   
+ OTB_ex_day      <- splitAmongPings(tacsat=OTB_ex,
+                                  eflalo=subset(eflalo,LE_GEAR == "OTB" & substring(LE_CDAT,7) == "1801"),
+                                  variable="all",level="day")
+  # Only keep total landings
+OTB_ex_day$LE_KG_TOT  <- rowSums(OTB_ex_day[c(grep("KG",colnames(OTB_ex_day)))],na.rm=T)
+
+tripOTBexday <- subset(OTB_ex_day,FT_REF==296880&LE_KG_TOT>0)
+X11()
+plotTools(tripOTBexday,level="gridcell",xlim=c(3,7),ylim=c(53,56),zlim=NULL,log=F,gridcell=c(0.1,0.05),control.tacsat=list(clm="LE_KG_TOT"))
+title("FT_REF==296880 - interpolated - TOT KG - level='day'")
+points(tripOTBexday$SI_LONG,tripOTBexday$SI_LATI,pch=".",cex=2)
+```
+At this spatial resolution, decreasing the intervals from 30 to 15 min doesn't seem to add anything for this gear (fishing at speed between 2 and 5kn).
   
+</p>  
+</details>  
+
 ### interpolation uncertainty (from [practical 5](Practicals5))
 
 Obviously, interpolation isn't without uncertainty either. Hence, tools have been developed to show / calculate this uncertainty and to allow us to do other analyses on the basis of those results. It should be stressed, however, that we are talking about uncertainty in the track of the interpolation, not the VMS position itself.  Remember that the VMS 'pings' aren't without error (although it is probably negligible in the grand scheme of things).
@@ -559,4 +1041,4 @@ It is of course possible to increase the frequency but it is costly and a trade 
 In vmstools it is possible to explore the added value of a high frequency system as we actually have access to such a high frequency dataset. 
 If time allows you can have a look at the first part of [practical 5](Practicals5).
 
-You can then subset the VMShf dataset to get back to the 2hr resolution, interpolate the data to the original resolution and compare the resulting effort with the original VMShf.
+You can then subset the VMShf dataset to get to 2hr resolution, interpolate the data to the original resolution and compare the resulting effort with the original VMShf.
