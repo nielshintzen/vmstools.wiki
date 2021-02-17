@@ -160,7 +160,39 @@ tacsatp$LE_SUBSURF        <- tacsatp$LE_SURF * tacsatp$propSubSurf
      Find out why, and find a solution how to solve this
   2. What is the average area swept within a TBB_DMF trip. How many soccerfields are we talking then?
   
-  
+<details><summary>Show answer</summary>
+<p>
+
+  1. Missing records of LE_SURF and LE_SUBSURF
+
+```
+idx <- which(is.na(tacsatp$LE_SURF) | is.na(tacsatp$LE_SUBSURF))
+head(tacsatp[idx,])
+#- Apparently, speed is NA in these columns, we'll try to fix that first
+tacsatp <- sortTacsat(tacsatp)
+SI_SPCA <- calculateSpeed(tacsatp,level="vessel")$SI_SPCA
+#- Let's overwrite the speeds where we have NAs
+naSP    <- which(is.na(tacsatp$SI_SP))
+tacsatp$SI_SP[naSP] <- SI_SPCA[naSP]
+#- Still have ~9000 left, but that is a lot less than >18.000 I had before
+```
+
+  2. Calculate the average area swept
+
+```
+#- Let's apply a quick and simple speed rule
+tacsatFishing <- filterTacsat(tacsatp,st=c(4,8))
+tacsatDMF     <- subset(tacsatFishing,BEN_MET == "TBB_DMF")
+sweptByTrip   <- aggregate(tacsatDMF$LE_SURF,by=list(tacsatDMF$FT_REF),FUN=sum,na.rm=T)
+#- The average boils down to roughly (depending on the type of speed rule used)
+median(sweptByTrip$x)
+#- Converting to soccerfields
+median(sweptByTrip$x) / (0.105 * 0.065)
+```
+
+</p>
+</details>
+
 ## 2. Convert that swept area to swept-area-ratios ##
 
 To get to swept-area-ratios we need to aggregate the swept areas in a grid-cell and divide by
@@ -204,6 +236,43 @@ hist(sumSWEPTGrid$SAR,breaks=100,xlab="Swept area ratios")
   1. Let's quickly convert these to a map so we can visualize them
   2. There are some strange patterns in there, what is causing this and how would you fix that?
 
+<details><summary>Show answer</summary>
+<p>
+
+  1. Converting into a map
+
+```
+grd@data$data[sumSWEPTGrid$grID] <- sumSWEPTGrid$SAR
+spplot(grd,zcol=1)
+```
+
+  2. Strange patterns.
+  These relate to the incidental very high SAR values in the maps that are quite isolated in space.
+  Often that relates to mistakes in the data somewhere. So we have to see what is so unique
+  in those records that have very high SAR values
+
+```
+idx     <- which(sumSWEPTGrid$SAR > 2)
+#- Get the grid index value of grid cells with such high SAR values
+grIDs   <- sumSWEPTGrid$grID[idx]
+investTA<- subset(subtacsatp,grID %in% grIDs)
+#- We should be looking at 3 things as those make up LE_SURF
+# 1. trawling speed
+# 2. gear width
+# 3. interval time
+
+par(mfrow=c(3,1))
+hist(investTA$SI_SP)
+hist(investTA$LE_WIDTH)
+hist(investTA$INTV)
+```
+
+There surely are some speeds that cannot be considered to be trawling (speeds >8kn),
+the gear width looks quite OK, the INTV however goes up to >5000 minutes, that is absolutely
+outrageous. Those should be ~120min, perhaps double, but not beyond that point!!
+
+</p>
+</details>
 
 ## 3. Look at the swept-area-ratio distribution in space and time ##
 
@@ -254,17 +323,6 @@ We turn this into a frequency distribution.
 ```
 freq           <- table(tacsatpInt$grID)
 grd@data[names(freq),1] <- freq
-spplot(grd)
-```
-
-### Exericse 3 ###
-  1. We get a couple of very high counts in there. Can you identify why we have these
-  
-I suggest we get rid of these high values for illustration purposes.
-```
-q99          <- quantile(freq,probs=c(0.9999))
-grd@data[which(grd@data>q99),1] <- q99
-grd@data <- log(grd@data)
 spplot(grd)
 ```
 

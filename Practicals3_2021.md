@@ -221,7 +221,7 @@ do not appear on the borders of rectangles.
 
 ```
 xrange        <- range(pretty(range(full_cpue$ShootLong),11))
-yrange        <- range(pretty(full_cpue$ShootLat,11))
+yrange        <- range(pretty(range(full_cpue$ShootLat),11))
 grd           <- createGrid(xrange,yrange,resx=0.05,resy=0.05,type="SpatialGridDataFrame",exactBorder=T)
 
 spCPUE        <- SpatialPoints(data.frame(SI_LONG=full_cpue$ShootLong,SI_LATI=full_cpue$ShootLat))
@@ -697,7 +697,7 @@ the analyses we are doing here, doing a bit of reading in e.g. the Zuur et al. b
 may be useful for you. Data inputs are called 'stacks'.
 
 ```
-SF1      <- makeStackINLA(form=f1,data=totdat,projMats=list(A),spatFields=list(w.st),idxs=list(1:nrow(totdat)),distris=c("gamma"),tag='Fit')
+SF1      <- vmstools:::makeStackINLA(form=f1,data=totdat,projMats=list(A),spatFields=list(w.st),idxs=list(1:nrow(totdat)),distris=c("gamma"),tag='Fit')
 ```
 
 #### 4. Running INLA ####
