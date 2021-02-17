@@ -162,7 +162,9 @@ tacsatp$LE_SUBSURF        <- tacsatp$LE_SURF * tacsatp$propSubSurf
   
 <details><summary>Show answer</summary>
 <p>
+
   1. Missing records of LE_SURF and LE_SUBSURF
+
 ```
 idx <- which(is.na(tacsatp$LE_SURF) | is.na(tacsatp$LE_SUBSURF))
 head(tacsatp[idx,])
@@ -174,7 +176,9 @@ naSP    <- which(is.na(tacsatp$SI_SP))
 tacsatp$SI_SP[naSP] <- SI_SPCA[naSP]
 #- Still have ~9000 left, but that is a lot less than >18.000 I had before
 ```
+
   2. Calculate the average area swept
+
 ```
 #- Let's apply a quick and simple speed rule
 tacsatFishing <- filterTacsat(tacsatp,st=c(4,8))
@@ -184,6 +188,8 @@ sweptByTrip   <- aggregate(tacsatDMF$LE_SURF,by=list(tacsatDMF$FT_REF),FUN=sum,n
 median(sweptByTrip$x)
 #- Converting to soccerfields
 median(sweptByTrip$x) / (0.105 * 0.065)
+```
+
 </p>
 </details>
 
@@ -232,7 +238,9 @@ hist(sumSWEPTGrid$SAR,breaks=100,xlab="Swept area ratios")
 
 <details><summary>Show answer</summary>
 <p>
+
   1. Converting into a map
+
 ```
 grd@data$data[sumSWEPTGrid$grID] <- sumSWEPTGrid$SAR
 spplot(grd,zcol=1)
@@ -258,9 +266,11 @@ hist(investTA$SI_SP)
 hist(investTA$LE_WIDTH)
 hist(investTA$INTV)
 ```
+
 There surely are some speeds that cannot be considered to be trawling (speeds >8kn),
 the gear width looks quite OK, the INTV however goes up to >5000 minutes, that is absolutely
 outrageous. Those should be ~120min, perhaps double, but not beyond that point!!
+
 </p>
 </details>
 
