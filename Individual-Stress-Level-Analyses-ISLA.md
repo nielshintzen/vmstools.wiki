@@ -81,8 +81,115 @@ r+geom_bar(aes(fill=closed)) + ylab("EURO")
 
 ### Exercise 1 ###
   1. Calculate the proportion of revenue of the fleet in the proposed closed area 
+
+<details><summary>Show answer</summary>
+<p>
+
+```
+# the proportion is the revenue in the closed area over the total revenue
+sum(subset(tacsatEflalo,closed==TRUE)$LE_TOT_VAL,na.rm=T)/sum(tacsatEflalo$LE_TOT_VAL,na.rm=T)
+
+# 0.0169346
+```
+The proportion of revenue in the proposed closed area is 0.0169 or 1.69%.
+
+</p>
+</details>  
+
   2. Is the area more fished during some months?
+
+<details><summary>Show answer</summary>
+<p>
+
+```
+# first make a variable with months
+tacsatEflalo$MONTH <- substring(tacsatEflalo$SI_DATE,4,5)
+
+# then I look at the revenue for the different months
+r <- ggplot(subset(tacsatEflalo,closed==TRUE),aes(x=MONTH,weight=LE_TOT_VAL))
+r+geom_bar() + ylab("EURO")
+```
+When looking at euros, November is the most important month
+
+```
+# you can also look at the kg
+tacsatEflalo$LE_TOT_KG <- rowSums(tacsatEflalo[grep("LE_KG_",names(tacsatEflalo))],na.rm=T)
+
+r <- ggplot(subset(tacsatEflalo,closed==TRUE),aes(x=MONTH,weight=LE_TOT_KG))
+r+geom_bar() + ylab("KG")
+```
+When looking at kgs, May is the most important month
+
+```
+# or the number of pings
+r <- ggplot(subset(tacsatEflalo,closed==TRUE),aes(x=MONTH))
+r+geom_histogram(stat="count") + ylab("nb pings")
+```
+When looking at in nb pings, May and September are the most important months
+
+</p>
+</details>  
+
   3. Let's assume that you are interested in the total landings in KG, not revenue, can you tell how much is fished in the area?
+
+<details><summary>Show answer</summary>
+<p>
+
+calculate the total KG per ping and aggregate it
+
+```
+tacsatEflalo$LE_TOT_KG <- rowSums(tacsatEflalo[grep("LE_KG_",names(tacsatEflalo))],na.rm=T)
+aggregate(tacsatEflalo["LE_TOT_KG"],by=list(closed=tacsatEflalo$closed),FUN=sum,na.rm=T)
+```
+569795.6 kg are caught in the area
+
+</p>
+</details>  
+
+
+
+<details><summary>Alternative solutions from student</summary>
+<p>
+
+Solutions from Natasha
+```
+## 1 ## Calculate the proportion of revenue of the fleet in the proposed closed area
+
+inclosure <- filter(tacsatEflalo, closed == "TRUE") #subset points inside closure
+
+PRCA <- sum(inclosure$LE_TOT_VAL)/sum(tacsatEflalo$LE_TOT_VAL)
+#0.017
+
+#or
+
+3775143/219149688
+
+## 2 ## Is the area more fished during some months?
+
+inclosure$Month <- month(inclosure$SI_DATIM)
+
+month <- inclosure %>%
+mutate_at( "Month", as.character) %>%
+count(Month)
+
+ggplot(inclosure, aes(Month)) +
+geom_bar()
+
+## 3 ## Let's assume that you are interested in the total landings in KG,
+#not revenue, can you tell how much is fished in the area?
+
+tacsatEflalo$LE_TOT_KG <- rowSums(tacsatEflalo[grep("LE_KG_",names(tacsatEflalo))],na.rm=T)
+
+aggregate(tacsatEflalo["LE_TOT_KG"],by=list(closed=tacsatEflalo$closed),FUN=sum,na.rm=T)
+
+# plot the revenue
+r <- ggplot(tacsatEflalo,aes(x=SI_YEAR,weight=LE_TOT_KG))
+r+geom_bar(aes(fill=closed)) + ylab("KG")
+```
+
+</p>
+</details>  
+
 
 ## Identifying the fishery impacted by closure
 Now we have a global vision of the historical use of the proposed area closure by the entire fishery. This gives us an average overview that is a useful starting point. Next we want to understand who is impacted. 
@@ -90,9 +197,9 @@ Now we have a global vision of the historical use of the proposed area closure b
 ```
 # first let's look at the number of vessels impacted
 aggregate(tacsatEflalo["VE_REF"],by=list(closed=tacsatEflalo$closed),FUN= function(x) length(unique(x)))
- closed VE_REF
-1  FALSE    281
-2   TRUE     70
+#  closed VE_REF
+# 1  FALSE    281
+# 2   TRUE     70
 
 ```
 
@@ -101,9 +208,9 @@ Then let's look at the gears impacted.
 
 ```
 aggregate(tacsatEflalo["LE_GEAR"],by=list(closed=tacsatEflalo$closed),FUN= function(x) length(unique(x)))
-  closed LE_GEAR
-1  FALSE       7
-2   TRUE       4
+#   closed LE_GEAR
+# 1  FALSE       7
+# 2   TRUE       4
 # 4 gears are impacted, let's look a bit closer
 # gear plot
 r <- ggplot(tacsatEflalo,aes(x=LE_GEAR,weight=LE_TOT_VAL,fill=closed))
@@ -150,11 +257,163 @@ Now we see some species are more impacted than others. You can look at it a bit 
 
 ### Exercise 2 ###
   1. What is the proportion of vessels impacted by the closure (i.e. who fished at least once in the two years of data)?
+
+<details><summary>Show answer</summary>
+<p>
+
+```
+# check the unique identifier of vessels who've fished in the area
+aggregate(tacsatEflalo["VE_REF"],by=list(closed=tacsatEflalo$closed),FUN= function(x) length(unique(x)))
+#70
+
+# then look at total number of vessels
+length(unique(tacsatEflalo$VE_REF))
+#282
+
+
+70/282
+
+#0.248227
+
+```
+
+</p>
+</details>  
+
   2. Are there vessel lengths that are more or less impacted than others? 
+
+<details><summary>Show answer</summary>
+<p>
+
+First add the vessel length
+
+```
+tacsatEflalo$VE_LEN <- eflalo$VE_LEN[match(tacsatEflalo$FT_REF,eflalo$FT_REF)]
+tacsatEflalo$LENCAT <- cut(tacsatEflalo$VE_LEN,breaks=c(0,12,18,24,40,150)) # make vessel length categories following the European Data Collection Framework length categories
+```
+And look at the proportion of revenue in the area
+```
+# plot the revenue
+r <- ggplot(tacsatEflalo ,aes(x=LENCAT,weight=LE_TOT_VAL,fill=closed))
+r+geom_bar(position="fill") + ylab("proportion")
+
+```
+it seems that the vessels 24-40m and larger than 40m are the ones with the most revenue in the area.
+
+</p>
+</details>  
+
   3. What is the top 10 species caught in the area in volume (kg)?
+
+<details><summary>Show answer</summary>
+<p>
+
+```
+# First subset only data in the area
+areadata <- subset(tacsatEflalo,closed=="TRUE")
+
+# Then aggregate the landings per species 
+areakg <- colSums(areadata[grep("LE_KG",names(areadata))])
+
+# and sort out from the most important to the least important
+sort(areakg,decreasing=T)[1:10]
+```
+So 
+  1. herring (HER)
+  2. plaice (PLE)
+  3. sole (SOL)
+  4. horsemackrel (JAX)
+  5. Clam (CLB) 
+  6. gurnard (GUU)
+  7. dab (DAB)
+  8. whiting (WHG)
+  9. mackrel (MAC) 
+  10. turbot (TUR)
+
+</p>
+</details>  
+
   4. For which species will fishers likely have the most trouble to reallocate their effort to fish them?
+
+<details><summary>Show answer</summary>
+<p>
+
+```
+# calculate proportion of each species caught in the area
+speciestot <- aggregate(tacsatEflalo[grep("LE_KG",names(tacsatEflalo))],by=as.list(tacsatEflalo[c("closed")]),FUN=sum,na.rm=T)
+speciesprop <- sweep(speciestot[speciestot$closed=="TRUE",grep("LE_KG",names(speciestot))],1,colSums(speciestot[grep("LE_KG",names(speciestot))]),FUN="/")
+
+# and sort out from the most important to the least important
+sort(speciesprop,decreasing=T)[1:10]
+)
+```
+14% of the redfish is caught in the area, 10% of whiting, 10% of the squid.
+
+</p>
+</details>  
   
-  
+
+<details><summary>Alternative solutions from student</summary>
+<p>
+
+### Solutions from Guillermo  
+```
+# What is the proportion of vessels impacted by the closure 
+# (i.e. who fished at least once in the two years of data)?
+Vesselsclosed <- tapply(tacsatEflalo$VE_REF,
+                      list(Closed=tacsatEflalo$closed),
+                      FUN=function(x) length(unique(x)))
+Vesselsclosed["TRUE"]/sum(Vesselsclosed)*100
+#19% of the vessels are affected
+
+ 
+
+
+#  Are there vessel lengths that are more or less impacted than others?
+tacsatEflalo$VE_LEN <- eflalo$VE_LEN[match(tacsatEflalo$FT_REF,eflalo$FT_REF)]
+tacsatEflalo$VE_LEN<-as.factor(tacsatEflalo$VE_LEN)
+
+ 
+
+#GM: categorized the vessel lengths according to:
+# 0-12,12-15,15-18,18-24,24-40,>40
+# Check practical 7 
+
+ 
+
+ggplot(data=tacsatEflalo,aes(x=factor(VE_LEN),fill=closed)) +
+  geom_bar(position="fill")+
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
+#Mid size vessels seem to be more affected
+
+ 
+
+
+# What is the top 10 species caught in the area in volume (kg)?
+kgnames
+
+ 
+
+Spsub<- aggregate(tacsatEflalo[kgnames],
+                   by=list(closed=tacsatEflalo$closed),
+                   FUN=sum,na.rm=T)
+
+ 
+
+Spsub <- reshape(Spsub,idvar=c("closed"),timevar="species",
+                    times=sapply(strsplit(kgnames,"_"),function(x) x[3]),
+                    v.names="KG",varying=kgnames,direction="long")
+
+ 
+
+subset(Spsub[order(-Spsub$KG),], closed == TRUE)[1:10,"species"]
+# "HER" "PLE" "SOL" "JAX" "CLB" "GUU" "DAB" "WHG" "MAC" "TUR"
+
+``` 
+
+</p>
+</details>  
+
 Here we just look at the species in general, if you are using your own data you can also use your knowledge of the fishery to look at whether the species is a target or a bycatch species.
 
 ## Calculate individual stress 
@@ -197,7 +456,87 @@ summarizeTacsat(tacsatEflalo)
 
 ### Exercise 3 ###
   1. How many vessels fish more than 50% of their revenue in the area in 1800?
-  2. What gear do they use? 
-  3. Which harbour do they land in?
   
+<details><summary>Show answer</summary>
+<p>
+```
+superhighImpact <- subset(IndAnalysis,valPerc>=50)
+table(superhighImpact$SI_YEAR)
+
+```
+6 vessels fished more than 50% of their revenue in the area
+
+</p>
+</details>  
+
+  2. What gear do they use? 
+
+<details><summary>Show answer</summary>
+<p>
+```
+superhighdat <- subset(tacsatEflalo,VE_REF %in% subset(superhighImpact,SI_YEAR==1800)$VE_REF)
+
+tapply(superhighdat$LE_TOT_KG,superhighdat$LE_GEAR,FUN=sum)
+
+```
+so they all used beam trawls (TBB)
+
+</p>
+</details>  
+
+  3. Which harbour do they land in?
+
+<details><summary>Show answer</summary>
+<p>
+
+```
+superhighdat$FT_LHAR <- eflalo$FT_LHAR[match(superhighdat$FT_REF,eflalo$FT_REF)]
+
+tapply(superhighdat$LE_TOT_KG,superhighdat$FT_LHAR,FUN=sum)
+```
+So they land in 3 harbours : Den Helder (HD), IJmuiden (IJM) and Stellendham (SL)
+
+</p>
+</details>  
+  
+
+<details><summary>Alternative solutions from student</summary>
+<p>
+
+### From Holly
+
+```
+
+#'      1) How many vessels fish more than 50% of their revenue in the area in 1800?
+
+ 
+
+superhighImpact <- subset(IndAnalysis,valPerc>=50)
+# we only care about 1800
+superhighImpact1800 <- subset(superhighImpact,SI_YEAR==1800)
+table(superhighImpact1800$SI_YEAR)
+# 6 vessels had at least 50% of their revenue in the area in 1800 (and 1 in 1801)
+
+
+#'      2) What gear do they use?
+
+superhighImpact1800
+# I think we can link it to VE_REF
+unique(eflalo[which(eflalo$VE_REF %in% superhighImpact1800$VE_REF),"VE_FLT"])
+# can also use the other one
+
+# All these vessels use TBB
+
+#'      3) Which harbour do they land in?
+
+unique(eflalo[which(eflalo$VE_REF %in% superhighImpact1800$VE_REF),"FT_DCOU"])
+unique(eflalo[which(eflalo$VE_REF %in% superhighImpact1800$VE_REF),"FT_DHAR"]) # or FT_LHAR
+
+# Well they are all associated to the country "nld", but they depart from various ports,
+# specifically "TX", "SL", "IJM" and "HD". 
+``` 
+
+</p>
+</details>  
+
 If you have your own data you can also look at the home harbour of the vessel impacted or any other characteristic relevant for your fishery (region, fishery type, etc).  
