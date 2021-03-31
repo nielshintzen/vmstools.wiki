@@ -364,6 +364,20 @@ plot( x=(cumsum(overlapData$propSurvey)*100/2),
 ### Exercise 1 ###
   1. What is the proportion of fishing effort associated with 50% of the starry ray density?
 
+<details><summary>Show answer</summary>
+<p>
+
+ 
+```
+# Sum the propSurvey data cummulative and see where it crosses the 50% mark. 
+# That is the point you cross-check with the propeffort column.
+prop50 <- which((cumsum(overlapData$propSurvey)/2)>0.5)[1]
+cumsum(overlapData$propeffort)[prop50]
+```
+</p>
+</details>
+
+
 ## 4. Correlation of starry ray and fishing ping data
 
 Another interesting aspect is to investigate how close hotspots occur in space.
@@ -447,6 +461,22 @@ plot(vF)
   1. At what distance are starry ray densities correlated in space
   2. And how about that for the fishing fleet
   3. What does this tell you?
+
+
+<details><summary>Show answer</summary>
+<p>
+ 
+```
+#1. Look at the variogram of the propSurvey dataset
+plot(vO); print(vO)
+#2. This peaks at a distance of around 130km
+plot(vF); print(vF)
+#3. This peaks at a distance of around 160km
+# Probably that there is some other factor that explains why there is such high correlation. 
+# It may be hard to believe that fisheries are correlated over a 160km range!
+```
+</p>
+</details>
 
 All in all, this analyses has clear flaws. We know that the starry ray data is
 very patchy. We know that it is likely that the starry rays are distributed on particular
