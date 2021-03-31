@@ -459,6 +459,7 @@ summarizeTacsat(tacsatEflalo)
   
 <details><summary>Show answer</summary>
 <p>
+
 ```
 superhighImpact <- subset(IndAnalysis,valPerc>=50)
 table(superhighImpact$SI_YEAR)
@@ -473,6 +474,7 @@ table(superhighImpact$SI_YEAR)
 
 <details><summary>Show answer</summary>
 <p>
+
 ```
 superhighdat <- subset(tacsatEflalo,VE_REF %in% subset(superhighImpact,SI_YEAR==1800)$VE_REF)
 
