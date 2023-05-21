@@ -46,7 +46,7 @@ class(europa)
 plot(europa,col='green')
 
 
-idx     <- pointOnLand(tacsat,europa);
+idx     <- pointOnLand(tacsat,europa,st_crs=4326);
 table(idx)
 
 pol     <- tacsat[which(idx==1),] #points on land
@@ -54,12 +54,12 @@ pol     <- tacsat[which(idx==1),] #points on land
 tacsat  <- tacsat[which(idx==0),] #tacsat not on land
 ```
 
-Let's have a look where these points on land (according to our algorithm) are really located!
+What is that st_crs? And what does this number 4326 refer to? Worthwhile to dig into at some point. But let's now continue and have a look where these points on land (according to our algorithm) are really located!
 
 ```
-library(maps);library(mapdata)
 X11()
-map("worldHires",res=0,fill=T,col="darkgreen",xlim=c(-4,10),ylim=c(48,62)); map.axes()
+plot(st_geometry(europa),col="darkgreen",xlim=c(-4,10),ylim=c(48,62))
+axis(1); axis(2)
 points(x=pol$SI_LONG,y=pol$SI_LATI,col="red",pch=19,cex=0.5)
 ```
 
@@ -77,8 +77,7 @@ tacsat <- tacsat[-idx,]
 Very few points are associated with speeds higher than 20 knots. Let's move to the locations recorded in harbours. Obviously, these points are not true errors. Vessels are in harbour for large amounts of time. However, when analysing VMS data we are hardly ever interested in these points, and for that reason, we usually want to omit them. There are a large number of ports in Europe, checking all of them is not easy, but we will give it a try! Again, to make things simpler, a large dataset of harbour/port locations is already available as part of the VMStools package. Note, however, that this list is NOT complete, and that you might need to add additional harbours/ports (for your country) if you want to accurately perform this part. In particular the port dataset is only for the EU, and we were unable to get data for Portugal at the time.
 
 ```
-data(euharbours)
-#note linux users/Rstudio users with R>4.0.0 please use data(harbours)
+data(harbours)
 idx <- pointInHarbour(tacsat$SI_LONG,tacsat$SI_LATI,harbours,saveHarbourList=F)
 pih <- tacsat[which(idx==1),]
 table(idx)
@@ -86,12 +85,11 @@ table(idx)
 tacsat <- tacsat[which(idx==0),]
 ```
 
-All in all, 5403 points are located in harbour (5% of the total!). If you've used the raw dataset, instead of the cleaned one, you will end up with 14787 rows instead. Do you know why? Let's see where they really are located and if our analyses make sense.
+All in all, 5399 points are located in harbour (5% of the total!). If you've used the raw dataset, instead of the cleaned one, you will end up with 14787 rows instead. Do you know why? Let's see where they really are located and if our analyses make sense.
 
 ```
-library(maps);library(mapdata)
-X11()
-map("worldHires",res=0,fill=T,col="darkgreen",xlim=c(-4,10),ylim=c(48,62)); map.axes()
+plot(st_geometry(europa),col="darkgreen",xlim=c(-4,10),ylim=c(48,62))
+axis(1); axis(2)
 points(x=pih$SI_LONG,y=pih$SI_LATI,col="red",pch=19,cex=0.5)
 ```
 
