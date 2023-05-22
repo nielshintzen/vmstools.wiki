@@ -101,7 +101,7 @@ Note that you can only run this example with 1 year of data!
 #I want to keep track of the number of rows, so I add a unique number to each row
 tacsatp$idx       <- 1:nrow(tacsatp)
 
-require(segmented) #if not installed yet: install.packages("segmented",repos=getOption("repos"))
+require(segmented) #if not installed yet: #install.packages("segmented",repos=getOption("repos"))
 tacsatSegment     <- segmentedTacsatSpeed(tacsatp[which(tacsatp$LE_GEAR=="TBB" & format(tacsatp$SI_DATIM,format="%Y")==1800),],units="year",analyse.by="VE_REF",speed="instantanious")
 
 #Merge the results of segmentTacsatSpeed with the original tacsatp dataset
