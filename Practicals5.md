@@ -155,7 +155,7 @@ Nearly 62 km! So, using a thicker line to plot is not really accurate. Let's do 
 
 ```
 interWidth <- addWidth(cHs,gearWidth=0.024)
-x11(); plot(interWidth); map.axes()
+x11(); plot(interWidth); axis(1); axis(2)
 points(subTacsat$SI_LONG,subTacsat$SI_LATI,col="blue",pch=19)
 ```
 
@@ -172,7 +172,7 @@ distance(3.6,51.8,3.6,51.81)
 #Take a VMS point and take 100 meter on each side of it
 plot(interWidth,ylim=c(51.83098 - (0.0075),51.83098 + (0.0075 )),xlim=c(3.778870 - (0.015),3.778870 + (0.015)))
 points(subTacsat$SI_LONG,subTacsat$SI_LATI,pch=19)
-map.axes()
+axis(1); axis(2)
 for(iInt in 1:length(cHs)){
 lines(cHs[[iInt]][-1,1],cHs[[iInt]][-1,2],col="red")} #The interpolated line only
 ```
@@ -219,19 +219,22 @@ sigline=0.2,st=c(2,6)),headingAdjustment=0)
 
 #Create the final grid where all interpolations should fit on
 xrange        <- c(2.1,2.6); yrange <- c(51.3,51.65)
-grid          <- createGrid(xrange,yrange,resx=0.001,resy=0.0005)
-gridSP          <- createGrid(xrange,yrange,resx=0.001,resy=0.0005,type="SpatialGrid")
+grid          <- createGrid(xrange,yrange,resx=0.01,resy=0.005,type="GridDF")
+
 #Do some fancy stuff and calculate the Confidence Interval
 res           <- calculateCI(interpolation[[4]],
 tacsat[interpolation[[4]][1,],],
 params=list(fm=0.25,distscale=3.1,sigline=0.4,st=c(2,6)),
 grid=grid,
-plot=TRUE,spatialGrid=gridSP)
+plot=TRUE)
 
 #Scale all values between 0 and 1
-res <- (res[[1]] - min(res[[1]])) / (max(res[[1]]) - min(res[[1]]))
+res$CI <- (res$CI - min(res$CI)) / (max(res$CI) - min(res$CI))
 
-levelplot(matrix(res,ncol=458,nrow=379)[,379:1])
+#Let's paste the value of the CI into the bigger previously created grid
+grid$CI <- 0
+grid$CI[res$grID] <- res$CI      
+plot(grid["CI"])
 ```
 
 That was the code to just calculate one confidence interval. But what if I want the confidence interval of a whole trip. That requires a short loop! Let's see how far we get.
@@ -256,30 +259,31 @@ Ok, data has been prepared and interpolated, now define the grid
 ```
 ranges        <- do.call(rbind,lapply(interpolation,function(x){return(apply(x[-1,],2,range))}))
 xrange        <- range(ranges[,1]); yrange <- range(ranges[,2])
-grid          <- createGrid(xrange,yrange,resx=0.01,resy=0.005)
-sPDF          <- createGrid(xrange,yrange,resx=0.01,resy=0.005,type="SpatialGridDataFrame")
+grid          <- createGrid(xrange,yrange,resx=0.01,resy=0.005,type="GridDF")
 
 #Now I don't add zeros, but ones instead, because it's about the chance of NOT being trawled which declines with the values of the CI
-sPDF@data     <- data.frame(rep(1,nrow(sPDF@data)))
-colnames(sPDF@data) <- "data"
+grid$CI       <- 1
 ```
 
-I've created a data frame where I can store the chance that an area is untrawled, which obviously ranges between 0 and 1. I call this the sPDF (spatial data frame). Hereafter I need to fill the spatial dataframe based on the calculations of the CI. The functions returns the index of the dataframe where data on the CI should be stored (not in every grid cell, but just a selection) and the value of the CI cells.
+I've created a data frame where I can store the chance that an area is untrawled, which obviously ranges between 0 and 1. Hereafter I need to fill the spatial dataframe based on the calculations of the CI. The functions returns the index of the dataframe where data on the CI should be stored (not in every grid cell, but just a selection) and the value of the CI cells.
 
 ```
-library(maps); library(mapdata); library(RColorBrewer)
+library(RColorBrewer)
 #Start the loop
-gridSP          <- createGrid(xrange,yrange,resx=0.01,resy=0.005,type="SpatialGrid")
 for(iNt in 1:length(interpolation)){
 print(iNt)
 resCI <- calculateCI(interpolation[[iNt]],tacsat[interpolation[[iNt]][1,],],
 params=list(fm=0.5,distscale=3.1,sigline=0.42,st=c(2,6)),grid=grid,
-plot=F,spatialGrid=gridSP)
+plot=T)
 
-idx       <- getGridIndex(coordinates(resCI),grid,all.inside=F)
+
+#Scale all values between 0 and 1
+resCI$CI <- (resCI$CI - min(resCI$CI)) / (max(resCI$CI) - min(resCI$CI))
+
+idx       <- resCI$grID
 #some coordinates might be located outside of the grid, we need to check and correct for that
 idxdat    <- which(is.na(idx)==F)
-sPDF@data$data[idx[idxdat]] <- (1-resCI@data$data[idxdat]) * sPDF@data$data[idx[idxdat]]
+grid$CI[idx[idxdat]] <- (1-resCI$CI[idxdat]) * grid$CI[idx[idxdat]]
 }#end for loop
 ```
 
@@ -287,11 +291,13 @@ As I am only interested in those areas where I do have trawling, I simply only u
 
 ```
 #Select those areas where trawling intensity is smaller than 1
-idxwithdata <- which(sPDF@data<1)
+idxwithdata <- which(grid$CI<1)
 
 #Get the coordinates of these areas
-coords      <- data.frame(coordinates(sPDF)[idxwithdata,])
-coords$data <- sPDF@data[idxwithdata,]
+coords      <- st_coordinates(st_centroid(grid))[idxwithdata,]
+coords      <- as.data.frame(coords)
+coords$data <- NA
+coords$data <- grid$CI[idxwithdata]
 
 #some nasty code here just to determine in which category (in total 9) the data belongs. This category automatically becomes the number of the color to use
 coords$color<- apply(abs(outer(seq(0,1,length.out=9),coords$data,"-")),2,which.min)
@@ -299,8 +305,9 @@ coords$color<- apply(abs(outer(seq(0,1,length.out=9),coords$data,"-")),2,which.m
 #Define the ranges in longitude and lattitude
 xrange <- range(coords[,1]); yrange <- range(coords[,2])
 X11()
-map("worldHires",fill=T,col="darkgreen",xlim=xrange,ylim=c(yrange[1],54.6))
-map.axes()
+data(europa)
+plot(europa,fill=T,col="grey",xlim=xrange,ylim=c(yrange[1],54.6))
+axis(1);axis(2)
 color <- rev(brewer.pal(9,"YlOrRd"))
 ```
 
@@ -314,7 +321,7 @@ coords[i,2]+0.005,coords[i,2]+0.005),
 col=color[coords[i,"color"]],lwd=1,border=NA)
 }
 #Some plotting occurred on top of the map, so let's add the map again (but do not overwrite, hence the 'add=T' argument
-map("worldHires",fill=T,col="darkgreen",xlim=xrange,ylim=yrange,add=T)
+plot(europa,fill=T,col="grey",xlim=xrange,ylim=yrange,add=T)
 ```
 
 That gives us a nice picture, let's see where the original VMS datapoints were located!
@@ -322,8 +329,8 @@ That gives us a nice picture, let's see where the original VMS datapoints were l
 ```
 #compare to VMS points
 x11()
-map("worldHires",fill=T,col="darkgreen",xlim=xrange,ylim=c(yrange[1],54.6))
-map.axes()
+plot(europa,fill=T,col="grey",xlim=xrange,ylim=c(yrange[1],54.6))
+axis(1); axis(2)
 points(tacsat$SI_LONG,tacsat$SI_LATI,col=1,pch=19,cex=0.5)
 ```
 
