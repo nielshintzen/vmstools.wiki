@@ -47,7 +47,7 @@ eflalop <- cbind(eflalo,pos)
 #Let's find the ICES area associated with the ICES rectangle
 #We need the longitude, latitude position though from the ICES rectangle midpoint from the step before
 data(ICESareas)
-eflalop$LE_AREA <- ICESarea(eflalop,ICESareas)
+eflalop$LE_AREA <- ICESareas$Area_Full[ICESarea(eflalop,ICESareas)]
 ```
 
 Obviously, we can do the same for the VMS data, so try it yourself! One other type of conversion available is the spatial <b>C-square</b> notation. This notation was developed in Australia, and has many handy features, ie. it can be used for the entire globe.  It is now implemented as the default FishFrame spatial scale. The C-square notation is flexible since, although it is a standard 'naming convention', it can also take many different resolutions. Let's convert some VMS data into C-square notation.
@@ -88,7 +88,7 @@ tacsatp$SI_STATE[tacsatFilter$IDX] <- 1
 
 #I needed the activity distinction because I only want to dispatch catches or values over fishing pings!
 tacsatEflalo      <- splitAmongPings(tacsat=tacsatp,eflalo=eflalo,
-variable="all",level="day",conserve=T)
+variable="all",level=c("day","ICESrectangle","trip"),conserve=T)
 
 #Let's count the number of rows in tacsatEflalo, and compare with the original tacsatp file
 nrow(tacsatp)
@@ -112,9 +112,9 @@ Observe the difference! This is a much more detailed picture of plaice catch dis
   2. If you are handy with R, can you make your own plot? (else, use plotTools to do it for you)
 
 ## Define your own grid ##
-Although the spatial grids just discussed might be suitable in a large number of occasions, there are still some instances where you need to define your own grid. Within the core developers group of VMStools, we have decided not to use any km or nm based grids but only longitude and latitude based grids. As all calculations are based on the assumption that the earth is spherical, we wouldn't be able to use these tools anymore if we would move to km or nm notation. We would be happy to embed successful code to perform these analyses in the package.
+Although the spatial grids just discussed might be suitable in a large number of occasions, there are still some instances where you need to define your own grid. For VMStools, almost all calculations are based on the assumption that the earth is spherical (WGS 84 projection), and we wouldn't be able to use these tools anymore if we would move to km or nm notation. There are plenty of functions available online though to make conversion in other projections. 
 
-VMStools relies on a secondary package for spatial data storage and analyses, the sp package by Bivand et al. If you plan to do a lot of spatial analyses in R, in combination with VMS (basically the type of analyses you'll see from here and onwards) I can recommend you read the first chapters of his book <i><a href='http://books.google.nl/books?hl=nl&lr=&id=4gg8yx_lcj0C&oi=fnd&pg=PR7&dq=bivand,+sp,+R&ots=yzdH3v5-7G&sig=cGG9UC3rlreQxzlVROJXTKbxmyE#v=onepage&q=bivand%2C%20sp%2C%20R&f=false'>Applied spatial analyses with R (2008)</a></i>, especially chapter 2 on the different classes. It is not an easy read, but it will help you to understand how most of these analyses work together with polygons, shapefiles and data storage.
+VMStools relies on a secondary package for spatial data storage and analyses, the sf package. If you plan to do a lot of spatial analyses in R, in combination with VMS (basically the type of analyses you'll see from here and onwards) I can recommend you read up on how to use sf.
 
 Let's define our first custom grid
 
@@ -126,29 +126,44 @@ xrange <- range(x,na.rm=T)
 yrange <- range(y,na.rm=T)
 
 #returns a grid with 11 cells in the x-direction and 11 in the y-direction
-Grid <- createGrid(xrange,yrange,1,0.5,type="SpatialPixels") #just like an ICES rectangle grid
+Grid <- createGrid(xrange,yrange,1,0.5,type="Grid") #just like an ICES rectangle grid
 
 #Let's see what is stored in the 'Grid' object
-slotNames(Grid)
->[1] "coords"      "grid"        "grid.index"  "bbox"        "proj4string"
-Grid@coords #is the same as...
-coordinates(Grid) #I prefer this way, works more often with other 'sp' objects too!
+Grid
+> Geometry set for 169 features                                                                         
+Geometry type: POLYGON                                                                                
+Dimension:     XY                                                                                     
+Bounding box:  xmin: -6 ymin: 49.5 xmax: 7 ymax: 56                                                   
+CRS:           NA                                                                                     
+First 5 geometries:                                                                                   
+POLYGON ((-6 49.5, -5 49.5, -5 50, -6 50, -6 49...                                                    
+POLYGON ((-5 49.5, -4 49.5, -4 50, -5 50, -5 49...                                                    
+POLYGON ((-4 49.5, -3 49.5, -3 50, -4 50, -4 49...                                                    
+POLYGON ((-3 49.5, -2 49.5, -2 50, -3 50, -3 49...                                                    
+POLYGON ((-2 49.5, -1 49.5, -1 50, -2 50, -2 49...
 
-plot(Grid); map.axes()
+st_coordinates(Grid) 
+#- or get the centroids
+st_coordinates(st_centroids(Grid))
+
+plot(Grid); axis(1); axis(2)
 ```
 
 Now you've defined your own grid, but obviously you want to link, e.g. your VMS data points, to this grid. In other words, you want to know in which grid cell each of your VMS positions would fall. Why is this handy? Primarily because you can now calculate certain indicators based on a user-defined grid (e.g. kg of cod in a certain area) and it allows you to combine different data sources within the same grid! But more on that later... First, let's see in which grid cell all the VMS positions fall.
 
 ```
 #Get some tacsat positions, and link them to the Grid
-over(SpatialPoints(coordinates(somePos)),Grid)
->658237 658238 662888 662889 662890 662891 
-   137    137    137    137    137    137
-#This output really means that all 6 positions in 'somePos' are located in grid cell 87 of coordinates(Grid)
-coordinates(Grid)[137,]
+# We first need to convert out position data to an 'sf' object as well
+
+somePos_sf <- st_as_sf(somePos,coords=c("SI_LONG","SI_LATI"))
+st_over(somePos_sf,Grid)
+> 49 49 49 49 49 49
+#This output really means that all 6 positions in 'somePos' are located in grid cell 49 of st_coordinates(st_centroid(Grid))
+st_coordinates(st_centroid(Grid))[49,]
+st_coordinates(Grid)[which(st_coordinates(Grid)[,4]==49),]
 
 #Now for the full tacsat dataset, and summarize the result immediately
-table(over(SpatialPoints(coordinates(tacsat[,c("SI_LONG","SI_LATI")])),Grid))
+table(st_over(st_as_sf(tacsat,coords=c("SI_LONG","SI_LATI")),Grid))
 ```
 
 ### Exercise 3 ###
@@ -159,13 +174,10 @@ All you actually need to aggregate again over a certain grid is the 'over' funct
 
 ```
 #Turn tacsat in the 'coordinates' class
-coordTacsat <- coordinates(tacsat[,c("SI_LONG","SI_LATI")])
-
-#And thereafter turn it into the SpatialPoints class
-SPtacsat <- SpatialPoints(coordTacsat)
+coordTacsat <- st_as_sf(tacsat,coords=c("SI_LONG","SI_LATI"))
 
 #Which grid cells do match with the tacsat points?
-index <- over(SPtacsat,Grid) #the overlay function is being deprecated, we now use  'over'
+index <- st_over(coordTacsat,Grid)
 tacsat$INDEX <- index
 
 #Do something whacky for a change, and take the mean heading in a grid cell
