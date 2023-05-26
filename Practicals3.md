@@ -228,7 +228,7 @@ tacsatp$SI_STATE[idx] <- 1
 # you might encounter some warnings or even errors, that is not a problem.
 
 tacsatEflalo      <- splitAmongPings(tacsat=subset(tacsatp,LE_GEAR == "TBB" & format(SI_DATIM,format="%Y")==1801),eflalo=subset(eflalo,LE_GEAR == "TBB"),
-variable="all",level="day",conserve=T)
+variable="all",level=c("day","ICESrectangle","trip"),conserve=T)
 
 #Quickly add a 'year' column to eflalo
 eflalo$LE_CYEAR   <- format(as.POSIXct(eflalo$LE_CDAT, tz = "GMT", format = "%d/%m/%Y"),format="%Y")
