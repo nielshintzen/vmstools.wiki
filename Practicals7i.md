@@ -113,7 +113,7 @@ eflalo$LE_EUROS		  <- rowSums(eflalo[,grep("LE_EURO_",colnames(eflalo))],na.rm=T
 
 ```
 
-## 5. Assign length classes, metiers and spatial references to our records.
+## Assign length classes, metiers and spatial references to our records.
 Now it's time to start to use the ICES vocabulary. Nice enough has ICES made a package available that helps us with this. Use `install.packages("icesVocab", repos = "https://ices-tools-prod.r-universe.dev")` to install this package that allows you access to all the icesVocab components. 
 
 ### Length classes
@@ -297,7 +297,7 @@ eflaloNM$kwHour         <- eflaloNM$VE_KW * eflaloNM$INTV
 ### Exercise 1 ###
   1. Assign the level 6 metiers for the other 3 types of fisheries we found as well.
 
-## Calculating Swept Area Ratio ##
+## Calculating Swept Area Ratios ##
 
 The ICES products showing the Swept Area Ratios can be found here: https://ices-library.figshare.com/articles/dataset/Data_for_OSPAR_request_on_the_production_of_spatial_data_layers_of_fishing_intensity_pressure/18601508
 
