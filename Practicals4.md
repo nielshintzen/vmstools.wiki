@@ -144,7 +144,7 @@ POLYGON ((-2 49.5, -1 49.5, -1 50, -2 50, -2 49...
 
 st_coordinates(Grid) 
 #- or get the centroids
-st_coordinates(st_centroids(Grid))
+st_coordinates(st_centroid(Grid))
 
 plot(Grid); axis(1); axis(2)
 ```
