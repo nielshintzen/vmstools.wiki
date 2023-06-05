@@ -455,8 +455,7 @@ All in all, a lot to play with in a rather flexible way.
 
 ### Exercise 5 ###
   1. Calculate the total area trawled by the TBB gears only (in 1800)
-  2. Calculate the proportion of the total surface the TBB has trawled (in 1800)
-  3. In how many grid cells was the trawling intensity > 0.5? (i.e. where has the area trawled exceeded the surface of the area)
+  2. In how many grid cells was the trawling intensity > 0.5? (i.e. where has the area trawled exceeded the surface of the area)
   
 <details><summary>Show answer</summary>
   <p>
@@ -484,8 +483,9 @@ for(iYr in c(1800:1801)){
   #- add the data to the grid object
   grd[agg$grID,grep(iYr,colnames(grd))] <- agg$TR_AREA
 }
-#- we need to drop 'units' from the surface column, therefore we convert to 'numeric' first. 
 which(an(st_drop_geometry(grd)$TR_AREA_1800) > (0.5*an(st_drop_geometry(grd)$surface)))
+
+
 ```
   </p>
 </details>
