@@ -164,7 +164,9 @@ head(eflalo[,32:52])
 <details><summary>Show answer</summary>
   <p>
   1. See the tacsat and eflalo description (available under the download tab) for more info<p>
+
   2. The two new classes are: 'factor' and 'logi' for logical. Logical can only take two value, either TRUE or FALSE. Factor might look like a number or a character, but is neither of both. It is a sort of category classification, like in clinical tests where you might have a group A and B which have e.g. a treatment in common but both groups come from different cities.<p>
+
   3. That would be 3050242 KG of plaice. You'll get that by using the following code: `sum(eflalo$LE_KG_PLE,na.rm=T)`
   
   </p>
@@ -217,7 +219,9 @@ eflalo <- formatEflalo(eflalo)
   <p>
 
   1. Run the `str(eflalo)` command to see if your formats are correct<p>
+
   2. If columns out of your eflalo dataset are not yet in the right format, this function will convert those columns into the right format. Check before and after using the function with `str(eflalo)`.<p>
+    
   3. I hope so, but please consult one of the instructors if you get stuck
   
   </p>
