@@ -178,7 +178,7 @@ ggplot(data=REMlandings,aes(x=Species,y=EURO)) + geom_bar(stat="identity") + the
 eflalo$LE_MET_5 <- NA
 eflalo$LE_MET_5[idxCSH] <- "CRU"
 eflalo$LE_MET_5[idxNEP] <- "MCD"
-eflalo$LE_MET_5[idxDMF] <- "DEF"
+eflalo$LE_MET_5[idxDEF] <- "DEF"
 eflalo$LE_MET_5[idxREM] <- "SPF" #this category is not very accurate, as there are other demersal fish in there as well
 
 metierL5        <- getCodeList("TargetAssemblage")
@@ -246,7 +246,54 @@ for(i in 1:nrow(metiers)){
 
 ```
 
-That was quite a hassle, but we need this to assign a 'benthis metier' to our data as this will allow us to calculate swept area rations. 
+
+### Exercise 1 ###
+  1. Is there a difference in species composition and spatial location for the TBB level 6 metiers?
+
+  <details><summary>Show answer</summary>
+  <p>
+    
+1. To get an answer to this question we can split up our data into the different metier types we have. `table(eflalo$LE_MET_6` which are apparently 3 different metiers. We have one metier with very small mesh sizes, one with intermediate mesh sizes (the dominant metier here) and one with large meshes. Let's first look at the spatial distribution. 
+
+```
+metiersL6 <- names(table(eflalo$LE_MET_6))
+p1 <- plotTools(subset(eflalo,LE_MET_6==metiersL6[1]),level="ICESrectangle",xlim=c(-4,10),ylim=c(50,60),log=T,returnPlot=T)
+
+p2 <- plotTools(subset(eflalo,LE_MET_6==metiersL6[2]),level="ICESrectangle",xlim=c(-4,10),ylim=c(50,60),log=T,returnPlot=T)
+
+p3 <- plotTools(subset(eflalo,LE_MET_6==metiersL6[3]),level="ICESrectangle",xlim=c(-4,10),ylim=c(50,60),log=T,returnPlot=T)
+
+require(gridExtra)
+grid.arrange(p1$plot,p2$plot,p3$plot,ncol=3)
+```
+So at least it is pretty clear that the larger mesh size are further north, the smaller mesh sizes are around the Dutch coastline and the intermediate one is all around the (southern) North Sea.
+
+Now let's look at the species composition
+
+```
+require(tidyr)
+specCols     <- colnames(eflalo)[grep("LE_KG_",colnames(eflalo))]
+specCompMet6 <- eflalo %>% 
+                #analyse by metier group
+                group_by(LE_MET_6) %>% 
+                #sum each of the species columns
+                summarize(across(all_of(specCols),\(x) sum(x,na.rm=T))) %>%  
+                #ungroup to convert from wide to relational format
+                ungroup() %>% pivot_longer(cols=specCols,names_to="Species",values_to="KG") %>% 
+                #only take catches > 0 and group again to sort and take the top records
+                filter(KG>0) %>% group_by(LE_MET_6)  %>%
+                arrange(LE_MET_6,KG) %>% top_n(7)
+
+ggplot(data=specCompMet6,aes(x=Species,y=KG)) + geom_bar(stat="identity") + theme_bw() + facet_wrap("LE_MET_6",scales="free")
+```
+
+There clearly is a difference. The bigger mesh size metier only seems to catch plaice while the intermediate mesh size has a clear mixture of sole and place. I was not expecting to see the species as listed for the smallest mesh size as this is usually a shrimp fishery! Something must be wrong with the data in this example dataset!
+
+  </p>
+</details>
+
+
+So far it's been quite a hassle, but we need this to assign a 'benthis metier' to our data as this will allow us to calculate swept area rations. 
 
 A final part of the ICES datacall is to associate the species caught and their value as registered in the logbooks with the VMS pings. We've done that before using the splitAmongPings function which we'll use here now again. 
 
@@ -293,9 +340,6 @@ eflaloNM                <- merge(eflaloNM,res,by="FT_REF")
 eflaloNM$INTV           <- eflaloNM$INTV / eflaloNM$nrRecords
 eflaloNM$kwHour         <- eflaloNM$VE_KW * eflaloNM$INTV
 ```
-
-### Exercise 1 ###
-  1. Assign the level 6 metiers for the other 3 types of fisheries we found as well.
 
 ## Calculating Swept Area Ratios ##
 
@@ -379,7 +423,33 @@ grd$SAR  <- grd$SA / grd$Area
   1. Find the latest ICES advice for OSPAR on spatial layers and make a map of the SAR for the year 2020
 
 
+<details><summary>Show answer</summary>
+  <p>
+    
+1. Navigate to ices.dk -> advice -> latest advice. Then search on the page for 'OSPAR' and look up the technical service with reference to spatial layers. Click the link and then a new window pops up which displays the actual advice. But, we're looking for data files. If you scroll down on the page (not the advice), you can find a link to the supplemented data files which can be found at https://doi.org/10.17895/ices.data.8294. If we go there, we can download the shapefiles. In that list, there is a 'total-2020.shp' file, let's read that one in and make a pretty map.
 
+```
+t2020 <- st_read("C:/Downloads/ICES.2021.OSPAR_production_of_spatial_fishing_pressure_data_layers/shapefiles/total-2020.shp")
+
+#- Set some colour scheme and elimate empty cells
+require(RColorBrewer)
+colintens   <- brewer.pal(9,"YlOrRd")  #colour for fishing intensity
+cols <- c(NA,colintens)[cut(t2020$sar,breaks=c(-1,0,0.05,0.1,0.2,0.5,1,2,5,10,500))]
+isNA <- which(is.na(cols))
+
+
+#- Let's plot the map of europa, with on top the gridcells with info and we style our own legend
+
+data(europa)
+ggplot() + geom_sf(data=europa,fill="darkgrey",colour=1) +
+           geom_sf(data=st_geometry(t2020[-isNA,]),aes(fill=cols[-isNA]),colour=NA) + theme_bw() + xlim(-4,10) + ylim(50,60) + geom_sf(data=europa,fill="darkgrey",colour=1) + xlab("Longitude") + ylab("Latitude") + 
+           guides(fill=guide_legend(title="Swept Area Ratio (SAR)")) + 
+           scale_fill_manual(values = c(rev(colintens)),
+                    labels=rev(c("0 <= 0.05","0.05 <= 0.1", "0.1 <= 0.2","0.2 <= 0.5","0.5 <= 1","1 <= 2","2 <= 5","5 <= 10","> 10")))
+
+```
+  </p>
+</details>
 
 
 
