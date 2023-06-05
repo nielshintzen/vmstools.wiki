@@ -84,8 +84,8 @@ Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 
 
 <details><summary>Show answer</summary>
   <p>
-  1. See the tacsat and eflalo description (available under the download tab) for more info
-  2. 'chr' stands for 'character', a string of letters. 'num' stands for 'numeric', which is a number with decimal places.
+  1. See the tacsat and eflalo description (available under the download tab) for more info<p>
+  2. 'chr' stands for 'character', a string of letters. 'num' stands for 'numeric', which is a number with decimal places.<p>
   3. Perhaps you've seen 'int' for 'integer' which is a full real number (no digits). You'll come across 'list', 'factor', 'matrix', 'array' or 'data.frame' a lot.
 
   </p>
