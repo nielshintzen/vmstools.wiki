@@ -231,7 +231,7 @@ save(eflalo,file="./output/eflaloClean.RData")
 ```
 
 #Find tacsat records with mesh size > 150mm
-idx <- which(eflaloLE_MSZ > 150)
+idx <- which(eflalo$LE_MSZ > 150)
 #Remove them from your file
 eflalo <- eflalo[-idx,]
 #count how many there were
