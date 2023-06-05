@@ -98,81 +98,33 @@ r+geom_bar(bin=1,aes(fill=LE_GEAR)) + ylab("EURO")
 <details><summary>Show answer</summary>
   <p>
 
-We take the approach as outlined above and follow these steps to get to the three questions under exercise 1.
+1. We will filter for vessels larger than 24m (that info we need to get first from the eflalo file) and for the closed area. Then all we need to do is to sum the total value column.
+```
+require(dplyr) 
+tacsatEflalo$VE_LEN <- eflalo$VE_LEN[match(tacsatEflalo$FT_REF,eflalo$FT_REF)]
 
-  1. clean the tacsat and eflalo data
-  2. merge them together
-  3. select bottom trawling gear only
-  4. perform activity analyses and take fishing activity only
-  5. define the width of the gear
-  6. define the grid
+tacsatEflalo %>% filter(closed==T, VE_LEN > 24) %>% summarize(revenue=sum(LE_TOT_VAL,na.rm=T)) 
 
 ```
+<p>
 
-library(vmstools)
-data(tacsat); data(eflalo)
+2. 
 
+We simply add a grouping by month to the code above to get the monthly aspect into the analysis.
 
-# 1) We skip cleaning the dataset here, but load our pre-saved results
-load("D:/output/tacsatClean.RData")
-load("D:/output/eflaloClean.RData")
-
-# 2) Merging eflalo and tacsat
-tacsatp <- mergeEflalo2Tacsat(eflalo,tacsat)
-tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
-
-# 3) Select bottom gear only
-tacsatp <- subset(tacsatp,LE_GEAR == "TBB" & year(tacsatp$SI_DATIM) == 1800)
-eflalo  <- subset(eflalo,LE_GEAR == "TBB")
-
-# 4) Perform activity
-storeScheme <- activityTacsatAnalyse(tacsatp, units = "year", analyse.by = "LE_GEAR",
-identify="means")
-
-res           <- activityTacsat(tacsatp,units="year",analyse.by="LE_GEAR",storeScheme,
-plot=TRUE,level="all")
-tacsatp$SI_STATE <- res
-# Take fishing pings only
-tacsatp     <- subset(tacsatp,SI_STATE == "f")
-
-# 5) Define with of the gear
-# Often, you have a gear width column in your dataset. In that case, the line below
-# adds the withd of a gear to the tacsat file.
-tacsatp$LE_WIDTH <- eflalo$LE_WIDTH[match(tacsatp$FT_REF,eflalo$FT_REF)]
-
-# In our case however, the eflalo dataset does not contain an LE_WIDTH column, so we have to make something up
-tacsatp$LE_WIDTH <- 2*12 #two beams of each 12m wide
-
-# 6) Define the grid
-grd <- createGrid(xrange=range(tacsatp$SI_LONG),
-yrange=range(tacsatp$SI_LATI),
-resx=0.1,resy=0.05,type="GridDF") #Let's take a tenth of an ICES rectangle for a start
-
-# 7) Turn your tacsat points into sf points and project them on the grid
-coords <- st_as_sf(tacsatp,coords=c("SI_LONG","SI_LATI"))
-tacsatp$grID <- st_over(coords,grd)
-
-#8) Calculate area trawled per grid cell via the aggregate function
-kmTrawled <- aggregate(tacsatp$INTV/60 * tacsatp$SI_SP * 1.852 * tacsatp$LE_WIDTH/1000,
-by=list(tacsatp$grID),FUN=sum,na.rm=T)
-colnames(kmTrawled) <- c("grID","km2")
+ ```
+ require(lubridate)
+ tacsatEflalo$SI_MONTH <- month(tacsatEflalo$SI_DATIM)
+ tacsatEflalo %>% filter(closed==T, VE_LEN > 24) %>% group_by(SI_MONTH) %>% summarize(revenue=sum(LE_TOT_VAL,na.rm=T)) 
 ```
-1) Ok, we're there, that was a lot of work for calculation 1. The answer is: `sum(kmTrawled$km2)`
+<p>
 
-2) Now on to number 2, which is a bit simpler given our preparation above.
+3. For value we have created the 'LE_TOT_VAL' column, we can do the same for the KGs. 
 ```
+tacsatEflalo$LE_TOT_KG <- rowSums(tacsatEflalo[grep("LE_KG_",names(tacsatEflalo))],na.rm=T)
 
-#9) Put the area trawled inside the grid data.frame
-grd@data[kmTrawled$grID,1] <- kmTrawled$km2
-
-#10) Calculate the surface area of each grid cell
-grd  <- surface(grd)
-
-#11) Now we can calculate proportion of total surface trawled (by gridcell)
-grd@data$proptrawled <- grd@data$data / grd@data$cellArea
-hist(grd@data$proptrawled[grd@data$proptrawled>0],breaks=100,xlab="Proportion trawled")
+tacsatEflalo %>% summarize(kgs=sum(LE_TOT_KG,na.rm=T)) 
 ```
-
     
   </p>
 </details>
@@ -229,6 +181,36 @@ summarizeTacsat(tacsatEflalo)
   2. What gear do they use?
   3. Which harbour do they land in?
 
+<details><summary>Show answer</summary>
+  <p>
+
+1. We can take the object created in the practical above that had the percentage of value in the closed area by vessel, the 'IndAnalysis' object. Then we filter the conditions we require and simply count the number of vessels. 
+
+`IndAnalysis %>% filter(SI_YEAR == 1800, closed==T, valPerc > 50) %>% summarize(numVessels = n_distinct(VE_REF))`
+
+<p>
+
+2. We need to get the vessel names out from the previous exercise so we can use that information for a new subsetting. 
+
+``` 
+subInd  <- IndAnalysis %>% filter(SI_YEAR == 1800, closed==T, valPerc > 50) 
+VE_REFs <- unique(subInd$VE_REF)
+tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique(LE_GEAR),.by=VE_REF)
+```
+<p>
+
+3. We need to add the landing harbour information from the logbooks to the tacsatEflalo file first, then we can check in which harbours they are landing
+
+``` 
+tacsatEflalo$FT_LHAR <- eflalo$FT_LHAR[match(tacsatEflalo$FT_REF,eflalo$FT_REF)]
+
+tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique(FT_LHAR),.by=VE_REF)
+```
+So that would be harbours HD which is Den Helder in the Netherlands, and IJM which would be IJmuiden and SL which is Stellendam. Feel free to google these places. 
+
+  </p>
+</details>
+
 ## Estimating aggregation of fishing ##
 
 The way fisheries aggregate determines how much they are affected by Natura 2000 areas and how much area they leave aside and remains untrawled. Nick Ellis and co-authors in 2014 published a paper on how
@@ -274,6 +256,20 @@ box()
 ### Exercise 3 ###
   1. How much 'effort' is used in each of the 3 fishery types
   2. What is the area unfished in each of the 3 fishery types
+
+<details><summary>Show answer</summary>
+  <p>
+
+  1. In all cases we work with a 50% probability of an grid cell being trawled. We take 10.000 draws which then equals out to 5000 units of effort. From the data we can also see that it's close to that value.
+  `sum(bdat); sum(pdat); sum(ndat)`
+
+  <p>
+
+  2. We need to count the number of zero's in our SA matrix or the datastrings themselves and divide that by the total number of records. 
+  `length(which(bdat==0))/length(bdat); length(which(pdat==0))/length(pdat);length(which(ndat==0))/length(ndat);`
+
+  </p>
+</details>
 
 The one thing we notice is this theoretical example is that there are no clusters of fishing, as we usually see. Hotspots are simply often clustered together. 
 Generating such a pattern is not too complicated, but it involves getting some sort of spatial-correlation structure up and running. 
@@ -334,6 +330,15 @@ legend("topright",fill=1:4,legend=colnames(comb))
 
 ### Exercise 4 ###
   1. What is the value 0.2 doing in the 'aggre <- matr...' line? What does it represent?
+
+<details><summary>Show answer</summary>
+  <p>
+
+  1. That is the aggregation parameter that we're using to simulate this data
+  
+  </p>
+</details>
+
 
 Finally, let's find the real aggregation value
 
@@ -451,9 +456,39 @@ All in all, a lot to play with in a rather flexible way.
 ### Exercise 5 ###
   1. Calculate the total area trawled by the TBB gears only (in 1800)
   2. Calculate the proportion of the total surface the TBB has trawled (in 1800)
-  3. In how many grid cells was the trawling intensity > 1? (i.e. where has the area trawled exceeded the surface of the area)
+  3. In how many grid cells was the trawling intensity > 0.5? (i.e. where has the area trawled exceeded the surface of the area)
   
+<details><summary>Show answer</summary>
+  <p>
+1. We need to assign gears to our VMS data first, then make a selection for TBB in the year 1800 and then sum the area trawled. 
 
+```
+tacsatp$LE_GEAR <- eflalo$LE_GEAR[match(tacsatp$FT_REF,eflalo$FT_REF)]
+tacsatp %>% filter(year(SI_DATIM)==1800, LE_GEAR == "TBB") %>% summarize(AreaTrawled=sum(TR_AREA,na.rm=T))
+```
+<p>
+
+2. We will do this by re-using the code provided above but making an additional selection now for gear type. That will give us, within our grid, the swept areas which we can then check against the surface area of the gridcell itself (of which we take half).
+```
+grd$TR_AREA_1800 <- 0
+grd$TR_AREA_1801 <- 0
+for(iYr in c(1800:1801)){
+  subTacsat <- subset(tacsatp,year(SI_DATIM)==iYr & LE_GEAR == "TBB")
+  sp <- st_as_sf(subTacsat,coords=c("SI_LONG","SI_LATI"),crs=st_crs(4326))
+
+  #The spatial grid dataframe is a long list (nrow(spgDF@data)) and the idx tells me which row number (associated with a grid cell) the VMS ping is located in.
+  idx <- st_over(sp,grd)
+  agg <- aggregate(subTacsat$TR_AREA,  by=list(idx),FUN=sum,na.rm=T)
+  colnames(agg) <- c("grID","TR_AREA")
+
+  #- add the data to the grid object
+  grd[agg$grID,grep(iYr,colnames(grd))] <- agg$TR_AREA
+}
+#- we need to drop 'units' from the surface column, therefore we convert to 'numeric' first. 
+which(an(st_drop_geometry(grd)$TR_AREA_1800) > (0.5*an(st_drop_geometry(grd)$surface)))
+```
+  </p>
+</details>
 
 
 
