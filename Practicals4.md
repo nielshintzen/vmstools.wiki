@@ -42,6 +42,8 @@ head(tacsatCompare)
   <p>
     
   1. It means that some of the rectangles could not be converted into longitude - latitude positions.
+  <p>
+
   2. The trick here is that converting a GPS position to an ICES rectangle is based on a simple calculation. Even if GPS positions are located outside the ICES region, the simple calculation can still be applied (but results in odd rectangle names). The conversion back however, relies on a bit more than a simple calculation and hence throws you a warning for the odd rectangle names out there. Below you'll find where these points are located
 
 ```
@@ -141,6 +143,7 @@ tacsatEflalo$LE_SPAT <- CSquare(tacsatEflalo$SI_LONG,tacsatEflalo$SI_LATI,degree
 #Aggregate the COD catches
 aggregate(tacsatEflalo$LE_KG_COD,by=list(tacsatEflalo$LE_SPAT),FUN=sum,na.rm=T)
 ```
+<p>
 
 2. Have a look at Practical 9, where a template for a plotting routine is given
     
@@ -219,7 +222,8 @@ sort(table(st_over(st_as_sf(tacsat,coords=c("SI_LONG","SI_LATI")),Grid)))
 #Apparently, gridcell 76 has 7524 records associated
 st_coordinates(Grid)[76,] # 4-longitude by 50 latitude
 ```
-
+<p>
+  
 2. `ggplot() + geom_sf(data=Grid) + geom_sf(data=Grid[76],aes(fill="76"))`
     
   </p>

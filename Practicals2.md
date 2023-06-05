@@ -103,7 +103,9 @@ points(x=pih$SI_LONG,y=pih$SI_LATI,col="red",pch=19,cex=0.5)
   <p>
     
   1. That is Helgoland harbour
+  <p>
   2. In total 3839. You'll get to this number by checking: `data(harbours); nrow(harbours)`
+  <p>
   3. Please read the help file of 'harbours' `?harbours`  The range defines the radius, from the harbour midpoint, the harbour spans. I.e. every VMS point inside this 'range' is classified as being in harbour.
   
   </p>
@@ -132,6 +134,7 @@ Note that this cleaning describes the absolute basic parts you need to screen fo
   <p>
     
   1. Have a look at the Nations of vessels present in your dataset. Often you can have access to VMS pings of foreign vessels but not have access to logbook data. You could also screen for artefacts in GPS positions. I've seen for example simple plots of VMS points with strange patterns popping up because a mistake was made in converting from minute to decimal notation.
+  <p>
   2. `table(tacsat$VE_COU)`; `plot(tacsat$SI_LONG,tacsat$SI_LATI,pch=".",type="p")`
 
   </p>
@@ -234,8 +237,9 @@ eflalo <- eflalo[-idx,]
 #count how many there were
 print(length(idx))
 ```
-
+<p>
 2. Let's make a selection of these vessels and then look at their characteristics in two ways
+
 ```
 
 #eflaloLV = eflalo Large Vessels

@@ -124,8 +124,11 @@ points(VMShf$SI_LONG[cHs[[3]][1,2]],VMShf$SI_LATI[cHs[[3]][1,2]],pch=19,col="blu
 ```
 The interpolation is rather different because the heading at both VMS positions is quite different from the heading you would expect when
 a vessel would steam straight to the next VMS point.
+<p>
 
 2. `distanceInterpolation(cHs[3])` or `distance(cHs[[3]][2:100,1],cHs[[3]][2:100,2],cHs[[3]][3:101,1],cHs[[3]][3:101,2])` and `distanceInterpolation(SL[3])`
+<p>
+  
 3. The speed can be calculated if we know the time it took to get from point x to point y and if we know the distance travelled:
 ```
 

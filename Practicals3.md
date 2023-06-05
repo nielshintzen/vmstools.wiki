@@ -72,6 +72,7 @@ unique(subT$VE_REF) == unique(subE$VE_REF)
 range(subT$SI_DATIM); subE[,c("FT_DDAT","FT_DTIME","FT_LDAT","FT_LTIME")]
 ```
 
+<p>
 2. Check with this line of code: `table(tacsatp$LE_GEAR)`
 
 </p>
@@ -278,6 +279,8 @@ In this practical you've come across a lot of example code where each of the fun
   <p>
     
   1. There are a number of differences, so it's not a surprise there is a large difference in KG's. First checking the KG's in both datasets by: `sum(eflalo$LE_KG_PLE)` and `sum(tacsatEflalo$LE_KG_PLE)`. The difference in KG is approx. 1368879. 
+  <p>
+    
   2. This because the eflalo dataset spans both the years 1800 and 1801. Also, be aware that if in the 'splitAmongPings' function, the 'conserve' option would be turned off, the KGs would be even lower in the tacsatEflalo dataset.  
 
   </p>
