@@ -107,6 +107,42 @@ Obviously, we could do a bit of tuning here and there to make the performance of
   2. What is the difference in distance traveled between the two types of interpolation? (try and use the 'distance' function to do it yourself)
   3. What would be the associated speed of the vessel under the two different interpolation scenarios?
 
+<details><summary>Show answer</summary>
+  <p>
+    
+1. Here is the code to plot the second interpolation.
+```
+
+#- Set the xlim and ylim of the plot
+xrange <- range(c(cHs[[3]][-1,1],SL[[3]][-1,1]),na.rm=T)
+yrange <- range(c(cHs[[3]][-1,2],SL[[3]][-1,2]),na.rm=T)
+plot(cHs[[3]][-1,1],cHs[[3]][-1,2],type="l",xlim=xrange,ylim=yrange,xlab="Longitude",ylab="Latitude",
+asp=1/lonLatRatio(mean(xrange),mean(yrange)))
+lines(SL[[3]][-1,1],SL[[3]][-1,2],col=2,lty=2)
+points(VMShf$SI_LONG[cHs[[3]][1,1]],VMShf$SI_LATI[cHs[[3]][1,1]],pch=19,col="blue")
+points(VMShf$SI_LONG[cHs[[3]][1,2]],VMShf$SI_LATI[cHs[[3]][1,2]],pch=19,col="blue")
+```
+The interpolation is rather different because the heading at both VMS positions is quite different from the heading you would expect when
+a vessel would steam straight to the next VMS point.
+
+2. `distanceInterpolation(cHs[3])` or `distance(cHs[[3]][2:100,1],cHs[[3]][2:100,2],cHs[[3]][3:101,1],cHs[[3]][3:101,2])` and `distanceInterpolation(SL[3])`
+3. The speed can be calculated if we know the time it took to get from point x to point y and if we know the distance travelled:
+```
+
+#Calculate the distance of the interpolation
+distcHs <- distanceInterpolation(cHs[3])
+distSL  <- distanceInterpolation(SL[3])
+#Calculate the time difference between the two connected VMS pings (but first make a date-time column in the VMShf dataset
+VMShf$SI_DATIM <- as.POSIXct(paste(VMShf$SI_DATE,VMShf$SI_TIME),format="%d/%m/%Y %H:%M")
+timecHs <- difftime(VMShf$SI_DATIM[cHs[[3]][1,2]],VMShf$SI_DATIM[cHs[[3]][1,1]],units="mins")
+#Calculate associated speed
+distcHs / (as.numeric(timecHs)/60) #7.8 km/h
+distSL  / (as.numeric(timecHs)/60) #6.2 km/h
+```
+
+  </p>
+</details>
+
 ## From here onwards ##
 
 Once the tacsat data is interpolated some other possibilities remain. It is, for example, possible to add a certain width of a gear to the interpolation. This might be handy when you want to reconstruct trawling tracks at approximately the right scale. Or you could focus on the uncertainty associated with interpolated tracks to test if areas have remained unfished for some time.
@@ -183,7 +219,8 @@ What you can see in the picture is the VMS point (the dot), the interpolated lin
 bearing(3.7,51.8,3.6,51.8) #heading into a 270 degree compass course
 
 #If you are interested where you will end up with a certain bearing and distance to travel, you can use this
-distance(3.7,51.8,3.6,51.8) #what distance have I traveled?
+distance(3.7,51.8,3.6,51.8) 
+#what distance have I traveled?
 destFromBearing(3.7,51.8,270.0393,6.876387) #starting from the same point, traveling with the bearing and distance calculated, do I end up at the same point?
 ```
 
@@ -194,7 +231,8 @@ It is recommended to be specific when calculating the area trawled using the 'ad
 
 Obviously, interpolation isn't without uncertainty either. Hence, tools have been developed to show / calculate this uncertainty and to allow us to do other analyses on the basis of those results. It should be stressed, however, that we are talking about uncertainty in the track of the interpolation, not the VMS position itself.  Remember that the VMS 'pings' aren't without error (although it is probably negligible in the grand scheme of things).
 
-From the interpolation and VMS points themselves, we can already distill a bit of guidance on how to construct 'confidence intervals'.
+From the interpolation and VMS points themselves, we can already distill a bit of g
+uidance on how to construct 'confidence intervals'.
 
   1. Confidence at the VMS pings equals 1
   2. The further away from, either of these two points, the lower the certainty.

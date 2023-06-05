@@ -38,6 +38,24 @@ head(tacsatCompare)
   1. When executing the function 'ICESrectangle2LonLat' a warning was given. What does this warning mean?
   2. Can you find out the locations of the points not converted back to longitude,latitude? Does this make sense?
 
+<details><summary>Show answer</summary>
+  <p>
+    
+  1. It means that some of the rectangles could not be converted into longitude - latitude positions.
+  2. The trick here is that converting a GPS position to an ICES rectangle is based on a simple calculation. Even if GPS positions are located outside the ICES region, the simple calculation can still be applied (but results in odd rectangle names). The conversion back however, relies on a bit more than a simple calculation and hence throws you a warning for the odd rectangle names out there. Below you'll find where these points are located
+
+```
+require(ggplot2); require(dplyr)
+idx <- which(is.na(pos$SI_LONG)==T)
+map <- map_data("world") %>% filter(long > -23 & long < 30 & lat> -50 & lat < 60)
+ggplot(map, aes(long, lat)) +
+  geom_polygon(aes(group = group, fill = "darkgrey")) + 
+  coord_quickmap(xlim=range(tacsat$SI_LATI[idx]),ylim=range(tacsat$SI_LATI[idx])) + geom_point(data=tacsat[idx,],aes(x=SI_LONG,y=SI_LATI,colour=2))
+```
+
+  </p>
+</details>
+
 We can of course do similar things with the logbook data
 
 ```
@@ -111,6 +129,24 @@ Observe the difference! This is a much more detailed picture of plaice catch dis
   1. Aggregate COD catches on a CSquare notation of 0.5 degrees
   2. If you are handy with R, can you make your own plot? (else, use plotTools to do it for you)
 
+
+<details><summary>Show answer</summary>
+  <p>
+
+1. The code to do this is rather similar to the aggregation of plaice in the example above. This is how it's done:
+```
+
+#Add 0.5 degree notation to tacsatEflalo
+tacsatEflalo$LE_SPAT <- CSquare(tacsatEflalo$SI_LONG,tacsatEflalo$SI_LATI,degrees=0.5)
+#Aggregate the COD catches
+aggregate(tacsatEflalo$LE_KG_COD,by=list(tacsatEflalo$LE_SPAT),FUN=sum,na.rm=T)
+```
+
+2. Have a look at Practical 9, where a template for a plotting routine is given
+    
+  </p>
+</details>
+
 ## Define your own grid ##
 Although the spatial grids just discussed might be suitable in a large number of occasions, there are still some instances where you need to define your own grid. For VMStools, almost all calculations are based on the assumption that the earth is spherical (WGS 84 projection), and we wouldn't be able to use these tools anymore if we would move to km or nm notation. There are plenty of functions available online though to make conversion in other projections. 
 
@@ -144,7 +180,7 @@ POLYGON ((-2 49.5, -1 49.5, -1 50, -2 50, -2 49...
 
 st_coordinates(Grid) 
 #- or get the centroids
-st_coordinates(st_centroids(Grid))
+st_coordinates(st_centroid(Grid))
 
 plot(Grid); axis(1); axis(2)
 ```
@@ -169,6 +205,25 @@ table(st_over(st_as_sf(tacsat,coords=c("SI_LONG","SI_LATI")),Grid))
 ### Exercise 3 ###
   1. Which grid cell (in coordinate notation) is associated with the highest number of VMS records?
   2. Plot it onto the grid as in the example above
+
+<details><summary>Show answer</summary>
+  <p>
+
+
+1. We first make a summary of all gridcells present in the tacsat dataset, list the highest value and thereafter find the lon-lat position.
+```
+
+#Get a summary of all gridcells present in the tacsat dataset
+sort(table(st_over(st_as_sf(tacsat,coords=c("SI_LONG","SI_LATI")),Grid))) 
+
+#Apparently, gridcell 76 has 7524 records associated
+st_coordinates(Grid)[76,] # 4-longitude by 50 latitude
+```
+
+2. `ggplot() + geom_sf(data=Grid) + geom_sf(data=Grid[76],aes(fill="76"))`
+    
+  </p>
+</details>
 
 All you actually need to aggregate again over a certain grid is the 'over' function, and the definition of your own grid. Once you get the results of the overlay back, you can use this to summarize your results. An example:
 

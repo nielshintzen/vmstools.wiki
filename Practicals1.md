@@ -79,8 +79,18 @@ Apparently, tacsat has class 'data.frame', has 97015 observations (rows), and 8 
 
 ### Exercise 1 ###
   1. Go through the columns of the dataset and try to understand what they mean.
-  1. What are the different classes the tacsat data contains, and what do they mean?
-  1. Which other common classes have you come across in R?
+  2. What are the different classes the tacsat data contains, and what do they mean?
+  3. Which other common classes have you come across in R?
+
+<details><summary>Show answer</summary>
+  <p>
+  1. See the tacsat and eflalo description (available under the download tab) for more info
+  2. 'chr' stands for 'character', a string of letters. 'num' stands for 'numeric', which is a number with decimal places.
+  3. Perhaps you've seen 'int' for 'integer' which is a full real number (no digits). You'll come across 'list', 'factor', 'matrix', 'array' or 'data.frame' a lot.
+
+  </p>
+</details>
+
 
 Have a quick look at the first 5 lines of the tacsat (VMS) data using the R function ```
 head```.
@@ -148,8 +158,17 @@ head(eflalo[,32:52])
 
 ### Exercise 2 ###
   1. Go through the different columns and try to understand what they mean.
-  1. Two other classes are given in the eflalo dataset, what are they and do they make sense?
-  1. How many kilos of plaice (PLE) has been registered in this dataset?
+  2. Two other classes are given in the eflalo dataset, what are they and do they make sense?
+  3. How many kilos of plaice (PLE) has been registered in this dataset?
+
+<details><summary>Show answer</summary>
+  <p>
+  1. See the tacsat and eflalo description (available under the download tab) for more info
+  2. The two new classes are: 'factor' and 'logi' for logical. Logical can only take two value, either TRUE or FALSE. Factor might look like a number or a character, but is neither of both. It is a sort of category classification, like in clinical tests where you might have a group A and B which have e.g. a treatment in common but both groups come from different cities.
+  3. That would be 3050242 KG of plaice. You'll get that by using the following code: `sum(eflalo$LE_KG_PLE,na.rm=T)`
+  
+  </p>
+</details>
 
 If you brought your own data, we can now try to get this into R, if not, we will just save the built-in datasets to disk and read them in.
 
@@ -191,8 +210,18 @@ eflalo <- formatEflalo(eflalo)
 
 ### Exercise 3 ###
   1. Read in your own tacsat and eflalo data (or use the example data), check the formats, are they all correct?
-  1. What happens if you run the formatTacsat and formatEflalo functions?
-  1. Do the new formats make more sense?
+  2. What happens if you run the formatTacsat and formatEflalo functions?
+  3. Do the new formats make more sense?
+
+<details><summary>Show answer</summary>
+  <p>
+
+  1. Run the `str(eflalo)` command to see if your formats are correct
+  2. If columns out of your eflalo dataset are not yet in the right format, this function will convert those columns into the right format. Check before and after using the function with `str(eflalo)`.
+  3. I hope so, but please consult one of the instructors if you get stuck
+  
+  </p>
+</details>
 
 ## Lots of data ##
 VMS and logbook data can be very large in size (e.g. multiple years, lot's of vessels etc) and reading them all in at once might pose problems. It isn't a problem to do the whole job on, for example, a year-by-year basis using a 'loop' and combine the datasets.
@@ -201,6 +230,7 @@ VMS and logbook data can be very large in size (e.g. multiple years, lot's of ve
 
 #First split the tacsat data into a 1800 and 1801 dataset
 # To get a simple tacsat date timestap, use the sortTacsat function
+require(lubridate)
 tacsat <- sortTacsat(tacsat)
 tacsat$YEAR <- year(tacsat$SI_DATIM)
 
@@ -222,8 +252,8 @@ years <- 1800:1801
 path  <- "C:/tmpTacsat/"
 totalTacsat <- numeric()
 for(iYears in years){
-tacsatYr <- readTacsat(paste(path,"tacsat",iYears,".csv",sep=""))
-totalTacsat <- rbindTacsat(totalTacsat,tacsatYr)
+  tacsatYr <- readTacsat(paste(path,"tacsat",iYears,".csv",sep=""))
+  totalTacsat <- rbindTacsat(totalTacsat,tacsatYr)
 }
 head(totalTacsat) #Note the first rows of NA's, needs to be removed
 totalTacsat <- totalTacsat[-1,]
@@ -232,5 +262,41 @@ nrow(totalTacsat) #96882 again!
 
 ### Exercise 4 ###
   1. Split the example dataset into a set with vessel names smaller than 1000 and bigger than thousand and save these to disk.
-  1. Read the separate files in and combine them into one 'totalTacsat' file.
-  1. How many rows of data do you have, and how many columns? Does that match up with the number of rows and columns mentioned earlier in this practical?
+  2. Read the separate files in and combine them into one 'totalTacsat' file.
+  3. How many rows of data do you have, and how many columns? Does that match up with the number of rows and columns mentioned earlier in this practical?
+
+<details><summary>Show answer</summary>
+  <p>
+
+  1. This is a bit tricky, because the vessel names are 'characters' and therefore not numbers. R is not that picky however but let's do it the right way here.
+
+```
+
+#Create a new column with numeric names for the vessel ID's
+tacsat$numericName <- as.numeric(tacsat$VE_REF)
+tacsatPartOne      <- subset(tacsat,VE_REF <  1000)
+tacsatPartTwo      <- subset(tacsat,VE_REF >= 1000)
+
+#Save to disk
+#First set path where I want to save these files
+path2Save          <- "D:/output/" #different on everyones computer
+write.table(tacsatPartOne, file = file.path(path2Save,"tacsatPartOne.csv"), quote = TRUE, sep = ",",
+eol = "\n", na = "NA", dec = ".", row.names = F,col.names = TRUE)
+write.table(tacsatPartTwo, file = file.path(path2Save,"tacsatPartTwo.csv"), quote = TRUE, sep = ",",
+eol = "\n", na = "NA", dec = ".", row.names = F,col.names = TRUE)
+```
+
+  2. We read both files in using the readTacsat function and thereafter combine them
+
+```
+tacsatPartOne      <- readTacsat(file.path(path2Save,"tacsatPartOne.csv"))
+tacsatPartTwo      <- readTacsat(file.path(path2Save,"tacsatPartTwo.csv"))
+
+#Combine the two datasets
+totalTacsat        <- rbindTacsat(tacsatPartOne,tacsatPartTwo)
+```
+
+3. Again 97015 rows of data with 9 columns. That is similar to: `data(tacsat); nrow(tacsat)`
+
+  </p>
+</details>

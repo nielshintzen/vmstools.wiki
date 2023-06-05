@@ -54,6 +54,29 @@ subset(eflalo,FT_REF == "326494")
   1. Check if, in the example above, the merging went well. How do you check?
   2. What types of gears are available in the VMS dataset, how many of each?
 
+<details><summary>Show answer</summary>
+  <p>
+
+1. The main check is to look at the FT\_REF column that has just been added to the tacsatp dataset. It may contain some zero's but should also contain number > 0.
+```
+
+head(tacsatp) # I notice some FT_REF > 0 already
+length(which(tacsatp$FT_REF != 0)) / nrow(tacsatp) #Apparently, nearly 97% of all tacsat records is associated with an FT_REF > 0 value
+
+# Cross-check with eflalo
+subT <- subset(tacsatp,FT_REF == tacsatp$FT_REF[1])
+subE <- subset(eflalo[,1:25],FT_REF == tacsatp$FT_REF[1])
+#Check vessel name
+unique(subT$VE_REF) == unique(subE$VE_REF)
+#-Check times in tacsat and eflalo
+range(subT$SI_DATIM); subE[,c("FT_DDAT","FT_DTIME","FT_LDAT","FT_LTIME")]
+```
+
+2. Check with this line of code: `table(tacsatp$LE_GEAR)`
+
+</p>
+</details>
+
 ## Exploring the benefits ##
 Similar to the presentation, we will quickly look into four types of benefits
   1. Distinguish fishery types
@@ -249,4 +272,13 @@ In this practical you've come across a lot of example code where each of the fun
 
 ### Exercise 2 ###
   1. In the last example, how many kilo difference is there between all plaice landings in the tacsatEflalo set and in the eflalo dataset?
-  1. Where might this difference come from?
+  2. Where might this difference come from?
+
+<details><summary>Show answer</summary>
+  <p>
+    
+  1. There are a number of differences, so it's not a surprise there is a large difference in KG's. First checking the KG's in both datasets by: `sum(eflalo$LE_KG_PLE)` and `sum(tacsatEflalo$LE_KG_PLE)`. The difference in KG is approx. 1368879. 
+  2. This because the eflalo dataset spans both the years 1800 and 1801. Also, be aware that if in the 'splitAmongPings' function, the 'conserve' option would be turned off, the KGs would be even lower in the tacsatEflalo dataset.  
+
+  </p>
+</details>

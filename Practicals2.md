@@ -98,6 +98,17 @@ points(x=pih$SI_LONG,y=pih$SI_LATI,col="red",pch=19,cex=0.5)
   2. How many harbours are stored in the built-in harbour dataset?
   3. What does 'range' mean in the harbour dataset?
 
+
+<details><summary>Show answer</summary>
+  <p>
+    
+  1. That is Helgoland harbour
+  2. In total 3839. You'll get to this number by checking: `data(harbours); nrow(harbours)`
+  3. Please read the help file of 'harbours' `?harbours`  The range defines the radius, from the harbour midpoint, the harbour spans. I.e. every VMS point inside this 'range' is classified as being in harbour.
+  
+  </p>
+</details>
+
 What remains in the task of cleaning the VMS dataset are the 'pseudo duplicates'. It is possible that the VMS transmitter on-board vessels can malfunction. Data might be transmitted at irregular intervals, e.g. 1, 2 or 4 hours. Also sometimes we see another position within a few seconds or few minutes of the first point. If you consider these to be 'true' errors, you might decide to remove them.
 
 ```
@@ -116,6 +127,15 @@ Note that this cleaning describes the absolute basic parts you need to screen fo
 ### Exercise 2 ###
   1. Think of two other aspects you might need to screen for.
   2. Check your data for these aspects, and create appropriate graphs to show your result
+
+<details><summary>Show answer</summary>
+  <p>
+    
+  1. Have a look at the Nations of vessels present in your dataset. Often you can have access to VMS pings of foreign vessels but not have access to logbook data. You could also screen for artefacts in GPS positions. I've seen for example simple plots of VMS points with strange patterns popping up because a mistake was made in converting from minute to decimal notation.
+  2. `table(tacsat$VE_COU)`; `plot(tacsat$SI_LONG,tacsat$SI_LATI,pch=".",type="p")`
+
+  </p>
+</details>
 
 ## Cleaning logbook data ##
 In cleaning the logbook data, similar issues as with cleaning the VMS data arise. Some errors are true mistakes and need to be fixed / removed, others depend on interpretation by the scientist. However, the origin of logbook errors are most often human mistakes rather than technical malfunctions as we have seen with VMS data. For this reason it is advisable to have a fundamental knowledge of the fisheries data and how these sources are collected and stored.
@@ -199,3 +219,37 @@ save(eflalo,file="./output/eflaloClean.RData")
 ### Exercise 3 ###
   1. Clean the eflalo dataset (remove these records) where meshsizes are larger than 150mm, how many do you come across?
   2. There are some very large vessels (> 100meters) in the eflalo dataset. What type of gear do they use and what do they primarily catch?
+
+<details><summary>Show answer</summary>
+  <p>
+    
+  1. This is how it's done:
+
+```
+
+#Find tacsat records with mesh size > 150mm
+idx <- which(eflaloLE_MSZ > 150)
+#Remove them from your file
+eflalo <- eflalo[-idx,]
+#count how many there were
+print(length(idx))
+```
+
+2. Let's make a selection of these vessels and then look at their characteristics in two ways
+```
+
+#eflaloLV = eflalo Large Vessels
+eflaloLV <- subset(eflalo,VE_LEN > 100)
+
+#What are their characteristics
+summarizeEflalo(eflaloLV)
+
+#Find the gears
+table(eflaloLV$LE_GEAR)
+
+#Find their catch
+sort(colSums(eflaloLV[,kgeur(colnames(eflaloLV))],na.rm=T))
+```
+
+</p>
+</details>
