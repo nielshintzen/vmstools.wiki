@@ -87,7 +87,7 @@ aggregate(tacsatEflalo["LE_TOT_VAL"],by=list(closed=tacsatEflalo$closed,LE_GEAR=
 
 # and also plot it by gear
 r <- ggplot(subset(tacsatEflalo,closed=="TRUE"),aes(x=LE_GEAR,weight=LE_TOT_VAL))
-r+geom_bar(bin=1,aes(fill=LE_GEAR)) + ylab("EURO")
+r+geom_bar(width=.8,aes(fill=LE_GEAR)) + ylab("EURO")
 ```
 ### Exercise 1 ###
   1. Calculate the revenue in the closed area for the vessels > 24 m
