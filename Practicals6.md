@@ -197,7 +197,10 @@ summarizeTacsat(tacsatEflalo)
 ``` 
 subInd  <- IndAnalysis %>% filter(SI_YEAR == 1800, closed==T, valPerc > 50) 
 VE_REFs <- unique(subInd$VE_REF)
-tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique(LE_GEAR),.by=VE_REF)
+# look per vessel
+tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique(LE_GEAR),.by=VE_REF) 
+# or value per gear type for all those vessels
+tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% group_by(LE_GEAR) %>% summarize(value=sum(LE_TOT_VAL))
 ```
 <p>
 
@@ -206,7 +209,10 @@ tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique
 ``` 
 tacsatEflalo$FT_LHAR <- eflalo$FT_LHAR[match(tacsatEflalo$FT_REF,eflalo$FT_REF)]
 
+# look per vessel
 tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique(FT_LHAR),.by=VE_REF)
+# or value per harbour for all those vessels
+tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% group_by(FT_LHAR) %>% summarize(value=sum(LE_TOT_VAL))
 ```
 So that would be harbours HD which is Den Helder in the Netherlands, and IJM which would be IJmuiden and SL which is Stellendam. Feel free to google these places. 
 
