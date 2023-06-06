@@ -117,7 +117,7 @@ We simply add a grouping by month to the code above to get the monthly aspect in
  ```
  require(lubridate)
  tacsatEflalo$SI_MONTH <- month(tacsatEflalo$SI_DATIM)
- tacsatEflalo %>% filter(closed==T, VE_LEN > 24) %>% group_by(SI_MONTH) %>% summarize(revenue=sum(LE_TOT_VAL,na.rm=T)) 
+ tacsatEflalo %>% filter(closed==T) %>% group_by(SI_MONTH) %>% summarize(revenue=sum(LE_TOT_VAL,na.rm=T)) 
 ```
 <p>
 
