@@ -77,7 +77,7 @@ aggregate(tacsatEflalo["LE_TOT_VAL"],by=list(closed=tacsatEflalo$closed),FUN=sum
 # plot the revenue
 library(ggplot2)
 r <- ggplot(tacsatEflalo,aes(x=SI_YEAR,weight=LE_TOT_VAL))
-r+geom_bar(bin=1,aes(fill=closed)) + ylab("EURO")
+r+geom_bar(width=.8,aes(fill=closed)) + ylab("EURO")
 ```
 The next step is to identify who will be impacted by the closure
 ```
