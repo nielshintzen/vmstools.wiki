@@ -51,8 +51,8 @@ require(ggplot2); require(dplyr)
 idx <- which(is.na(pos$SI_LONG)==T)
 map <- map_data("world") %>% filter(long > -23 & long < 30 & lat> -50 & lat < 60)
 ggplot(map, aes(long, lat)) +
-  geom_polygon(aes(group = group, fill = "darkgrey")) + 
-  coord_quickmap(xlim=range(tacsat$SI_LATI[idx]),ylim=range(tacsat$SI_LATI[idx])) + geom_point(data=tacsat[idx,],aes(x=SI_LONG,y=SI_LATI,colour=2))
+  geom_polygon(aes(group = group), fill = "darkgrey") + 
+  coord_quickmap(xlim=range(tacsat$SI_LATI[idx]),ylim=range(tacsat$SI_LATI[idx])) + geom_point(data=tacsat[idx,],aes(x=SI_LONG,y=SI_LATI),colour=2)
 ```
 
   </p>
