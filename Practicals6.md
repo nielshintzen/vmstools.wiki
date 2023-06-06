@@ -125,7 +125,7 @@ We simply add a grouping by month to the code above to get the monthly aspect in
 ```
 tacsatEflalo$LE_TOT_KG <- rowSums(tacsatEflalo[grep("LE_KG_",names(tacsatEflalo))],na.rm=T)
 
-tacsatEflalo %>% summarize(kgs=sum(LE_TOT_KG,na.rm=T)) 
+tacsatEflalo %>% filter(closed==T) %>% summarize(kgs=sum(LE_TOT_KG,na.rm=T)) 
 ```
     
   </p>
