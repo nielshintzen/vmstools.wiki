@@ -8,7 +8,6 @@
     * [Pi7: The ICES datacall and working together across countries](Practicals7i)
     * [Pi8: How to link VMS data with other spatial datasets](Practicals8)
     * [Pi9: Making pictures and tables](Practicals9)
-    * [PiS: Practical solution file](PracticalSolutions)
   * [VMS advanced (a) course (8-12 February 2021)](Introduction-VMS-advanced-course)
     * [Pa1: ISLA: Individual Stress Level Analyses](Individual-Stress-Level-Analyses-ISLA)
     * [Pa2: Aggregation of fishing](Practicals2_2021)
