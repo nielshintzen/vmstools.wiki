@@ -82,8 +82,10 @@ r+geom_bar(width=.8,aes(fill=closed)) + ylab("EURO")
 The next step is to identify who will be impacted by the closure
 ```
 # we can easily look at it by gear
-
-aggregate(tacsatEflalo["LE_TOT_VAL"],by=list(closed=tacsatEflalo$closed,LE_GEAR=tacsatEflalo$LE_GEAR),FUN=sum,na.rm=T)
+tacsatEflalo %>% 
+filter(closed=="TRUE") %>% 
+group_by(LE_GEAR)%>% 
+summarize(value=sum(LE_TOT_VAL,na.rm=T))
 
 # and also plot it by gear
 r <- ggplot(subset(tacsatEflalo,closed=="TRUE"),aes(x=LE_GEAR,weight=LE_TOT_VAL))
