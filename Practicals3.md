@@ -144,9 +144,10 @@ hist(subset(tacsatp,SI_STATE=="f" )$SI_SPCA,breaks=100,main="Speeds associated w
 
 #### activityTacsat ####
 This functionality works on more than 1 year and can be used to define activity of all similar gears or on a vessel level. In its most sophisticated form, it requires input from the user to determine peaks of fishing and non-fishing which will eventually result in better results.
-tacsat$YEAR <- format(tacsat$SI_DATIM,format='%Y')
+
 
 ```
+tacsat$YEAR <- format(tacsat$SI_DATIM,format='%Y')
 #In order to get this working, I cannot have NA's as gear type, so we can assign them as 'NO_GEAR' by:
 tacsatp$LE_GEAR[which(is.na(tacsatp$LE_GEAR)==T)] <- "NO_GEAR"
 

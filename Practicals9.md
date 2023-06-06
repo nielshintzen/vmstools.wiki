@@ -323,25 +323,3 @@ tacsatEflalo   %>%
      addRectangles(lng1=~dw_LONG, lat1=~dw_LATI, lng2=~gw_LONG, lat2=~gw_LATI,fill=TRUE,color = ~pal(PLE),stroke=FALSE, fillOpacity=0.5 )
   
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-```
-
-
-
