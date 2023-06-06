@@ -170,9 +170,9 @@ tacsatSubset <- subset(tacsatp,LE_GEAR == "OTM" & format(SI_DATIM,format='%Y') =
 tacsatSubset$SI_STATE <- na.omit(res)
 
 #Convert character states into numeric
-tacsatSubset$SI_STATE[tacsatSubset$SI_STATE=="h"] <- 1
-tacsatSubset$SI_STATE[tacsatSubset$SI_STATE=="f"] <- 2
-tacsatSubset$SI_STATE[tacsatSubset$SI_STATE=="s"] <- 3
+tacsatSubset$SI_STATE[tacsatSubset$SI_STATE=="h"] <- 0
+tacsatSubset$SI_STATE[tacsatSubset$SI_STATE=="f"] <- 1
+tacsatSubset$SI_STATE[tacsatSubset$SI_STATE=="s"] <- 0
 
 #Lets look at the results
 spds <- table(tacsatSubset$SI_SP,tacsatSubset$SI_STATE)
