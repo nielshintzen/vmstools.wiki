@@ -463,7 +463,7 @@ All in all, a lot to play with in a rather flexible way.
 
 ### Exercise 5 ###
   1. Calculate the total area trawled by the TBB gears only (in 1800)
-  2. In how many grid cells was the trawling intensity > 0.5? (i.e. where has the area trawled exceeded the surface of the area)
+  2. In how many grid cells was the trawling intensity > 0.5? (i.e. where has the area trawled exceeded half the surface of the area)
   
 <details><summary>Show answer</summary>
   <p>
