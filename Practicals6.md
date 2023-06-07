@@ -77,17 +77,19 @@ aggregate(tacsatEflalo["LE_TOT_VAL"],by=list(closed=tacsatEflalo$closed),FUN=sum
 # plot the revenue
 library(ggplot2)
 r <- ggplot(tacsatEflalo,aes(x=SI_YEAR,weight=LE_TOT_VAL))
-r+geom_bar(bin=1,aes(fill=closed)) + ylab("EURO")
+r+geom_bar(width=.8,aes(fill=closed)) + ylab("EURO")
 ```
 The next step is to identify who will be impacted by the closure
 ```
 # we can easily look at it by gear
-
-aggregate(tacsatEflalo["LE_TOT_VAL"],by=list(closed=tacsatEflalo$closed,LE_GEAR=tacsatEflalo$LE_GEAR),FUN=sum,na.rm=T)
+tacsatEflalo %>% 
+filter(closed=="TRUE") %>% 
+group_by(LE_GEAR)%>% 
+summarize(value=sum(LE_TOT_VAL,na.rm=T))
 
 # and also plot it by gear
 r <- ggplot(subset(tacsatEflalo,closed=="TRUE"),aes(x=LE_GEAR,weight=LE_TOT_VAL))
-r+geom_bar(bin=1,aes(fill=LE_GEAR)) + ylab("EURO")
+r+geom_bar(width=.8,aes(fill=LE_GEAR)) + ylab("EURO")
 ```
 ### Exercise 1 ###
   1. Calculate the revenue in the closed area for the vessels > 24 m
@@ -115,7 +117,7 @@ We simply add a grouping by month to the code above to get the monthly aspect in
  ```
  require(lubridate)
  tacsatEflalo$SI_MONTH <- month(tacsatEflalo$SI_DATIM)
- tacsatEflalo %>% filter(closed==T, VE_LEN > 24) %>% group_by(SI_MONTH) %>% summarize(revenue=sum(LE_TOT_VAL,na.rm=T)) 
+ tacsatEflalo %>% filter(closed==T) %>% group_by(SI_MONTH) %>% summarize(revenue=sum(LE_TOT_VAL,na.rm=T)) 
 ```
 <p>
 
@@ -123,7 +125,7 @@ We simply add a grouping by month to the code above to get the monthly aspect in
 ```
 tacsatEflalo$LE_TOT_KG <- rowSums(tacsatEflalo[grep("LE_KG_",names(tacsatEflalo))],na.rm=T)
 
-tacsatEflalo %>% summarize(kgs=sum(LE_TOT_KG,na.rm=T)) 
+tacsatEflalo %>% filter(closed==T) %>% summarize(kgs=sum(LE_TOT_KG,na.rm=T)) 
 ```
     
   </p>
@@ -195,7 +197,10 @@ summarizeTacsat(tacsatEflalo)
 ``` 
 subInd  <- IndAnalysis %>% filter(SI_YEAR == 1800, closed==T, valPerc > 50) 
 VE_REFs <- unique(subInd$VE_REF)
-tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique(LE_GEAR),.by=VE_REF)
+# look per vessel
+tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique(LE_GEAR),.by=VE_REF) 
+# or value per gear type for all those vessels
+tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% group_by(LE_GEAR) %>% summarize(value=sum(LE_TOT_VAL))
 ```
 <p>
 
@@ -204,7 +209,10 @@ tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique
 ``` 
 tacsatEflalo$FT_LHAR <- eflalo$FT_LHAR[match(tacsatEflalo$FT_REF,eflalo$FT_REF)]
 
+# look per vessel
 tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% reframe(unique(FT_LHAR),.by=VE_REF)
+# or value per harbour for all those vessels
+tacsatEflalo %>% filter(SI_YEAR == 1800, VE_REF %in% VE_REFs) %>% group_by(FT_LHAR) %>% summarize(value=sum(LE_TOT_VAL))
 ```
 So that would be harbours HD which is Den Helder in the Netherlands, and IJM which would be IJmuiden and SL which is Stellendam. Feel free to google these places. 
 
