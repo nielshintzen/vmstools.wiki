@@ -70,6 +70,17 @@ spatBound   <- list(xrange = c(floor(range(bbox["x",])[1]),ceiling(range(bbox["x
 yrange = c(floor(range(bbox["y",])[1]),ceiling(range(bbox["y",])[2])))
 grd         <- createGrid(spatBound$x,spatBound$y,resx,resy,type="GridDF",exactBorder=T)
 st_crs(grd) <- 4326
+
+#- If you rather work with a hexagon style grid compared to a rectangular grid, you can use the code below.
+
+bbox <- st_sfc(st_polygon(list(rbind(c(spatBound$x[1],spatBound$y[1]),            
+                                     c(spatBound$x[2],spatBound$y[1]),            
+                                     c(spatBound$x[2],spatBound$y[2]),            
+                                     c(spatBound$x[1],spatBound$y[2]),            
+                                     c(spatBound$x[1],spatBound$y[1])))))        
+grd <- st_make_grid(bbox,cellsize=c(resx,resy),square=F)
+grd <- st_as_sf(data.frame(grID=1:length(grd)),grd)
+st_crs(grd) <- 4326
 ```
 We have loaded a file called 'europa' before, this is a sf object which allows easy plotting
 ```
