@@ -103,7 +103,7 @@ sum(diffInter(SL,VMShf)[,"mean"])
 Obviously, we could do a bit of tuning here and there to make the performance of the interpolation even better, as this was just a quick and dirty example showing the benefits.
 
 ### Exercise 1 ###
-  1. Plot the third interpolation, why is the curve so different from the straight line?
+  1. Plot the third interpolation (i.e. interpolated points in the third interval), why is the curve so different from the straight line?
   2. What is the difference in distance traveled between the two types of interpolation? (try and use the 'distance' function to do it yourself)
   3. What would be the associated speed of the vessel under the two different interpolation scenarios?
 
