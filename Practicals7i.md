@@ -106,7 +106,7 @@ As said before, we only analysed a subset of gears. We created our own run sched
 Now we will dispatch the kilo's and euro's from our logbook data to the VMS pings
 
 ```
-# 4. Assign euros and kilos from eflalo to tacsat (see practical 4 for more info)
+# 4. Adding up kilo's and euro's by row
 idx			  <- kgeur(colnames(eflalo)) #We get the columns that contain either LE_KG or LE_EURO values
 eflalo$LE_KGS		  <- rowSums(eflalo[,grep("LE_KG_",colnames(eflalo))],na.rm=T)
 eflalo$LE_EUROS		  <- rowSums(eflalo[,grep("LE_EURO_",colnames(eflalo))],na.rm=T) 
